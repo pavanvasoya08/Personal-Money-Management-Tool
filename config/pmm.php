@@ -1,0 +1,57 @@
+<?php
+
+/*
+| Personal Money Management — application defaults (MRD v1.5, Addendum A1, Project Owner confirmations).
+| These are presentation and setup defaults only; the authoritative per-user values live in user_settings
+| and the system values in application_settings.
+*/
+
+return [
+
+    'name' => 'Personal Money Management',
+
+    // INR only (A1-08). There is no currency column and no currency switch.
+    'currency' => 'INR',
+
+    // English only in version 1 (R-3).
+    'locale' => 'en',
+
+    // Storage is always UTC; this is only the default display timezone copied into user_settings for new
+    // accounts (confirmed by the Project Owner, 9 Dec 2026). Never used as the server or database timezone.
+    'default_user_timezone' => env('PMM_DEFAULT_USER_TIMEZONE', 'Asia/Kolkata'),
+
+    // New users start their financial year in April; each user can change it (D-13).
+    'default_fy_start_month' => 4,
+
+    // Browser UI colour for the PWA manifest and <meta name="theme-color">; mirrors --pmm-primary in
+    // resources/css/tokens.css (the only place colours are defined for the interface itself).
+    'theme_color' => '#2563eb',
+
+    'date_format' => 'd M Y',
+    'time_format' => 'H:i',
+
+    // Database connection used for the approved MariaDB schema.
+    'database' => [
+        'engine' => 'InnoDB',
+        'charset' => 'utf8mb4',
+        'collation' => 'utf8mb4_unicode_ci',
+        'timezone' => '+00:00',
+    ],
+
+    // Morph aliases stored in taggables, note_links and attachments (Schema Document) and notifications.
+    'morph_map' => [
+        'user' => App\Models\User::class,
+        'transaction' => App\Models\Transaction::class,
+        'note' => App\Models\Note::class,
+        'goal' => App\Models\Goal::class,
+        'loan' => App\Models\Loan::class,
+        'emi' => App\Models\Emi::class,
+        'account' => App\Models\Account::class,
+        'card' => App\Models\Card::class,
+        'subscription' => App\Models\Subscription::class,
+    ],
+
+    // Local-only component gallery (fictional data) for visual review of the Blade components.
+    'component_gallery' => env('PMM_COMPONENT_GALLERY', false),
+
+];
