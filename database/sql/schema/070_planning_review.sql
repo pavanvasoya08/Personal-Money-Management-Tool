@@ -1,0 +1,292 @@
+-- PMM schema 070 — Budgets, goals, reconciliation, monthly snapshots, What If (inventory 39–48).
+-- Budgets store limits only; spending is always calculated from transactions. Snapshots are monthly only,
+-- one per user per month, and every column is NOT NULL so an incomplete snapshot cannot exist (N-10).
+
+-- 39. budgets — (BDG) budget limits; repeats by default.
+CREATE TABLE `budgets` (
+  `id`                      CHAR(26)      NOT NULL,
+  `user_id`                 CHAR(26)      NOT NULL,
+  `reference`               VARCHAR(20)   NOT NULL,
+  `name`                    VARCHAR(150)  NOT NULL,
+  `period_type`             VARCHAR(30)   NOT NULL,
+  `start_date`              DATE          NOT NULL,
+  `end_date`                DATE          NOT NULL,
+  `repeats`                 TINYINT(1)    NOT NULL DEFAULT 1,
+  `total_limit`             DECIMAL(15,2) NULL,
+  `alert_threshold_percent` TINYINT       NULL,
+  `status`                  VARCHAR(30)   NOT NULL,
+  `created_by`              CHAR(26)      NULL,
+  `updated_by`              CHAR(26)      NULL,
+  `created_at`              DATETIME      NOT NULL,
+  `updated_at`              DATETIME      NOT NULL,
+  `deleted_at`              DATETIME      NULL,
+  `deleted_by`              CHAR(26)      NULL,
+  `deletion_batch_id`       CHAR(26)      NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_budgets_id_user` (`id`, `user_id`),
+  UNIQUE KEY `uq_budgets_user_reference` (`user_id`, `reference`),
+  KEY `ix_budgets_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_budgets_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_budgets_deleted_by` (`deleted_by`),
+  KEY `ix_budgets_created_by` (`created_by`),
+  KEY `ix_budgets_updated_by` (`updated_by`),
+  CONSTRAINT `fk_budgets_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `ck_budgets_period_order` CHECK (`end_date` >= `start_date`),
+  CONSTRAINT `ck_budgets_alert_threshold` CHECK (`alert_threshold_percent` IS NULL OR `alert_threshold_percent` BETWEEN 1 AND 100)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 40. budget_lines — class B; per-category limits.
+CREATE TABLE `budget_lines` (
+  `id`                CHAR(26)      NOT NULL,
+  `user_id`           CHAR(26)      NOT NULL,
+  `budget_id`         CHAR(26)      NOT NULL,
+  `category_id`       CHAR(26)      NOT NULL,
+  `limit_amount`      DECIMAL(15,2) NOT NULL,
+  `created_by`        CHAR(26)      NULL,
+  `updated_by`        CHAR(26)      NULL,
+  `created_at`        DATETIME      NOT NULL,
+  `updated_at`        DATETIME      NOT NULL,
+  `deleted_at`        DATETIME      NULL,
+  `deleted_by`        CHAR(26)      NULL,
+  `deletion_batch_id` CHAR(26)      NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_budget_lines_id_user` (`id`, `user_id`),
+  KEY `ix_budget_lines_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_budget_lines_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_budget_lines_deleted_by` (`deleted_by`),
+  KEY `ix_budget_lines_created_by` (`created_by`),
+  KEY `ix_budget_lines_updated_by` (`updated_by`),
+  UNIQUE KEY `uq_budget_lines_budget_category` (`budget_id`, `category_id`),
+  CONSTRAINT `fk_budget_lines_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_budget_lines_budget` FOREIGN KEY (`budget_id`, `user_id`) REFERENCES `budgets` (`id`, `user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_budget_lines_category` FOREIGN KEY (`category_id`, `user_id`) REFERENCES `categories` (`id`, `user_id`) ON DELETE RESTRICT,
+  CONSTRAINT `ck_budget_lines_limit_positive` CHECK (`limit_amount` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 41. budget_period_results — class C; budget history written when a period ends (MRD Part 14). `lines` is
+--     the approved column name (a MariaDB keyword, always quoted).
+CREATE TABLE `budget_period_results` (
+  `id`           CHAR(26)      NOT NULL,
+  `user_id`      CHAR(26)      NOT NULL,
+  `budget_id`    CHAR(26)      NOT NULL,
+  `period_start` DATE          NOT NULL,
+  `period_end`   DATE          NOT NULL,
+  `limit_total`  DECIMAL(15,2) NOT NULL,
+  `spent_total`  DECIMAL(15,2) NOT NULL,
+  `lines`        JSON          NOT NULL,
+  `created_by`   CHAR(26)      NULL,
+  `updated_by`   CHAR(26)      NULL,
+  `created_at`   DATETIME      NOT NULL,
+  `updated_at`   DATETIME      NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_budget_period_results_id_user` (`id`, `user_id`),
+  KEY `ix_budget_period_results_created_by` (`created_by`),
+  KEY `ix_budget_period_results_updated_by` (`updated_by`),
+  UNIQUE KEY `uq_budget_period_results_period` (`budget_id`, `period_start`),
+  CONSTRAINT `fk_budget_period_results_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_budget_period_results_budget` FOREIGN KEY (`budget_id`, `user_id`) REFERENCES `budgets` (`id`, `user_id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 42. goals — (GOL) savings targets; a contribution sets money aside and is never an expense.
+CREATE TABLE `goals` (
+  `id`                CHAR(26)      NOT NULL,
+  `user_id`           CHAR(26)      NOT NULL,
+  `reference`         VARCHAR(20)   NOT NULL,
+  `name`              VARCHAR(150)  NOT NULL,
+  `target_amount`     DECIMAL(15,2) NOT NULL,
+  `target_date`       DATE          NULL,
+  `linked_account_id` CHAR(26)      NULL,
+  `saved_amount`      DECIMAL(15,2) NOT NULL,
+  `status`            VARCHAR(30)   NOT NULL,
+  `notes`             TEXT          NULL,
+  `created_by`        CHAR(26)      NULL,
+  `updated_by`        CHAR(26)      NULL,
+  `created_at`        DATETIME      NOT NULL,
+  `updated_at`        DATETIME      NOT NULL,
+  `deleted_at`        DATETIME      NULL,
+  `deleted_by`        CHAR(26)      NULL,
+  `deletion_batch_id` CHAR(26)      NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_goals_id_user` (`id`, `user_id`),
+  UNIQUE KEY `uq_goals_user_reference` (`user_id`, `reference`),
+  KEY `ix_goals_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_goals_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_goals_deleted_by` (`deleted_by`),
+  KEY `ix_goals_created_by` (`created_by`),
+  KEY `ix_goals_updated_by` (`updated_by`),
+  CONSTRAINT `fk_goals_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_goals_linked_account` FOREIGN KEY (`linked_account_id`, `user_id`) REFERENCES `accounts` (`id`, `user_id`) ON DELETE RESTRICT,
+  CONSTRAINT `ck_goals_target_positive` CHECK (`target_amount` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 43. goal_contributions — class B; contributions and withdrawals.
+CREATE TABLE `goal_contributions` (
+  `id`                CHAR(26)      NOT NULL,
+  `user_id`           CHAR(26)      NOT NULL,
+  `goal_id`           CHAR(26)      NOT NULL,
+  `direction`         VARCHAR(30)   NOT NULL,
+  `amount`            DECIMAL(15,2) NOT NULL,
+  `occurred_at`       DATETIME      NOT NULL,
+  `transaction_id`    CHAR(26)      NULL,
+  `note`              VARCHAR(255)  NULL,
+  `created_by`        CHAR(26)      NULL,
+  `updated_by`        CHAR(26)      NULL,
+  `created_at`        DATETIME      NOT NULL,
+  `updated_at`        DATETIME      NOT NULL,
+  `deleted_at`        DATETIME      NULL,
+  `deleted_by`        CHAR(26)      NULL,
+  `deletion_batch_id` CHAR(26)      NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_goal_contributions_id_user` (`id`, `user_id`),
+  KEY `ix_goal_contributions_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_goal_contributions_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_goal_contributions_deleted_by` (`deleted_by`),
+  KEY `ix_goal_contributions_created_by` (`created_by`),
+  KEY `ix_goal_contributions_updated_by` (`updated_by`),
+  CONSTRAINT `fk_goal_contributions_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_goal_contributions_goal` FOREIGN KEY (`goal_id`, `user_id`) REFERENCES `goals` (`id`, `user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_goal_contributions_transaction` FOREIGN KEY (`transaction_id`, `user_id`) REFERENCES `transactions` (`id`, `user_id`) ON DELETE RESTRICT,
+  CONSTRAINT `ck_goal_contributions_amount_positive` CHECK (`amount` > 0)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 44. reconciliations — manual comparison with a statement (MRD Part 15); Recycle Bin only while in
+--     progress.
+CREATE TABLE `reconciliations` (
+  `id`                        CHAR(26)      NOT NULL,
+  `user_id`                   CHAR(26)      NOT NULL,
+  `account_id`                CHAR(26)      NULL,
+  `card_id`                   CHAR(26)      NULL,
+  `statement_date`            DATE          NOT NULL,
+  `statement_closing_balance` DECIMAL(15,2) NOT NULL,
+  `cleared_balance`           DECIMAL(15,2) NOT NULL,
+  `difference`                DECIMAL(15,2) NOT NULL,
+  `status`                    VARCHAR(30)   NOT NULL,
+  `completed_at`              DATETIME      NULL,
+  `created_by`                CHAR(26)      NULL,
+  `updated_by`                CHAR(26)      NULL,
+  `created_at`                DATETIME      NOT NULL,
+  `updated_at`                DATETIME      NOT NULL,
+  `deleted_at`                DATETIME      NULL,
+  `deleted_by`                CHAR(26)      NULL,
+  `deletion_batch_id`         CHAR(26)      NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_reconciliations_id_user` (`id`, `user_id`),
+  KEY `ix_reconciliations_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_reconciliations_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_reconciliations_deleted_by` (`deleted_by`),
+  KEY `ix_reconciliations_created_by` (`created_by`),
+  KEY `ix_reconciliations_updated_by` (`updated_by`),
+  CONSTRAINT `fk_reconciliations_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_reconciliations_account` FOREIGN KEY (`account_id`, `user_id`) REFERENCES `accounts` (`id`, `user_id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_reconciliations_card` FOREIGN KEY (`card_id`, `user_id`) REFERENCES `cards` (`id`, `user_id`) ON DELETE RESTRICT,
+  CONSTRAINT `ck_reconciliations_one_target` CHECK ((`account_id` IS NOT NULL) + (`card_id` IS NOT NULL) = 1),
+  CONSTRAINT `ck_reconciliations_complete_balanced` CHECK (`status` <> 'completed' OR (`difference` = 0 AND `completed_at` IS NOT NULL))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 45. reconciliation_items — class B; ticked transactions.
+CREATE TABLE `reconciliation_items` (
+  `id`                CHAR(26)   NOT NULL,
+  `user_id`           CHAR(26)   NOT NULL,
+  `reconciliation_id` CHAR(26)   NOT NULL,
+  `transaction_id`    CHAR(26)   NOT NULL,
+  `is_cleared`        TINYINT(1) NOT NULL DEFAULT 0,
+  `created_by`        CHAR(26)   NULL,
+  `updated_by`        CHAR(26)   NULL,
+  `created_at`        DATETIME   NOT NULL,
+  `updated_at`        DATETIME   NOT NULL,
+  `deleted_at`        DATETIME   NULL,
+  `deleted_by`        CHAR(26)   NULL,
+  `deletion_batch_id` CHAR(26)   NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_reconciliation_items_id_user` (`id`, `user_id`),
+  KEY `ix_reconciliation_items_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_reconciliation_items_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_reconciliation_items_deleted_by` (`deleted_by`),
+  KEY `ix_reconciliation_items_created_by` (`created_by`),
+  KEY `ix_reconciliation_items_updated_by` (`updated_by`),
+  UNIQUE KEY `uq_reconciliation_items_txn` (`reconciliation_id`, `transaction_id`),
+  CONSTRAINT `fk_reconciliation_items_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `fk_reconciliation_items_reconciliation` FOREIGN KEY (`reconciliation_id`, `user_id`) REFERENCES `reconciliations` (`id`, `user_id`) ON DELETE CASCADE,
+  CONSTRAINT `fk_reconciliation_items_transaction` FOREIGN KEY (`transaction_id`, `user_id`) REFERENCES `transactions` (`id`, `user_id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 46. financial_snapshots — (SNP) class C; monthly only (A1-10); generated at 02:00 on the 5th in the
+--     user's timezone (U-7). Unique per user and month (N-10).
+CREATE TABLE `financial_snapshots` (
+  `id`                        CHAR(26)      NOT NULL,
+  `user_id`                   CHAR(26)      NOT NULL,
+  `reference`                 VARCHAR(20)   NOT NULL,
+  `period_year`               SMALLINT      NOT NULL,
+  `period_month`              TINYINT       NOT NULL,
+  `version`                   SMALLINT      NOT NULL,
+  `total_income`              DECIMAL(15,2) NOT NULL,
+  `total_expense`             DECIMAL(15,2) NOT NULL,
+  `net_savings`               DECIMAL(15,2) NOT NULL,
+  `total_assets`              DECIMAL(15,2) NOT NULL,
+  `total_liabilities`         DECIMAL(15,2) NOT NULL,
+  `net_worth`                 DECIMAL(15,2) NOT NULL,
+  `figures`                   JSON          NOT NULL,
+  `calculation_rules_version` VARCHAR(20)   NOT NULL,
+  `source_fingerprint`        CHAR(64)      NOT NULL,
+  `generated_by`              VARCHAR(30)   NOT NULL,
+  `generated_at`              DATETIME      NOT NULL,
+  `created_by`                CHAR(26)      NULL,
+  `updated_by`                CHAR(26)      NULL,
+  `created_at`                DATETIME      NOT NULL,
+  `updated_at`                DATETIME      NOT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_financial_snapshots_id_user` (`id`, `user_id`),
+  UNIQUE KEY `uq_financial_snapshots_user_reference` (`user_id`, `reference`),
+  KEY `ix_financial_snapshots_created_by` (`created_by`),
+  KEY `ix_financial_snapshots_updated_by` (`updated_by`),
+  UNIQUE KEY `uq_financial_snapshots_user_month` (`user_id`, `period_year`, `period_month`),
+  CONSTRAINT `fk_financial_snapshots_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT,
+  CONSTRAINT `ck_financial_snapshots_period_month` CHECK (`period_month` BETWEEN 1 AND 12),
+  CONSTRAINT `ck_financial_snapshots_version` CHECK (`version` >= 1)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 47. snapshot_revisions — class D; append-only record of recalculations and D-20 line removals. Kept 8
+--     years.
+CREATE TABLE `snapshot_revisions` (
+  `id`               CHAR(26)     NOT NULL,
+  `user_id`          CHAR(26)     NOT NULL,
+  `snapshot_id`      CHAR(26)     NOT NULL,
+  `from_version`     SMALLINT     NOT NULL,
+  `to_version`       SMALLINT     NOT NULL,
+  `previous_figures` JSON         NOT NULL,
+  `reason`           VARCHAR(255) NULL,
+  `recalculated_by`  CHAR(26)     NOT NULL,
+  `created_at`       DATETIME     NOT NULL,
+  PRIMARY KEY (`id`),
+  KEY `ix_snapshot_revisions_snapshot` (`snapshot_id`),
+  KEY `ix_snapshot_revisions_user_created` (`user_id`, `created_at`),
+  KEY `ix_snapshot_revisions_created` (`created_at`),
+  KEY `ix_snapshot_revisions_recalculated_by` (`recalculated_by`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 48. what_if_scenarios — saved simulator inputs and results; no foreign key to any financial table (MRD
+--     Part 19).
+CREATE TABLE `what_if_scenarios` (
+  `id`                CHAR(26)     NOT NULL,
+  `user_id`           CHAR(26)     NOT NULL,
+  `name`              VARCHAR(150) NOT NULL,
+  `baseline`          JSON         NOT NULL,
+  `assumptions`       JSON         NOT NULL,
+  `results`           JSON         NULL,
+  `last_run_at`       DATETIME     NULL,
+  `created_by`        CHAR(26)     NULL,
+  `updated_by`        CHAR(26)     NULL,
+  `created_at`        DATETIME     NOT NULL,
+  `updated_at`        DATETIME     NOT NULL,
+  `deleted_at`        DATETIME     NULL,
+  `deleted_by`        CHAR(26)     NULL,
+  `deletion_batch_id` CHAR(26)     NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uq_what_if_scenarios_id_user` (`id`, `user_id`),
+  KEY `ix_what_if_scenarios_user_deleted` (`user_id`, `deleted_at`),
+  KEY `ix_what_if_scenarios_deletion_batch` (`deletion_batch_id`),
+  KEY `ix_what_if_scenarios_deleted_by` (`deleted_by`),
+  KEY `ix_what_if_scenarios_created_by` (`created_by`),
+  KEY `ix_what_if_scenarios_updated_by` (`updated_by`),
+  CONSTRAINT `fk_what_if_scenarios_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
