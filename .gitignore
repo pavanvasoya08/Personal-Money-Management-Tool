@@ -1,0 +1,31 @@
+# Laravel
+/vendor/
+/node_modules/
+/public/build/
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/bootstrap/cache/*.php
+/.phpunit.cache
+/.phpunit.result.cache
+
+# Secrets and local environment — never commit
+.env
+.env.backup
+.env.production
+.env.testing
+/auth.json
+
+# Tooling and OS
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+Homestead.json
+Homestead.yaml
+npm-debug.log
+yarn-error.log
+Thumbs.db
+.DS_Store
