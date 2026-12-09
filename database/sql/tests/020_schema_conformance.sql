@@ -39,8 +39,8 @@ CALL t_assert('schema', 'Expected list holds 64 tables with class totals A19 B10
   AND (SELECT COUNT(*) FROM t_expected WHERE cls='C') = 13 AND (SELECT COUNT(*) FROM t_expected WHERE cls='D') = 7
   AND (SELECT COUNT(*) FROM t_expected WHERE cls='E') = 15, NULL);
 
-SELECT COUNT(*) INTO @n FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME NOT LIKE 't\_%';
-CALL t_assert('schema', 'Exactly 64 base tables (approved count)', @n = 64, CONCAT('found ', @n));
+SELECT COUNT(*) INTO @n FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME NOT LIKE 't\_%' AND TABLE_NAME <> 'migrations';
+CALL t_assert('schema', 'Exactly 64 base tables (approved count; Laravel''s migrations table is reported separately)', @n = 64, CONCAT('found ', @n));
 
 SELECT COUNT(*) INTO @n FROM t_expected e LEFT JOIN information_schema.TABLES t ON t.TABLE_SCHEMA = @db AND t.TABLE_NAME = e.table_name AND t.TABLE_TYPE = 'BASE TABLE' WHERE t.TABLE_NAME IS NULL;
 CALL t_assert('schema', 'Every approved table name exists exactly as named', @n = 0, CONCAT(@n, ' missing'));
@@ -50,7 +50,7 @@ CALL t_assert('schema', 'Exactly the 2 approved views', @v = 'admin_activity_vie
 
 -- Storage conventions ---------------------------------------------------------------------------------
 SELECT COUNT(*) INTO @n FROM information_schema.TABLES WHERE TABLE_SCHEMA = @db AND TABLE_TYPE = 'BASE TABLE'
-  AND TABLE_NAME NOT LIKE 't\_%' AND (ENGINE <> 'InnoDB' OR TABLE_COLLATION <> 'utf8mb4_unicode_ci');
+  AND TABLE_NAME NOT LIKE 't\_%' AND TABLE_NAME <> 'migrations' AND (ENGINE <> 'InnoDB' OR TABLE_COLLATION <> 'utf8mb4_unicode_ci');
 CALL t_assert('conventions', 'Every table is InnoDB, utf8mb4_unicode_ci', @n = 0, CONCAT(@n, ' tables differ'));
 
 SELECT COUNT(*) INTO @n FROM information_schema.COLUMNS c JOIN t_expected e ON e.table_name = c.TABLE_NAME

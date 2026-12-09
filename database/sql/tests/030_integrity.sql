@@ -168,6 +168,13 @@ CALL t_expect_error('verification', 'Invalidation without a reason is rejected',
 -- Notifications / dispatch: no FK so rows survive their subject -------------------------------------------------
 CALL t_expect_ok('notifications', 'Notification dispatch row with only approved fields', CONCAT('INSERT INTO notification_dispatches (id, user_id, notification_type, channel, recipient_role, subject_type, subject_reference, status, created_at) VALUES (''', t_id('NDS', 1), ''', ''', @u1, ''', ''export_ready'', ''email'', ''account_address'', ''export'', NULL, ''sent'', UTC_TIMESTAMP())'));
 
+-- Project Owner confirmations of 9 Dec 2026 (Phase 4) ---------------------------------------------------------
+SELECT GROUP_CONCAT(CONCAT(`key`, '=', `value`) ORDER BY `key`) INTO @v FROM application_settings;
+CALL t_assert('confirmations', 'Seeded settings: default timezone Asia/Kolkata, FY April, OTP 6/10/5/3/15',
+  @v = 'default_timezone="Asia/Kolkata",financial_year.default_start_month=4,otp.code_length=6,otp.max_attempts=5,otp.resend_limit=3,otp.resend_window_minutes=15,otp.validity_minutes=10', @v);
+SELECT COUNT(*) INTO @n FROM permissions WHERE `key` IN ('profile.edit', 'transactions.perm_delete');
+CALL t_assert('confirmations', 'Approved catalogue keys profile.edit and transactions.perm_delete exist (184 keys)', @n = 2 AND (SELECT COUNT(*) FROM permissions) = 184, NULL);
+
 -- Permission catalogue and administrative grants (N-1, N-8) ---------------------------------------------------
 SELECT COUNT(*) INTO @n FROM permissions WHERE scope = 'admin' AND admin_default = 1;
 CALL t_assert('permissions', 'Exactly the 5 approved default Admin permissions (N-8)', @n = 5 AND
