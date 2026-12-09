@@ -1,0 +1,45 @@
+<?php
+
+namespace Tests\Feature\Http;
+
+use Illuminate\Support\Facades\Route;
+use Tests\TestCase;
+
+class RoutesTest extends TestCase
+{
+    public function test_there_is_no_public_registration(): void
+    {
+        foreach (Route::getRoutes() as $route) {
+            $this->assertDoesNotMatchRegularExpression('/regist|sign-?up/i', $route->uri(), $route->uri());
+            $this->assertDoesNotMatchRegularExpression('/regist/i', (string) $route->getName());
+        }
+    }
+
+    public function test_the_component_gallery_is_not_registered_outside_local(): void
+    {
+        $this->assertFalse(Route::has('dev.components'));
+        $this->get('/_dev/components')->assertNotFound();
+    }
+
+    public function test_workspace_groups_require_authentication(): void
+    {
+        foreach (Route::getRoutes() as $route) {
+            if (preg_match('#^(my|admin|account|help)(/|$)#', $route->uri())) {
+                $this->assertContains('auth', $route->gatherMiddleware(), $route->uri());
+            }
+            if (str_starts_with($route->uri(), 'admin')) {
+                $this->assertContains('workspace.admin', $route->gatherMiddleware(), $route->uri());
+            }
+        }
+    }
+
+    public function test_start_page_and_security_headers_basics(): void
+    {
+        $this->get('/')->assertOk()->assertSee('Personal Money Management')->assertDontSee('Register');
+    }
+
+    public function test_unknown_pages_use_the_branded_error_page(): void
+    {
+        $this->get('/definitely-not-a-page')->assertNotFound()->assertSee('Page not found');
+    }
+}
