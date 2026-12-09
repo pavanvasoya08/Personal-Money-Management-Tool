@@ -1,0 +1,16 @@
+/*
+ * PMM stylesheet entry (Vite). Order matters:
+ *   1. Inter (self-hosted through @fontsource) and the Bootstrap 5.3 + Bootstrap Icons base,
+ *   2. tokens.css — the single source of every colour, size, radius, shadow and z-index, mapped onto
+ *      Bootstrap's --bs-* variables,
+ *   3. components.css — the approved Phase 2 design system components, written against the tokens only.
+ * No dark mode in version 1. Never put a raw colour value outside tokens.css.
+ */
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+@import '@fontsource/inter/700.css';
+@import 'bootstrap/dist/css/bootstrap.css';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+@import './tokens.css';
+@import './components.css';

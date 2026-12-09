@@ -1,0 +1,25 @@
+{
+    "$schema": "https://json.schemastore.org/package.json",
+    "name": "personal-money-management",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite",
+        "build": "vite build",
+        "lint": "eslint resources/js"
+    },
+    "dependencies": {
+        "@fontsource/inter": "^5.3.1",
+        "@popperjs/core": "^2.11.8",
+        "bootstrap": "^5.3.9",
+        "bootstrap-icons": "^1.13.2",
+        "chart.js": "^4.6.3"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "eslint": "^10.16.0",
+        "globals": "^17.15.0",
+        "laravel-vite-plugin": "^3.2.1",
+        "vite": "^8.4.2"
+    }
+}
