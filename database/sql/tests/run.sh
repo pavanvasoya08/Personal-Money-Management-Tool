@@ -8,7 +8,11 @@
 #   4. structural conformance, integrity, reference allocation and atomicity tests (tests/0*.sql)
 #   5. concurrent reference allocation (parallel sessions)
 #
-# Usage:   bash database/sql/tests/run.sh [--keep]
+# Usage:   bash database/sql/tests/run.sh [--keep]            build from the SQL files, then test
+#          bash database/sql/tests/run.sh --target <database>  test an existing schema built by the
+#                                                              Laravel migrations and seeders (Phase 4)
+# Safety:  a database is used only if it is empty/new or carries the disposable-test marker comment
+#          'pmm:disposable-test-database' (CREATE DATABASE ... COMMENT '...'). A name is never enough.
 # Options: PMM_TEST_DB (default pmm_schema_test; must end in _test), MARIADB (client command, default
 #          "mariadb"; on XAMPP for Windows use Git Bash with MARIADB="/c/xampp/mysql/bin/mysql.exe -u root").
 #          PMM_WORKERS / PMM_ITERATIONS for the concurrency test (default 8 x 50).
@@ -21,9 +25,14 @@ DB="${PMM_TEST_DB:-pmm_schema_test}"
 read -r -a CLIENT <<< "${MARIADB:-mariadb}"
 WORKERS="${PMM_WORKERS:-8}"
 ITER="${PMM_ITERATIONS:-50}"
-KEEP=0; [[ "${1:-}" == "--keep" ]] && KEEP=1
+MARKER='pmm:disposable-test-database'
+KEEP=0; TARGET=0
+case "${1:-}" in
+  --keep) KEEP=1 ;;
+  --target) TARGET=1; KEEP=1; DB="${2:?--target needs a database name}" ;;
+esac
 
-case "$DB" in *_test) ;; *) echo "Refusing: PMM_TEST_DB must end in _test (got '$DB')."; exit 2 ;; esac
+case "$DB" in *_test) ;; *) echo "Refusing: the database name must end in _test (got '$DB')."; exit 2 ;; esac
 
 q()    { "${CLIENT[@]}" --batch --skip-column-names "$@"; }
 run()  { "${CLIENT[@]}" "$DB" < "$1"; }
@@ -46,12 +55,27 @@ apply_schema() { for f in "$SQL"/schema/0[0-9][0-9]_*.sql "$SQL"/schema/1[0-9][0
 FAILS=0
 check() { if [[ "$2" == "$3" ]]; then echo "  PASS  $1"; else echo "  FAIL  $1 (expected '$3', got '$2')"; FAILS=$((FAILS+1)); fi; }
 
+marker_of() { q -e "SELECT IFNULL((SELECT SCHEMA_COMMENT FROM information_schema.SCHEMATA WHERE SCHEMA_NAME='$1'), '<missing>')"; }
+
 step "Server"
 q -e "SELECT CONCAT('MariaDB ', VERSION(), ', sql_mode=', @@GLOBAL.sql_mode)"
 q -e "SELECT VERSION()" | grep -q '^10\.11\.' || echo "  NOTE  approved version is MariaDB 10.11.19; results on other versions are indicative only"
 
+if [[ $TARGET -eq 1 ]]; then
+  step "Target database $DB (built by the Laravel migrations and seeders)"
+  m="$(marker_of "$DB")"
+  [[ "$m" == "$MARKER" ]] || { echo "Refusing: $DB does not carry the disposable-test marker (found '$m')."; exit 2; }
+  extra="$(q -e "SELECT IFNULL(GROUP_CONCAT(TABLE_NAME), '') FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_TYPE='BASE TABLE' AND TABLE_NAME='migrations'")"
+  echo "  NOTE  framework table outside the approved 64: ${extra:-none} (Laravel migration repository)"
+  check "approved tables views sequences routines triggers" "$(objects | awk -v x="${extra:+1}" '{ $1 = $1 - (x ? 1 : 0); print }')" "64 2 3 4 21"
+  check "reference data: roles permissions role_permissions payment_methods settings" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 7"
+else
 step "1. Fresh migration into $DB"
-q -e "DROP DATABASE IF EXISTS \`$DB\`; CREATE DATABASE \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+m="$(marker_of "$DB")"
+if [[ "$m" != "<missing>" && "$m" != "$MARKER" ]]; then
+  echo "Refusing: $DB exists and does not carry the disposable-test marker (found '$m')."; exit 2
+fi
+q -e "DROP DATABASE IF EXISTS \`$DB\`; CREATE DATABASE \`$DB\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT '$MARKER';"
 apply_schema
 check "tables views sequences routines triggers" "$(objects)" "64 2 3 4 21"
 
@@ -59,7 +83,7 @@ step "2. Reference data seed, twice"
 run "$SQL/seed/900_reference_data.sql"; first="$(seedcounts)"
 sleep 1
 run "$SQL/seed/900_reference_data.sql"; second="$(seedcounts)"
-check "roles permissions role_permissions payment_methods settings" "$(echo "$first" | cut -d' ' -f1-5)" "3 184 478 9 6"
+check "roles permissions role_permissions payment_methods settings" "$(echo "$first" | cut -d' ' -f1-5)" "3 184 478 9 7"
 check "second run creates and changes nothing (same counts, same catalogue timestamp)" "$second" "$first"
 
 step "3. Rollback and re-execution"
@@ -68,7 +92,8 @@ check "after rollback no object remains" "$(objects)" "0 0 0 0 0"
 apply_schema
 run "$SQL/seed/900_reference_data.sql"
 check "re-executed migration" "$(objects)" "64 2 3 4 21"
-check "re-executed seed" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 6"
+check "re-executed seed" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 7"
+fi
 
 step "4. Conformance, integrity, references, atomicity"
 for f in "$HERE"/0[0-9][0-9]_*.sql; do run "$f"; done
@@ -102,5 +127,5 @@ read -r total passed <<< "$(q "$DB" -e "SELECT COUNT(*), SUM(passed) FROM t_resu
 echo
 echo "SQL assertions: $passed / $total passed;  runner checks failed: $FAILS"
 run "$HERE/900_teardown.sql"
-if [[ $KEEP -eq 0 ]]; then q -e "DROP DATABASE \`$DB\`"; echo "Dropped $DB."; else echo "Kept $DB for inspection (harness removed)."; fi
+if [[ $KEEP -eq 0 ]]; then q -e "DROP DATABASE \`$DB\`"; echo "Dropped $DB."; else echo "Kept $DB (harness removed; fixture rows remain — rebuild it before reuse)."; fi
 [[ "$passed" == "$total" && $FAILS -eq 0 ]]

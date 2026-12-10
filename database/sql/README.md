@@ -41,16 +41,30 @@ Requirements: MariaDB 10.11 and a Bash shell.
 - **Windows 11 + XAMPP:** run it from Git Bash:
   `MARIADB="/c/xampp/mysql/bin/mysql.exe -u root" bash database/sql/tests/run.sh`
 
-The runner works only on a database whose name ends in `_test` (default `pmm_schema_test`). It **drops and re-creates** that database. Never point it at real data.
+The runner only works on a database marked as disposable. The mark is the database comment `pmm:disposable-test-database`, and the database name must also end in `_test` (default `pmm_schema_test`).
 
-It runs these steps:
+- In build mode the runner creates that database with the marker. It refuses an existing database that has no marker. It **drops and re-creates** the database, so never point it at real data.
+
+Build mode runs these steps:
 1. A fresh migration, checking the object counts.
 2. The seed, run twice, confirming nothing is duplicated.
 3. A rollback to zero objects, followed by a full re-execution.
-4. 187 SQL assertions covering conformance, ownership, constraints, history protection, references and atomicity.
+4. 189 SQL assertions covering conformance, ownership, constraints, history protection, references, atomicity and the confirmed decisions (default timezone `Asia/Kolkata`, the 184-key catalogue including `profile.edit` and `transactions.perm_delete`).
 5. A concurrent reference-allocation test (8 parallel sessions × 50 transactions).
 
-The script exits non-zero if any check fails. Add `--keep` to keep the test database for inspection.
+The script exits non-zero if any check fails. Options:
+
+- `--keep` keeps the test database for inspection.
+- `--target <database>` runs steps 4 and 5 against an existing schema, for example one built by the Laravel migrations. That database must already carry the marker, and it must be migrated and seeded. Laravel's own `migrations` table is reported separately; it is not counted among the 64 approved tables.
+
+## Compare a Laravel-built schema with this SQL
+
+`php database/sql/tests/parity.php <reference_db> <candidate_db>` is read-only.
+
+- It compares every table, view, sequence, column, index, foreign key, CHECK constraint, trigger and procedure.
+- It ignores Laravel's `migrations` table.
+- Connection settings come from `PMM_DB_HOST`, `PMM_DB_PORT`, `PMM_DB_USER` and `PMM_DB_PASSWORD`.
+- It exits with 0 when the schemas are identical, 1 when they differ and 2 on a connection error.
 
 ## Rules later phases must follow
 

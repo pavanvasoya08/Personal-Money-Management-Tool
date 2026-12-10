@@ -1,0 +1,1 @@
+<x-layouts.error code="500" title="Something went wrong" icon="bi-exclamation-octagon" tone="expense">An unexpected error occurred. It has been logged without your private details. Please try again later.</x-layouts.error>

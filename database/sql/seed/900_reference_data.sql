@@ -4,8 +4,9 @@
 --   * 184 permissions: 147 own-scope (financial and self-service), 37 admin-scope;
 --     21 admin-scope keys grantable, of which 5 are the N-8 defaults; the other 16 are Reserved.
 --   * System role permissions: super-admin = every key; admin and regular-user = every own-scope key (N-2).
---   * The 9 approved payment methods; the approved one-time-code settings (U-3) and default financial
---     year start (D-13).
+--   * The 9 approved payment methods; the approved one-time-code settings (U-3), the default financial
+--     year start (D-13) and the default timezone for new users, Asia/Kolkata (Project Owner, 9 Dec 2026).
+--     Database timestamps stay in UTC.
 -- Never seeded: users (the single Super Admin is created by a server command), passwords, per-user data
 -- (categories, settings), admin grants, Help content, or any application setting without an approved value.
 -- Existing rows are never overwritten except the permission catalogue metadata, which is seed-owned.
@@ -234,6 +235,7 @@ INSERT IGNORE INTO `application_settings` (`key`, `value`, `updated_by`, `update
   ('otp.max_attempts', '5', NULL, UTC_TIMESTAMP()),
   ('otp.resend_limit', '3', NULL, UTC_TIMESTAMP()),
   ('otp.resend_window_minutes', '15', NULL, UTC_TIMESTAMP()),
-  ('financial_year.default_start_month', '4', NULL, UTC_TIMESTAMP());
+  ('financial_year.default_start_month', '4', NULL, UTC_TIMESTAMP()),
+  ('default_timezone', '"Asia/Kolkata"', NULL, UTC_TIMESTAMP());
 
 COMMIT;
