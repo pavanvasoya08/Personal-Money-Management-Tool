@@ -24,7 +24,8 @@ class RoutesTest extends TestCase
     public function test_workspace_groups_require_authentication(): void
     {
         // The guards the route groups rely on are registered (the groups themselves are filled module by module).
-        $aliases = app('router')->getMiddleware();
+        // Framework aliases such as 'auth' live on the HTTP kernel; PMM's own aliases are added to the router.
+        $aliases = app(\Illuminate\Contracts\Http\Kernel::class)->getMiddlewareAliases() + app('router')->getMiddleware();
         $this->assertArrayHasKey('auth', $aliases);
         $this->assertArrayHasKey('permission', $aliases);
         $this->assertArrayHasKey('workspace.admin', $aliases);
