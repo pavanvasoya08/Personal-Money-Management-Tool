@@ -32,7 +32,11 @@ case "${1:-}" in
   --target) TARGET=1; KEEP=1; DB="${2:?--target needs a database name}" ;;
 esac
 
-case "$DB" in *_test) ;; *) echo "Refusing: the database name must end in _test (got '$DB')."; exit 2 ;; esac
+# Build mode drops and re-creates the database, so its name must also end in _test. --target mode never drops
+# the database; it relies on the disposable marker checked below (the owner may mark pmm_development).
+if [[ $TARGET -eq 0 ]]; then
+  case "$DB" in *_test) ;; *) echo "Refusing: the database name must end in _test (got '$DB')."; exit 2 ;; esac
+fi
 
 q()    { "${CLIENT[@]}" --batch --skip-column-names "$@"; }
 run()  { "${CLIENT[@]}" "$DB" < "$1"; }
