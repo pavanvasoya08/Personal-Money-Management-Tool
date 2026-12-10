@@ -60,6 +60,11 @@ seedcounts() {
 }
 apply_schema() { for f in "$SQL"/schema/0[0-9][0-9]_*.sql "$SQL"/schema/1[0-9][0-9]_*.sql; do run "$f"; done; }
 
+# On exit (also after an error) remove temp files and, in --target mode, the test harness objects.
+TMP=""
+cleanup() { [[ -n "$TMP" ]] && rm -rf "$TMP"; if [[ $TARGET -eq 1 ]]; then run "$HERE/900_teardown.sql" >/dev/null 2>&1 || true; fi; }
+trap cleanup EXIT
+
 FAILS=0
 check() { if [[ "$2" == "$3" ]]; then echo "  PASS  $1"; else echo "  FAIL  $1 (expected '$3', got '$2')"; FAILS=$((FAILS+1)); fi; }
 
@@ -73,6 +78,10 @@ if [[ $TARGET -eq 1 ]]; then
   step "Target database $DB (built by the Laravel migrations and seeders)"
   m="$(marker_of "$DB")"
   [[ "$m" == "$MARKER" ]] || { echo "Refusing: $DB does not carry the disposable-test marker (found '$m')."; exit 2; }
+  # Remove harness objects an interrupted earlier run may have left (migrate:fresh drops tables and views, not routines).
+  run "$HERE/900_teardown.sql"
+  n_users="$(q -e "SELECT COUNT(*) FROM \`$DB\`.\`users\`")"
+  [[ "$n_users" == "0" ]] || { echo "Refusing: $DB already holds $n_users user rows. Reset it first: php artisan migrate:fresh --seed --drop-views"; exit 2; }
   extra="$(q -e "SELECT IFNULL(GROUP_CONCAT(TABLE_NAME), '') FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_TYPE='BASE TABLE' AND TABLE_NAME='migrations'")"
   echo "  NOTE  framework table outside the approved 64: ${extra:-none} (Laravel migration repository)"
   check "approved tables views sequences routines triggers" "$(objects | awk -v x="${extra:+1}" '{ $1 = $1 - (x ? 1 : 0); print }')" "64 2 3 4 21"
@@ -109,7 +118,7 @@ for f in "$HERE"/0[0-9][0-9]_*.sql; do run "$f"; done
 step "5. Concurrent reference allocation ($WORKERS sessions x $ITER transactions, one workspace)"
 U4="$(q "$DB" -e "SELECT id FROM users WHERE email='user4@example.test'")"
 A4="$(q "$DB" -e "SELECT id FROM accounts WHERE user_id='$U4'")"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"
 for w in $(seq 1 "$WORKERS"); do
   f="$TMP/w$w.sql"; : > "$f"
   for i in $(seq 1 "$ITER"); do
