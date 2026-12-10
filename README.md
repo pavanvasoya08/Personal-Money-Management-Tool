@@ -36,22 +36,29 @@ composer -V                              # Composer 2.8 or later
 node -v                                  # Node 22.12 or later (Vite 8)
 npm -v
 C:\xampp\mysql\bin\mysql.exe --version   # the server must be MariaDB 10.11 or later
-git --version
 ```
+
+You also need **GitHub Desktop**, signed in to the account that owns the repository. Step 10 also needs **Git Bash**. GitHub Desktop does not include Git Bash, so install [Git for Windows](https://git-scm.com/download/win) if Git Bash is not already on your PC.
 
 Make sure that `php -v` reports the PHP you expect. XAMPP's own PHP may be a different version from the one on your PATH. Check the database server version after connecting: `SELECT VERSION();`.
 
-### 2. Get the branch
+### 2. Get the branch (GitHub Desktop)
 
-```powershell
-cd C:\xampp\htdocs
-git clone https://github.com/pavanvasoya08/Personal-Money-Management-Tool.git pmm
-cd pmm
-git checkout phase-4
-git status                               # must be clean
-```
+1. **File → Clone repository → URL**.
+2. URL: `https://github.com/pavanvasoya08/Personal-Money-Management-Tool.git`
+3. Local path: `C:\xampp\htdocs\pmm`. The rest of this guide assumes this path. If you choose another one, use it in place of `C:\xampp\htdocs\pmm`.
+4. Click **Clone**.
+5. Click **Current branch** at the top, then select **phase-4**. If it is not listed, click **Fetch origin** first.
+6. The **Changes** tab must say *No local changes*.
 
-If you already have a clone, run `git fetch origin` and then `git checkout phase-4` and `git pull`.
+If you already have a clone:
+
+1. Open it in GitHub Desktop.
+2. Click **Fetch origin**.
+3. Switch **Current branch** to **phase-4**.
+4. Click **Pull origin**.
+
+Check that **Current branch** says **phase-4**, never **main**, before every later step.
 
 ### 3. Add the official Laravel 13 skeleton (keeps every repository file and the Git history)
 
@@ -72,9 +79,13 @@ robocopy pmm-skeleton pmm /E /XC /XN /XO /XD .git node_modules vendor
 # robocopy exit codes 0-7 mean success; 8 or higher is a failure.
 
 cd pmm
-git status                               # new: artisan, bootstrap\, config\app.php …, public\index.php, composer.json, storage\ …
-git diff --stat                          # must be EMPTY: no tracked file was changed
 ```
+
+Check the result in GitHub Desktop's **Changes** tab:
+
+- It should list only **new** files, marked with a green **+**, such as `artisan`, `bootstrap\…`, `config\app.php`, `public\index.php`, `composer.json` and `storage\…`.
+- **No file may be marked as modified** (yellow dot) or deleted (red −). If one is, stop and tell me which file.
+- Do not commit anything yet.
 
 Adjust `composer.json`. Laravel Sail and Pail are not used, and Pail needs `ext-pcntl`, which Windows does not have. The approved stack pins PHP 8.5.
 
@@ -205,14 +216,17 @@ Please send:
 - the parity result and the `run.sh --target` summary
 - screenshots of `/`, a 404 page and the component gallery at a desktop width and a phone width
 
-If everything passes, commit the skeleton files and `composer.lock` on `phase-4`:
+If everything passes, commit the skeleton files and `composer.lock` to `phase-4` in GitHub Desktop:
 
-```powershell
-git status                               # confirm .env, vendor\, node_modules\ and public\build\ are NOT listed
-git add -A
-git commit -m "Add official Laravel 13 skeleton files and composer.lock from local install"
-git push origin phase-4
-```
+1. Check that **Current branch** is **phase-4**.
+2. Open the **Changes** tab.
+3. Make sure none of these are listed: `.env`, `vendor\`, `node_modules\`, `public\build\`. The `.gitignore` hides them. If any of them appears, stop and tell me.
+4. Make sure `composer.json` and `composer.lock` **are** listed.
+5. Summary: `Add official Laravel 13 skeleton files and composer.lock from local install`
+6. Click **Commit to phase-4**.
+7. Click **Push origin**.
+
+Do not use **Branch → Merge into current branch**, and do not open or merge any pull request into `main`. PR #3 (`phase-4` → `development`) stays open until you approve Phase 4.
 
 ## Phase 4 local verification checklist
 
@@ -229,4 +243,4 @@ git push origin phase-4
 - [ ] The component gallery looks right at 360 px, 768 px, 1280 px and 1920 px; the sidebar becomes an off-canvas menu on phones
 - [ ] Keyboard focus is visible and the skip link works
 - [ ] There is no `/register` route (`php artisan route:list`)
-- [ ] `git status` shows no `.env`, `vendor`, `node_modules` or `public/build`
+- [ ] GitHub Desktop's **Changes** tab never shows `.env`, `vendor`, `node_modules` or `public/build`
