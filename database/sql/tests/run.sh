@@ -23,6 +23,10 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SQL="$(cd "$HERE/.." && pwd)"
 DB="${PMM_TEST_DB:-pmm_schema_test}"
 read -r -a CLIENT <<< "${MARIADB:-mariadb}"
+# Every session uses the same settings as the Laravel connection, whatever the server defaults are (XAMPP ships
+# utf8mb4_general_ci and a non-strict sql_mode): utf8mb4_unicode_ci, UTC and Laravel's strict sql_mode.
+CLIENT+=("--default-character-set=utf8mb4"
+  "--init-command=SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '+00:00', sql_mode = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'")
 WORKERS="${PMM_WORKERS:-8}"
 ITER="${PMM_ITERATIONS:-50}"
 MARKER='pmm:disposable-test-database'
