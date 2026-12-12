@@ -57,7 +57,8 @@
                     <x-state kind="no-results">No categories match your search.</x-state>
                 @else
                     <x-state kind="empty" icon="bi-tags" title="No categories yet">Add categories such as Groceries or Salary to group your entries.
-                        @can('categories.create')<x-slot:action><x-button :href="route('workspace.categories.create', ['kind' => $kind])" icon="bi-plus-lg">Add category</x-button></x-slot:action>@endcan
+                        @can('categories.create')<x-slot:action><x-button :href="route('workspace.categories.create', ['kind' => $kind])" icon="bi-plus-lg">Add category</x-button></x-slot:action>
+                    @endcan
                     </x-state>
                 @endif
             </x-slot:emptyState>

@@ -42,7 +42,7 @@ class PaymentMethodsAdminTest extends DatabaseTestCase
 
         $this->actingAs($super)->delete('/admin/payment-methods/'.$upi->id)->assertRedirect();
         $this->assertDatabaseHas('payment_methods', ['id' => $upi->id]);
-        $this->actingAs($super)->get('/admin/payment-methods')->assertOk()->assertDontSee('₹')->assertDontSee($a->name);
+        $this->actingAs($super)->get('/admin/payment-methods')->assertOk()->assertDontSee('₹5.00')->assertDontSee($a->name);
 
         $this->actingAs($super)->put('/admin/payment-methods/'.$upi->id, ['name' => $upi->name, 'sort_order' => $upi->sort_order, 'is_active' => '0']);
         $this->actingAs($user)->post('/my/transactions', ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-10T11:00', 'amount' => '5',

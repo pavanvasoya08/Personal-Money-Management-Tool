@@ -66,7 +66,8 @@
                 <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted payees and payers appear here.</x-state>
             @else
                 <x-state kind="empty" icon="bi-person-lines-fill" title="No payees or payers yet">Add the people and organisations you pay or receive money from, then pick them on transactions.
-                    @can('contacts.create')<x-slot:action><x-button :href="route('workspace.contacts.create')" icon="bi-plus-lg">Add payee or payer</x-button></x-slot:action>@endcan
+                    @can('contacts.create')<x-slot:action><x-button :href="route('workspace.contacts.create')" icon="bi-plus-lg">Add payee or payer</x-button></x-slot:action>
+                    @endcan
                 </x-state>
             @endif
         </x-slot:emptyState>

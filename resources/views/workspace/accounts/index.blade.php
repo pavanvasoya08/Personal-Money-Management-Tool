@@ -82,7 +82,8 @@
                 <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted accounts appear here.</x-state>
             @else
                 <x-state kind="empty" icon="bi-wallet2" title="No accounts yet">Add your bank accounts and cash with their balance on a start date. Transactions are recorded from that date.
-                    @can('accounts.create')<x-slot:action><x-button :href="route('workspace.accounts.create')" icon="bi-plus-lg">Add bank account</x-button></x-slot:action>@endcan
+                    @can('accounts.create')<x-slot:action><x-button :href="route('workspace.accounts.create')" icon="bi-plus-lg">Add bank account</x-button></x-slot:action>
+                    @endcan
                 </x-state>
             @endif
         </x-slot:emptyState>

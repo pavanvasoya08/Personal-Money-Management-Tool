@@ -36,7 +36,8 @@
                 <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted cards appear here.</x-state>
             @else
                 <x-state kind="empty" icon="bi-credit-card" title="No cards yet">Add your credit, debit and prepaid cards. A debit card needs its bank account first.
-                    @can('cards.create')<x-slot:action><x-button :href="route('workspace.cards.create')" icon="bi-plus-lg">Add credit card</x-button></x-slot:action>@endcan
+                    @can('cards.create')<x-slot:action><x-button :href="route('workspace.cards.create')" icon="bi-plus-lg">Add credit card</x-button></x-slot:action>
+                    @endcan
                 </x-state>
             @endif
         </x-section>

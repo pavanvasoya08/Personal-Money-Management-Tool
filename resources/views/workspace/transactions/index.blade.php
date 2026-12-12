@@ -69,7 +69,8 @@
             @else
                 <x-state kind="empty" icon="bi-arrow-left-right" title="No transactions yet">
                     Record your first income or expense. You need at least one account first.
-                    @can('transactions.create')<x-slot:action><x-button :href="route('workspace.transactions.create')" icon="bi-plus-lg">Add transaction</x-button></x-slot:action>@endcan
+                    @can('transactions.create')<x-slot:action><x-button :href="route('workspace.transactions.create')" icon="bi-plus-lg">Add transaction</x-button></x-slot:action>
+                    @endcan
                 </x-state>
             @endif
         </x-slot:emptyState>
