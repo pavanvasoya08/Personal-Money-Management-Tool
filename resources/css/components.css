@@ -384,3 +384,16 @@ th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { 
 .js .pmm-otp [data-otp-digit] { display: block; }
 .js .pmm-otp .pmm-otp-fallback { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 .pmm-otp { position: relative; }
+
+/* ---- Phase 6: financial records ------------------------------------------------------------------------- */
+.pmm-meta dt { font-size: var(--pmm-fs-sm); color: var(--pmm-text-muted); font-weight: var(--pmm-fw-medium); }
+.pmm-meta dd { margin-bottom: .75rem; overflow-wrap: anywhere; }
+.pmm-meta.row dd { margin-bottom: .5rem; }
+.pmm-bin-switch .nav-link { padding: .375rem .875rem; font-size: var(--pmm-fs-sm); }
+.pmm-holding-card { display: flex; flex-direction: column; gap: .75rem; height: 100%; }
+.pmm-holding-card .pmm-holding-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.pmm-holding-card .pmm-holding-name { font-weight: var(--pmm-fw-semibold); }
+.pmm-holding-card .pmm-holding-figure { font-size: var(--pmm-fs-metric); font-weight: var(--pmm-fw-bold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pmm-category-dot { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+.pmm-category-child { padding-left: 2.25rem !important; }
+[data-show-for][hidden] { display: none !important; }

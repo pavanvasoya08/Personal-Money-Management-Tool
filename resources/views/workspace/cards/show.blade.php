@@ -1,0 +1,61 @@
+{{-- One card: figures, details and recent transactions. --}}
+<x-layouts.app :title="$card->name">
+    <x-page-header :title="$card->name" :breadcrumbs="[['label' => 'Cards', 'href' => route('workspace.cards.index')], ['label' => $card->reference]]"
+        :subtitle="\App\Services\Finance\CardManager::TYPES[$card->card_type].($card->card_last4 ? ' ••'.$card->card_last4 : '')">
+        <x-slot:actions>
+            @if ($card->status === 'active')
+                @can('transactions.create')
+                    <x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'card:'.$card->id])" icon="bi-plus-lg">Add expense</x-button>
+                    @if ($card->card_type !== 'debit')
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="bi-arrow-left-right">{{ $card->card_type === 'credit' ? 'Pay bill' : 'Load card' }}</x-button>
+                    @endif
+                @endcan
+            @endif
+            @can('cards.edit')<x-button :href="route('workspace.cards.edit', $card->reference)" variant="default" icon="bi-pencil">Edit</x-button>@endcan
+        </x-slot:actions>
+    </x-page-header>
+
+    @if ($card->status !== 'active')
+        <x-alert tone="secondary">This card is {{ $card->status }}. It keeps its history and cannot be used for new entries.</x-alert>
+    @endif
+
+    <div class="row g-3">
+        <div class="col-xl-8">
+            <x-section class="mb-3"><div class="pmm-holding-card">@include('workspace.cards._figures', ['card' => $card])</div></x-section>
+            <x-table label="Recent transactions" title="Recent transactions" :empty="$recent->isEmpty()" :compact="true">
+                @can('transactions.view')
+                    <x-slot:actions><x-button :href="route('workspace.transactions.index', ['holding' => 'card:'.$card->id])" variant="plain" size="sm">View all</x-button></x-slot:actions>
+                @endcan
+                <x-slot:head>
+                    <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account or card</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>
+                </x-slot:head>
+                @foreach ($recent as $transaction)
+                    @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false])
+                @endforeach
+                <x-slot:emptyState><x-state kind="empty" icon="bi-credit-card" title="No transactions yet">Spends, refunds and payments for this card appear here.</x-state></x-slot:emptyState>
+            </x-table>
+        </div>
+        <div class="col-xl-4">
+            <x-section title="Details">
+                <dl class="pmm-meta mb-0">
+                    <dt>Reference</dt><dd><span class="ref">{{ $card->reference }}</span></dd>
+                    <dt>Type</dt><dd>{{ \App\Services\Finance\CardManager::TYPES[$card->card_type] }}</dd>
+                    <dt>Bank</dt><dd>{{ $card->issuerBankInstitution?->name ?? '—' }}</dd>
+                    <dt>Network</dt><dd>{{ $card->network ? \App\Services\Finance\CardManager::NETWORKS[$card->network] ?? '—' : '—' }}</dd>
+                    @if ($card->card_type === 'debit')
+                        <dt>Linked account</dt><dd>@if ($card->linkedAccount)<a href="{{ route('workspace.accounts.show', $card->linkedAccount->reference) }}">{{ $card->linkedAccount->name }}</a>@else — @endif</dd>
+                    @else
+                        <dt>Opening {{ $card->card_type === 'credit' ? 'outstanding' : 'balance' }}</dt>
+                        <dd><x-money :amount="$card->card_type === 'credit' ? (string) $card->opening_outstanding : \App\Support\Money::negate((string) $card->opening_outstanding)" /> on {{ \App\View\Display::calendarDate($card->opening_outstanding_date) }}</dd>
+                    @endif
+                    @if ($card->card_type === 'credit')
+                        <dt>Statement day</dt><dd>{{ $card->statement_day ?? '—' }}</dd>
+                        <dt>Payment due day</dt><dd>{{ $card->payment_due_day ?? '—' }}</dd>
+                    @endif
+                    <dt>Status</dt><dd><x-status-badge :status="$card->status" /></dd>
+                    <dt>Added on</dt><dd>{{ \App\View\Display::dateTime($card->created_at) }}</dd>
+                </dl>
+            </x-section>
+        </div>
+    </div>
+</x-layouts.app>

@@ -1,0 +1,120 @@
+{{--
+    Transactions (prototype: Transactions list). KPIs are this month's completed income and expenses in the
+    user's timezone; transfers never count as either. The list is filtered and sorted on the server.
+--}}
+<x-layouts.app title="Transactions">
+    <x-page-header title="Transactions" subtitle="Income, expenses and transfers. Only completed entries change balances and totals.">
+        @can('transactions.create')
+            <x-slot:actions>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="bi-arrow-left-right">Transfer</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="bi-plus-lg">Income</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" icon="bi-plus-lg">Expense</x-button>
+            </x-slot:actions>
+        @endcan
+    </x-page-header>
+
+    @unless ($bin)
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="bi-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="bi-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Net this month" icon="bi-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="bi-hourglass-split" tone="warning">{{ $totals['pending'] }}<x-slot:foot>This month, not counted yet</x-slot:foot></x-stat-card></div>
+        </div>
+    @endunless
+
+    @include('workspace._bin-switch', ['route' => 'workspace.transactions.index', 'label' => 'All transactions', 'module' => 'transactions'])
+
+    <x-table label="Transactions" :empty="$transactions->isEmpty()">
+        <x-slot:toolbar>
+            <x-table.toolbar placeholder="Search description, notes or reference…" :keep="['sort', 'dir', 'per_page', 'view', 'holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max']">
+                <select name="type" class="form-select w-auto" aria-label="Type" data-auto-submit>
+                    <option value="">Type: All</option>
+                    @foreach (\App\Services\Finance\TransactionTypeRules::PHASE_TYPES as $type)
+                        <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ ucfirst($type) }}</option>
+                    @endforeach
+                </select>
+                <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
+                    <option value="">Status: All</option>
+                    <option value="completed" @selected($filters['status'] === 'completed')>Completed</option>
+                    <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
+                </select>
+                <button type="button" class="btn btn-default" data-bs-toggle="offcanvas" data-bs-target="#txn-filters">
+                    <i class="bi bi-sliders" aria-hidden="true"></i><span>More filters</span>
+                    @php $more = count(array_filter(\Illuminate\Support\Arr::only($filters, ['holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max']))); @endphp
+                    @if ($more)<span class="badge text-bg-primary ms-1">{{ $more }}</span>@endif
+                </button>
+                @if ($activeFilters)
+                    <a class="btn btn-plain" href="{{ route('workspace.transactions.index', $bin ? ['view' => 'deleted'] : []) }}">Clear</a>
+                @endif
+            </x-table.toolbar>
+        </x-slot:toolbar>
+        <x-slot:head>
+            <x-table.sort column="date">Date</x-table.sort>
+            <th scope="col">Description</th>
+            <th scope="col">Category</th>
+            <th scope="col">Account or card</th>
+            <th scope="col">Type</th>
+            <th scope="col">Status</th>
+            <x-table.sort column="amount" align="end">Amount</x-table.sort>
+            <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
+        </x-slot:head>
+        @foreach ($transactions as $transaction)
+            @include('workspace.transactions._row', ['transaction' => $transaction])
+        @endforeach
+        <x-slot:emptyState>
+            @if ($activeFilters)
+                <x-state kind="no-results">No transactions match these filters.</x-state>
+            @elseif ($bin)
+                <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted transactions appear here.</x-state>
+            @else
+                <x-state kind="empty" icon="bi-arrow-left-right" title="No transactions yet">
+                    Record your first income or expense. You need at least one account first.
+                    @can('transactions.create')<x-slot:action><x-button :href="route('workspace.transactions.create')" icon="bi-plus-lg">Add transaction</x-button></x-slot:action>@endcan
+                </x-state>
+            @endif
+        </x-slot:emptyState>
+        <x-slot:footer><x-table.pagination :paginator="$transactions" /></x-slot:footer>
+    </x-table>
+
+    <x-slot:drawers>
+        <x-drawer id="txn-filters" title="Filter transactions">
+            <form method="GET" action="{{ route('workspace.transactions.index') }}" id="txn-filter-form">
+                @foreach (['q', 'type', 'status', 'sort', 'dir', 'per_page', 'view'] as $keep)
+                    @if (request()->filled($keep))<input type="hidden" name="{{ $keep }}" value="{{ request($keep) }}">@endif
+                @endforeach
+                <div class="row g-2 mb-3">
+                    <x-form.input type="date" name="from" label="From" :value="$filters['from']" col="col-6" />
+                    <x-form.input type="date" name="to" label="To" :value="$filters['to']" col="col-6" />
+                </div>
+                <x-form.select name="holding" label="Account or card" placeholder="Any">
+                    @foreach ($holdingOptions as $group => $options)
+                        @if ($options)
+                            <optgroup label="{{ $group }}">
+                                @foreach ($options as $option)<option value="{{ $option['value'] }}" @selected($filters['holding'] === $option['value'])>{{ $option['label'] }}</option>@endforeach
+                            </optgroup>
+                        @endif
+                    @endforeach
+                </x-form.select>
+                <x-form.select name="category" label="Category" placeholder="Any">
+                    @foreach (['expense' => 'Expense', 'income' => 'Income'] as $kind => $kindLabel)
+                        <optgroup label="{{ $kindLabel }}">
+                            @foreach ($categoryOptions as $option)
+                                @if ($option['kind'] === $kind)<option value="{{ $option['value'] }}" @selected($filters['category'] === $option['value'])>{{ $option['label'] }}</option>@endif
+                            @endforeach
+                        </optgroup>
+                    @endforeach
+                </x-form.select>
+                <x-form.select name="contact" label="Payee or payer" :options="$contactOptions" :value="$filters['contact']" placeholder="Any" />
+                <x-form.select name="method" label="Payment method" :options="$methodOptions" :value="$filters['method']" placeholder="Any" />
+                <div class="row g-2">
+                    <x-form.currency name="min" label="Amount from" :value="$filters['min']" col="col-6" />
+                    <x-form.currency name="max" label="Amount to" :value="$filters['max']" col="col-6" />
+                </div>
+            </form>
+            <x-slot:footer>
+                <a class="btn btn-default" href="{{ route('workspace.transactions.index', $bin ? ['view' => 'deleted'] : []) }}">Reset</a>
+                <button type="submit" form="txn-filter-form" class="btn btn-primary">Apply filters</button>
+            </x-slot:footer>
+        </x-drawer>
+    </x-slot:drawers>
+</x-layouts.app>

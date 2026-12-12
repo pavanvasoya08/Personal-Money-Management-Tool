@@ -40,12 +40,17 @@
                 {{ $headerActions ?? '' }}
             </x-layout.header>
             <main class="pmm-content" id="pmm-main" tabindex="-1">
+                {{-- A rule that stopped a change to a whole record (delete blocked, restore waiting…), from any page. --}}
+                @if ($errors->has('record'))
+                    <x-alert tone="danger" icon="bi-exclamation-octagon">{{ $errors->first('record') }}</x-alert>
+                @endif
                 {{ $slot }}
             </main>
             <x-layout.footer />
         </div>
     </div>
     {{ $drawers ?? '' }}
+    @stack('modals')
     <x-toast-stack />
 </body>
 </html>
