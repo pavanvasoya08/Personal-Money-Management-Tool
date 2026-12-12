@@ -62,4 +62,53 @@ final class Money
     {
         return str_starts_with(self::normalize($amount), '-');
     }
+    /** The amount with its sign reversed ("-250.00" <-> "250.00"); "0.00" stays "0.00". */
+    public static function negate(string|int $amount): string
+    {
+        $normal = self::normalize($amount);
+        if ($normal === '0.00') {
+            return $normal;
+        }
+
+        return str_starts_with($normal, '-') ? substr($normal, 1) : '-'.$normal;
+    }
+
+    /**
+     * Whole-number percentage of $part in $whole for display (for example credit used against the limit),
+     * worked out in integer paise, so no floating point is involved. 0 when $whole is not positive.
+     */
+    public static function percentOf(string|int $part, string|int $whole): int
+    {
+        $wholePaise = self::paise($whole);
+        if ($wholePaise <= 0) {
+            return 0;
+        }
+
+        return intdiv(max(0, self::paise($part)) * 100, $wholePaise);
+    }
+
+    /** $a − $b exactly (integer paise), for display figures such as available credit = limit − outstanding. */
+    public static function subtract(string|int $a, string|int $b): string
+    {
+        return self::fromPaise(self::paise($a) - self::paise($b));
+    }
+
+    private static function fromPaise(int $paise): string
+    {
+        $negative = $paise < 0;
+        $abs = abs($paise);
+
+        return self::normalize(($negative ? '-' : '').intdiv($abs, 100).'.'.str_pad((string) ($abs % 100), 2, '0', STR_PAD_LEFT));
+    }
+
+    /** Integer paise (DECIMAL(15,2) fits easily in a 64-bit integer). */
+    private static function paise(string|int $amount): int
+    {
+        $normal = self::normalize($amount);
+        $negative = str_starts_with($normal, '-');
+        [$whole, $fraction] = explode('.', ltrim($normal, '-'));
+        $value = (int) $whole * 100 + (int) $fraction;
+
+        return $negative ? -$value : $value;
+    }
 }
