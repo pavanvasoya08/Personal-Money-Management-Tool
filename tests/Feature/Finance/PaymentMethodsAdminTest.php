@@ -44,11 +44,15 @@ class PaymentMethodsAdminTest extends DatabaseTestCase
         $this->assertDatabaseHas('payment_methods', ['id' => $upi->id]);
         $this->actingAs($super)->get('/admin/payment-methods')->assertOk()->assertDontSee('₹5.00')->assertDontSee($a->name);
 
-        $this->actingAs($super)->put('/admin/payment-methods/'.$upi->id, ['name' => $upi->name, 'sort_order' => $upi->sort_order, 'is_active' => '0']);
+        $this->actingAs($super)->put('/admin/payment-methods/'.$upi->id, ['name' => $upi->name, 'sort_order' => $upi->sort_order, 'is_active' => '0'])->assertRedirect();
+        $this->assertFalse($upi->refresh()->is_active);
+        // Another person signs in (AuthenticateSession ends a session that belonged to someone else).
+        $this->flushSession();
         $this->actingAs($user)->post('/my/transactions', ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-10T11:00', 'amount' => '5',
             'holding' => 'account:'.$a->id, 'category_id' => $this->category($user, 'expense', 'Fixture Other')->id, 'payment_method_id' => $upi->id])->assertSessionHasErrors('payment_method_id');
 
         $unused = PaymentMethod::query()->where('code', 'cheque')->sole();
+        $this->flushSession();
         $this->actingAs($super)->delete('/admin/payment-methods/'.$unused->id)->assertRedirect();
         $this->assertDatabaseMissing('payment_methods', ['id' => $unused->id]);
         $this->assertSame(0, DB::table('audit_logs')->where('event', 'like', 'payment_method.%')->where('metadata', 'like', '%amount%')->count());

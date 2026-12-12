@@ -27,6 +27,8 @@ class FinancialIsolationTest extends DatabaseTestCase
 
         foreach (['regular', 'admin', 'super_admin'] as $type) {
             $other = $this->makeUser($type);
+            // A new person signs in: AuthenticateSession would otherwise sign out a session that belonged to someone else.
+            $this->flushSession();
             $this->actingAs($other);
             foreach ([
                 ['get', '/my/accounts/'.$a->reference], ['get', '/my/accounts/'.$a->reference.'/edit'], ['put', '/my/accounts/'.$a->reference], ['delete', '/my/accounts/'.$a->reference],
