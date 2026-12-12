@@ -1,5 +1,5 @@
 {{--
-    Data table container (server-rendered). Slots: tabs (a view switch shown left of the toolbar), toolbar (search and filters, use <x-table.toolbar>),
+    Data table container (server-rendered). Slots: tabs (a view switch shown above the toolbar), toolbar (search and filters, use <x-table.toolbar>),
     bulk (bulk-action buttons, shown while rows are selected), head (header cells: <th> or <x-table.sort>),
     default slot (body rows), footer (<x-table.pagination>), emptyState (an <x-state>, shown instead of the table when :empty).
     :selectable adds the select-all checkbox; rows then start with <x-table.row-select>. Below 576px rows stack
@@ -21,7 +21,7 @@
         </div>
     @endif
     @isset($tabs)
-        {{-- A view switch (for example All / Recycle Bin) on the left of the search and filters. --}}
+        {{-- A view switch (for example All / Recycle Bin) at the top of the card, above the search and filters. --}}
         <div class="pmm-table-top">
             <div class="pmm-table-tabs">{{ $tabs }}</div>
             {{ $toolbar ?? '' }}
