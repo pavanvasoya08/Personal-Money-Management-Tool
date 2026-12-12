@@ -60,7 +60,8 @@ class AdministrationAuthorizationTest extends DatabaseTestCase
 
     public function test_admin_user_lists_never_include_admins_or_the_super_admin(): void
     {
-        $this->actingAs($this->admin)->get('/admin/users')->assertOk()->assertDontSee($this->super->full_name)->assertDontSee($this->admin->full_name);
+        // The signed-in Admin's own name is in the page header, so the list is checked by reference.
+        $this->actingAs($this->admin)->get('/admin/users')->assertOk()->assertDontSee($this->super->reference)->assertDontSee($this->admin->reference)->assertDontSee($this->super->full_name);
         $this->actingAs($this->admin)->get('/admin/users/'.$this->super->reference)->assertNotFound();
         $this->actingAs($this->admin)->get('/admin/users/'.$this->admin->reference)->assertNotFound();
     }

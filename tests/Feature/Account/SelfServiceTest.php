@@ -155,6 +155,9 @@ class SelfServiceTest extends DatabaseTestCase
 
     public function test_profile_photos_are_private(): void
     {
+        if (! function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('PHP GD extension is off: enable extension=gd in php.ini to run this test (it builds a test image).');
+        }
         Storage::fake('local');
         $owner = $this->makeUser();
         $other = $this->makeUser();
