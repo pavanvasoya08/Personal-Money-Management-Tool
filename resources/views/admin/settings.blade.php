@@ -26,6 +26,9 @@
                             <x-form.input :name="$f('password.lock_minutes')" type="number" label="Lock duration (minutes)" :value="$values['password.lock_minutes']" min="1" max="1440" :required="true" col="col-sm-4" />
                         </div>
                     </x-section>
+                    <x-section title="Sessions" class="mt-3">
+                        <x-form.input :name="$f('session.lifetime_minutes')" type="number" label="Sign out after inactivity (minutes)" :value="$values['session.lifetime_minutes']" min="5" max="1440" :required="true" help="Applies from the next request. Devices that chose Keep me signed in stay signed in until they sign out, change the password or are signed out by an administrator." />
+                    </x-section>
                     <x-section title="Defaults for new accounts" class="mt-3">
                         <x-form.select :name="$f('default_timezone')" label="Default timezone" :options="array_combine($timezones, $timezones)" :value="$values['default_timezone']" :required="true" help="Copied into each new account's preferences. Storage is always UTC." />
                         <x-form.select :name="$f('financial_year.default_start_month')" label="Default financial year start" :options="collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => \Carbon\Carbon::create(2026, $m, 1)->format('F')])->all()" :value="$values['financial_year.default_start_month']" :required="true" />

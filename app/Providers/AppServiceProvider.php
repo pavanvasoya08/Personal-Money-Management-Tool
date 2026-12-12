@@ -83,6 +83,16 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
+        // Session timeout comes from Application Settings (session.lifetime_minutes), so the Super Admin can change
+        // it without editing .env. Applied before the session starts; SESSION_LIFETIME is only the fallback.
+        if (! $this->app->runningInConsole()) {
+            try {
+                config(['session.lifetime' => max(5, AppSettings::int('session.lifetime_minutes'))]);
+            } catch (\Throwable) {
+                // Database not reachable yet (e.g. before the first migration): keep SESSION_LIFETIME.
+            }
+        }
+
         // Administrative abilities on accounts (who may act on whom). Never financial access.
         Gate::policy(User::class, UserAccountPolicy::class);
 

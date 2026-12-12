@@ -22,6 +22,7 @@ final class AppSettings
         'password.min_length' => 10,
         'password.lock_after' => 5,
         'password.lock_minutes' => 15,
+        'session.lifetime_minutes' => 120,
     ];
 
     /** @var array<string, mixed>|null */

@@ -13,7 +13,7 @@ use Illuminate\View\View;
 
 /**
  * Application settings (admin.settings.view / .edit). Phase 5 covers the sign-in code, password and lockout
- * policy, and the defaults for new accounts. Code length stays 6 (U-3). Every change is audited (key names).
+ * policy, the session timeout, and the defaults for new accounts. Code length stays 6 (U-3). Every change is audited (key names).
  */
 class SettingsController extends Controller
 {
@@ -26,6 +26,7 @@ class SettingsController extends Controller
         'password.min_length' => ['Minimum password length', ['required', 'integer', 'between:8,64']],
         'password.lock_after' => ['Lock after wrong passwords', ['required', 'integer', 'between:3,20']],
         'password.lock_minutes' => ['Lock duration (minutes)', ['required', 'integer', 'between:1,1440']],
+        'session.lifetime_minutes' => ['Session timeout (minutes of inactivity)', ['required', 'integer', 'between:5,1440']],
         'financial_year.default_start_month' => ['Default financial year start for new users', ['required', 'integer', 'between:1,12']],
         'default_timezone' => ['Default timezone for new users', ['required', 'string']],
     ];

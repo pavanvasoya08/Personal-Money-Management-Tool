@@ -15,7 +15,7 @@ class ReferenceDataSeederTest extends DatabaseTestCase
 
     public function test_reference_data_counts(): void
     {
-        $this->assertSame([3, 184, 478, 9, 10], $this->referenceDataCounts());
+        $this->assertSame([3, 184, 478, 9, 11], $this->referenceDataCounts());
     }
 
     public function test_seeding_again_changes_nothing(): void
@@ -24,7 +24,7 @@ class ReferenceDataSeederTest extends DatabaseTestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame([3, 184, 478, 9, 10], $this->referenceDataCounts());
+        $this->assertSame([3, 184, 478, 9, 11], $this->referenceDataCounts());
         $this->assertEquals($before, DB::table('permissions')->orderBy('key')->get(['id', 'key', 'updated_at'])->toArray());
     }
 

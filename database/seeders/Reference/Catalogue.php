@@ -252,6 +252,8 @@ final class Catalogue
             'password.min_length' => '10',
             'password.lock_after' => '5',
             'password.lock_minutes' => '15',
+            // Session timeout in minutes of inactivity (Matrix: Application settings, session lifetime).
+            'session.lifetime_minutes' => '120',
         ];
     }
 }
