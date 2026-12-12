@@ -72,6 +72,7 @@
   --pmm-text-secondary: #374151;
   --pmm-text-muted: #6b7280;
   --pmm-text-inverse: #ffffff;
+  --pmm-icon-stroke: 1.5;   /* Lucide icon line thickness (default Lucide is 2; try 1.25 to 2) */
   --pmm-border: #e5e7eb;
   --pmm-border-strong: #d1d5db;
 

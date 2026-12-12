@@ -422,5 +422,16 @@ th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { 
 .pmm-perm-chip { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--pmm-fs-sm); cursor: pointer; }
 .pmm-perm-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding: .75rem 1.25rem; font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); border-top: 1px solid var(--pmm-border, #e5e7eb); }
 
-/* Lucide icon font (lucide-static): sit on the text baseline like the previous icon set. */
+/*
+ * Lucide icons. resources/js/modules/icons.js puts the SVG inside each <i class="icon-…"> so the stroke can be
+ * set here; the icon font glyph is only a fallback without JavaScript.
+ */
 [class^="icon-"]::before, [class*=" icon-"]::before { display: inline-block; line-height: 1; vertical-align: -.125em; }
+.js [class^="icon-"]:not(.pmm-icon-svg)::before, .js [class*=" icon-"]:not(.pmm-icon-svg)::before { visibility: hidden; }
+.pmm-icons-font [class^="icon-"]::before, .pmm-icons-font [class*=" icon-"]::before { visibility: visible; }
+.pmm-icon-svg::before { content: none !important; }
+.pmm-icon-svg { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: -.125em; }
+.pmm-svg-icon {
+  width: 1em; height: 1em; flex-shrink: 0; display: block; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: var(--pmm-icon-stroke); stroke-linecap: round; stroke-linejoin: round;
+}
