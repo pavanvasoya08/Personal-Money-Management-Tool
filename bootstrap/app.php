@@ -19,6 +19,12 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->redirectGuestsTo(fn () => route('login'));
         $middleware->redirectUsersTo(fn (Request $request) => HomeRedirect::for($request->user()));
 
+        // Only when the app is reached through a tunnel or reverse proxy (e.g. VS Code port forwarding): trust it
+        // so URLs and assets use https and the public host. Off unless TRUSTED_PROXIES is set in .env.
+        if (is_string($proxies = env('TRUSTED_PROXIES')) && $proxies !== '') {
+            $middleware->trustProxies(at: $proxies === '*' ? '*' : array_map('trim', explode(',', $proxies)));
+        }
+
         // Sessions end when the password changes elsewhere (AuthenticateSession) or the account is deactivated.
         $middleware->web(append: [AuthenticateSession::class, EnsureAccountIsActive::class]);
     })
