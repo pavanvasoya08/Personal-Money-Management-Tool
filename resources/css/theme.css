@@ -28,7 +28,7 @@
 .pmm-header .pmm-avatar { width: 40px; height: 40px; font-size: .875rem; }
 
 /* ---------- Page ---------- */
-.pmm-content { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+.pmm-content { padding-top: var(--pmm-page-pad-y); padding-bottom: var(--pmm-page-pad-y); }
 .pmm-page-header { margin-bottom: 1.5rem; align-items: center; }
 .pmm-page-title { font-size: var(--pmm-fs-xl); font-weight: var(--pmm-fw-bold); letter-spacing: -.01em; }
 .pmm-page-subtitle { font-size: var(--pmm-fs-base); margin-top: .375rem; }
@@ -143,3 +143,14 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-table-top .pmm-bin-switch { flex-wrap: nowrap; gap: .25rem; margin: 0; }
 .pmm-table-top .pmm-bin-switch .nav-link { font-size: .9375rem; white-space: nowrap; display: inline-flex; align-items: center; }
 .pmm-list-card > .pmm-card-header + .pmm-table-top > .pmm-table-tabs { padding-top: 1rem; }
+
+/*
+ * Form pages: the action bar (Cancel / Save) always sits at the bottom of the content area, just above the
+ * footer — on a short form it no longer floats in the middle of the page with empty space below it. On a long
+ * form it stays sticky at the bottom of the screen as before.
+ */
+.pmm-content:has(> form > .pmm-form-actions) { display: flex; flex-direction: column; }
+.pmm-content:has(> form > .pmm-form-actions) > * { flex-shrink: 0; }
+.pmm-content > form:has(> .pmm-form-actions) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.pmm-content > form:has(> .pmm-form-actions) > .pmm-form-actions { margin-top: auto !important; }
+.pmm-content > form:has(> .pmm-form-actions) > :has(+ .pmm-form-actions) { margin-bottom: 1.25rem; }
