@@ -4,8 +4,20 @@ namespace App\Providers;
 
 use App\Http\Middleware\EnsureAdministrationWorkspace;
 use App\Http\Middleware\EnsurePermission;
+use App\Listeners\RecordLogout;
+use App\Listeners\RecordNotificationDispatch;
 use App\Logging\RedactSensitiveContext;
 use App\Models\User;
+use App\Policies\UserAccountPolicy;
+use App\Support\AppSettings;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationFailed;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Validation\Rules\Password;
 use App\Services\Authorization\PermissionService;
 use App\Services\References\ReferenceAllocator;
 use App\Support\DisposableDatabase;
@@ -60,6 +72,19 @@ class AppServiceProvider extends ServiceProvider
 
             return $permissions->isCatalogueKey($ability) ? $permissions->allows($user, $ability) : null;
         });
+
+        // Administrative abilities on accounts (who may act on whom). Never financial access.
+        Gate::policy(User::class, UserAccountPolicy::class);
+
+        // New passwords: at least password.min_length characters (10), letters and numbers.
+        Password::defaults(fn () => Password::min(max(8, AppSettings::int('password.min_length')))->letters()->numbers());
+
+        Event::listen(Logout::class, RecordLogout::class);
+        Event::listen([NotificationSent::class, NotificationFailed::class], RecordNotificationDispatch::class);
+
+        // Code entry and resend, password-confirmed security actions and other sensitive forms.
+        RateLimiter::for('pmm-otp', fn (Request $request) => Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip()));
+        RateLimiter::for('pmm-sensitive', fn (Request $request) => Limit::perMinute(10)->by(($request->user()?->getKey() ?? 'guest').'|'.$request->ip()));
 
         // migrate:fresh / refresh / reset and db:wipe (and RefreshDatabase) only on a marked disposable database.
         if ($this->app->runningInConsole()) {
