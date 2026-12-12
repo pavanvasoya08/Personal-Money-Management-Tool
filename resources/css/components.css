@@ -378,3 +378,9 @@ a.pmm-sort:hover { color: var(--pmm-text); }
 th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { opacity: 1; color: var(--pmm-primary); }
 .pmm-notif-count { position: absolute; top: 0; right: 0; transform: translateX(-25%); margin-top: .25rem; padding: 0 .35rem; font-size: 10px; line-height: 1.5; font-weight: var(--pmm-fw-semibold); border-radius: var(--pmm-radius-pill); background: var(--pmm-danger); color: var(--pmm-text-inverse); }
 .pmm-demo-banner { background: var(--pmm-warning-subtle); color: var(--pmm-warning-text); font-size: var(--pmm-fs-xs); text-align: center; padding: .35rem var(--pmm-page-pad-x); }
+/* One-time code: without JavaScript a single field is used; with it, six digit boxes (resources/js/modules/otp.js). */
+.pmm-otp [data-otp-digit] { display: none; }
+.pmm-otp .pmm-otp-fallback { max-width: 12rem; text-align: center; letter-spacing: .4em; font-size: 1.25rem; height: 52px; }
+.js .pmm-otp [data-otp-digit] { display: block; }
+.js .pmm-otp .pmm-otp-fallback { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
+.pmm-otp { position: relative; }

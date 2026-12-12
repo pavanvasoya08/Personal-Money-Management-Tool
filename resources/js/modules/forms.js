@@ -15,6 +15,13 @@ export function formatInr(raw) {
 }
 
 export function initForms(root) {
+    // A file or select that submits its own form as soon as it changes (e.g. the profile photo picker).
+    root.addEventListener('change', (event) => {
+        if (event.target.matches?.('[data-submit-on-change]')) {
+            event.target.form?.requestSubmit();
+        }
+    });
+
     root.addEventListener('click', (event) => {
         const toggle = event.target.closest('[data-toggle-password]');
         if (toggle) {

@@ -1,0 +1,91 @@
+{{-- My Profile: the signed-in user's own details (MRD Part 22). Email and mobile change through verification (D-01). --}}
+<x-layouts.app title="My profile">
+    <x-page-header title="My account" subtitle="Your details and how the app works for you." />
+    <x-account.tabs />
+    <div class="row g-3">
+        <div class="col-xl-4">
+            <x-section>
+                <div class="text-center py-2">
+                    @if ($user->profile_photo_path)
+                        <img src="{{ route('profile-photo', $user->reference) }}" alt="Profile photo of {{ $user->full_name }}" class="rounded-circle object-fit-cover" width="96" height="96">
+                    @else
+                        <x-avatar :name="$user->full_name" size="xl" />
+                    @endif
+                    <div class="fw-semibold fs-md mt-3">{{ $user->full_name }}</div>
+                    <div class="text-muted fs-sm">{{ $user->email }}</div>
+                    <div class="mt-2 d-flex justify-content-center gap-2 flex-wrap">
+                        <x-badge :tone="$user->isRegularUser() ? 'neutral' : 'primary'" icon="bi-person-badge">{{ $user->user_type->label() }}</x-badge>
+                        <span class="ref">{{ $user->reference }}</span>
+                    </div>
+                </div>
+                <form method="POST" action="{{ route('settings.photo.update') }}" enctype="multipart/form-data" class="mt-3">
+                    @csrf
+                    <label class="btn btn-default btn-sm w-100 mb-2" for="photo"><i class="bi bi-camera" aria-hidden="true"></i>{{ $user->profile_photo_path ? 'Change photo' : 'Add photo' }}</label>
+                    <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden" aria-describedby="photo-help" data-submit-on-change>
+                    <p id="photo-help" class="fs-xs text-muted mb-0 text-center">JPG, PNG or WebP, up to {{ intdiv((int) config('pmm.auth.photo_max_kb'), 1024) }} MB. Only you and permitted administrators see it.</p>
+                    <x-form.error name="photo" />
+                </form>
+                @if ($user->profile_photo_path)
+                    <form method="POST" action="{{ route('settings.photo.destroy') }}" class="text-center mt-2">
+                        @csrf @method('DELETE')
+                        <button type="submit" class="btn btn-plain btn-sm text-danger">Remove photo</button>
+                    </form>
+                @endif
+            </x-section>
+        </div>
+        <div class="col-xl-8">
+            <form method="POST" action="{{ route('settings.profile.update') }}" novalidate>
+                @csrf @method('PUT')
+                <x-section title="Personal details">
+                    <div class="row g-3">
+                        <x-form.input name="full_name" label="Full name" :value="$user->full_name" :required="true" col="col-sm-6" autocomplete="name" />
+                        <x-form.input name="date_of_birth" type="date" label="Date of birth" :value="$user->date_of_birth?->format('Y-m-d')" col="col-sm-6" help="Optional." />
+                        <x-form.select name="gender" label="Gender" :options="$genders" :value="$user->gender" placeholder="Not specified" col="col-sm-6" />
+                        <x-form.input name="country" label="Country" :value="$user->country" col="col-sm-6" autocomplete="country-name" />
+                        <x-form.input name="address_line" label="Address" :value="$user->address_line" col="col-12" autocomplete="street-address" />
+                        <x-form.input name="city" label="City" :value="$user->city" col="col-sm-6" autocomplete="address-level2" />
+                        <x-form.input name="state" label="State" :value="$user->state" col="col-sm-6" autocomplete="address-level1" />
+                    </div>
+                </x-section>
+                <x-form.actions class="mt-3">
+                    <x-button type="submit" icon="bi-check2">Save changes</x-button>
+                </x-form.actions>
+            </form>
+
+            <div class="row g-3 mt-1">
+                <div class="col-lg-6">
+                    <x-section title="Sign-in email" subtitle="The new address must confirm the change.">
+                        <p class="fs-sm mb-2">Current: <strong>{{ $user->email }}</strong></p>
+                        @if ($pendingEmail)
+                            <x-alert tone="info">Waiting for confirmation from {{ \App\Support\Mask::email($pendingEmail) }}.</x-alert>
+                        @endif
+                        <form method="POST" action="{{ route('settings.email.request') }}" novalidate>
+                            @csrf
+                            @php $emailErrors = $errors->getBag('email'); @endphp
+                            <x-form.input name="new_email" type="email" label="New email address" :required="true" autocomplete="email" />
+                            <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="email-current-password" />
+                            @foreach ($emailErrors->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
+                            <x-button type="submit" variant="default" icon="bi-envelope">Send confirmation link</x-button>
+                        </form>
+                    </x-section>
+                </div>
+                <div class="col-lg-6">
+                    <x-section title="Mobile number" subtitle="Your registered email must confirm the change.">
+                        <p class="fs-sm mb-2">Current: <strong>{{ $user->mobile ?: 'Not set' }}</strong></p>
+                        @if ($pendingMobile)
+                            <x-alert tone="info">Waiting for confirmation of {{ \App\Support\Mask::mobile($pendingMobile) }} from your email.</x-alert>
+                        @endif
+                        <form method="POST" action="{{ route('settings.mobile.request') }}" novalidate>
+                            @csrf
+                            <x-form.input name="new_mobile" type="tel" label="New mobile number" :required="true" placeholder="+91 98200 12345" autocomplete="tel" />
+                            <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="mobile-current-password" />
+                            @foreach ($errors->getBag('mobile')->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
+                            <x-button type="submit" variant="default" icon="bi-phone">Send confirmation link</x-button>
+                        </form>
+                    </x-section>
+                </div>
+            </div>
+            <p class="fs-xs text-muted mt-3 mb-0"><i class="bi bi-lock me-1" aria-hidden="true"></i>Your role, permissions, account type and status are managed by the Super Admin. Currency is Indian Rupee (₹) only.</p>
+        </div>
+    </div>
+</x-layouts.app>

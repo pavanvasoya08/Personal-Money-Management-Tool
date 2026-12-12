@@ -9,13 +9,18 @@ import { initForms } from './modules/forms.js';
 import { initTables } from './modules/tables.js';
 import { initDialogs } from './modules/dialogs.js';
 import { initFeedback } from './modules/feedback.js';
+import { initOtp } from './modules/otp.js';
+import { initCheckGroups } from './modules/check-groups.js';
 
 function boot() {
+    document.documentElement.classList.add('js');
     initSidebar(document);
     initForms(document);
     initTables(document);
     initDialogs(document);
     initFeedback(document);
+    initOtp(document);
+    initCheckGroups(document);
 
     if (document.querySelector('[data-chart]')) {
         import('./modules/charts.js').then(({ initCharts }) => initCharts(document));

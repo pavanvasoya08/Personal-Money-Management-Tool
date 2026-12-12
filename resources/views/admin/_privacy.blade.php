@@ -1,0 +1,1 @@
+<x-alert tone="secondary" icon="bi-shield-lock"><strong>Financial privacy.</strong> Administration shows account and security information only. No one — including the Super Admin — can see another account's transactions, balances or reports.</x-alert>
