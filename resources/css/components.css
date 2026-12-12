@@ -12,6 +12,7 @@ body {
 a { color: var(--pmm-primary); text-decoration: none; }
 a:hover { color: var(--pmm-primary-hover); }
 :focus-visible { outline: none; box-shadow: var(--pmm-focus-ring) !important; border-radius: var(--pmm-radius-sm); }
+.visually-hidden { display: none !important; }
 .visually-hidden-focusable:focus { position: fixed !important; top: .5rem; left: .5rem; z-index: 2000; background: var(--pmm-surface); padding: .5rem 1rem; }
 .text-muted, .pmm-muted { color: var(--pmm-text-muted) !important; }
 .fw-medium { font-weight: var(--pmm-fw-medium) !important; }
