@@ -46,10 +46,12 @@
                         <x-form.input name="city" label="City" :value="$user->city" col="col-sm-6" autocomplete="address-level2" />
                         <x-form.input name="state" label="State" :value="$user->state" col="col-sm-6" autocomplete="address-level1" />
                     </div>
+                    <x-slot:footer>
+                        <div class="d-flex justify-content-end">
+                            <x-button type="submit" icon="bi-check2">Save changes</x-button>
+                        </div>
+                    </x-slot:footer>
                 </x-section>
-                <x-form.actions class="mt-3">
-                    <x-button type="submit" icon="bi-check2">Save changes</x-button>
-                </x-form.actions>
             </form>
 
             <div class="row g-3 mt-1">
@@ -59,14 +61,17 @@
                         @if ($pendingEmail)
                             <x-alert tone="info">Waiting for confirmation from {{ \App\Support\Mask::email($pendingEmail) }}.</x-alert>
                         @endif
-                        <form method="POST" action="{{ route('settings.email.request') }}" novalidate>
-                            @csrf
-                            @php $emailErrors = $errors->getBag('email'); @endphp
-                            <x-form.input name="new_email" type="email" label="New email address" :required="true" autocomplete="email" />
-                            <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="email-current-password" />
-                            @foreach ($emailErrors->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
-                            <x-button type="submit" variant="default" icon="bi-envelope">Send confirmation link</x-button>
-                        </form>
+                        @php $emailErrors = $errors->getBag('email'); @endphp
+                        <x-button variant="default" icon="bi-pencil" data-bs-toggle="collapse" data-bs-target="#change-email" aria-expanded="{{ $emailErrors->any() ? 'true' : 'false' }}" aria-controls="change-email">Change email</x-button>
+                        <div @class(['collapse', 'show' => $emailErrors->any()]) id="change-email">
+                            <form method="POST" action="{{ route('settings.email.request') }}" novalidate autocomplete="off" class="mt-3">
+                                @csrf
+                                <x-form.input name="new_email" type="email" label="New email address" :required="true" autocomplete="off" />
+                                <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="email-current-password" />
+                                @foreach ($emailErrors->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
+                                <x-button type="submit" icon="bi-envelope">Send confirmation link</x-button>
+                            </form>
+                        </div>
                     </x-section>
                 </div>
                 <div class="col-lg-6">
@@ -75,13 +80,17 @@
                         @if ($pendingMobile)
                             <x-alert tone="info">Waiting for confirmation of {{ \App\Support\Mask::mobile($pendingMobile) }} from your email.</x-alert>
                         @endif
-                        <form method="POST" action="{{ route('settings.mobile.request') }}" novalidate>
-                            @csrf
-                            <x-form.input name="new_mobile" type="tel" label="New mobile number" :required="true" placeholder="+91 98200 12345" autocomplete="tel" />
-                            <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="mobile-current-password" />
-                            @foreach ($errors->getBag('mobile')->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
-                            <x-button type="submit" variant="default" icon="bi-phone">Send confirmation link</x-button>
-                        </form>
+                        @php $mobileErrors = $errors->getBag('mobile'); @endphp
+                        <x-button variant="default" icon="bi-pencil" data-bs-toggle="collapse" data-bs-target="#change-mobile" aria-expanded="{{ $mobileErrors->any() ? 'true' : 'false' }}" aria-controls="change-mobile">{{ $user->mobile ? 'Change mobile number' : 'Add mobile number' }}</x-button>
+                        <div @class(['collapse', 'show' => $mobileErrors->any()]) id="change-mobile">
+                            <form method="POST" action="{{ route('settings.mobile.request') }}" novalidate autocomplete="off" class="mt-3">
+                                @csrf
+                                <x-form.input name="new_mobile" type="tel" label="New mobile number" :required="true" placeholder="+91 98200 12345" autocomplete="off" inputmode="tel" />
+                                <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="mobile-current-password" />
+                                @foreach ($mobileErrors->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
+                                <x-button type="submit" icon="bi-phone">Send confirmation link</x-button>
+                            </form>
+                        </div>
                     </x-section>
                 </div>
             </div>
