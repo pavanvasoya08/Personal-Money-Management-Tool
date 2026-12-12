@@ -10,7 +10,8 @@ class UserTimeTest extends TestCase
     public function test_utc_storage_is_shown_in_the_users_timezone(): void
     {
         $this->assertSame('2026-02-05 02:00', UserTime::toLocal('2026-02-04 20:30:00', 'Asia/Kolkata')->format('Y-m-d H:i'));
-        $this->assertSame('09 Dec 2026, 09:30', UserTime::formatDateTime('2026-12-09 04:00:00', 'Asia/Kolkata'));
+        $this->assertSame('09 Dec 2026, 09:30 AM', UserTime::formatDateTime('2026-12-09 04:00:00', 'Asia/Kolkata'));
+        $this->assertSame('12 Dec 2026, 02:21 PM', UserTime::formatDateTime('2026-12-12 08:51:00', 'Asia/Kolkata'));
     }
 
     public function test_user_input_is_stored_as_utc(): void

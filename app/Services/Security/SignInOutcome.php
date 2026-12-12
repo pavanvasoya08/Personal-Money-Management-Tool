@@ -3,6 +3,7 @@
 namespace App\Services\Security;
 
 use App\Models\User;
+use App\Support\UserTime;
 use Carbon\CarbonImmutable;
 
 final class SignInOutcome
@@ -30,7 +31,7 @@ final class SignInOutcome
     {
         return match ($this->status) {
             self::LOCKED => 'This account is temporarily locked after too many wrong passwords. Try again after '
-                .$this->lockedUntil?->setTimezone($timezone ?? config('pmm.default_user_timezone'))->format('H:i')
+                .$this->lockedUntil?->setTimezone($timezone ?? config('pmm.default_user_timezone'))->format(UserTime::TIME_FORMAT)
                 .' or use "Forgot password".',
             self::INACTIVE => 'This account is inactive. Contact your administrator.',
             self::NOT_ACTIVATED => 'This account is not activated yet. Use the link in your welcome email, or "Forgot password" to get a new one.',

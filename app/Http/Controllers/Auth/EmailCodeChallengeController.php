@@ -46,7 +46,7 @@ class EmailCodeChallengeController extends Controller
         if ($resendsLeft === 0 && $this->codes->attemptsLeft($user, $purpose) === null) {
             $oldest = DB::table('email_otp_challenges')->where('user_id', $user->getKey())->where('purpose', $purpose)
                 ->where('created_at', '>=', now('UTC')->subMinutes(AppSettings::int('otp.resend_window_minutes')))->min('created_at');
-            $availableAt = $oldest ? UserTime::toLocal(CarbonImmutable::parse($oldest, 'UTC')->addMinutes(AppSettings::int('otp.resend_window_minutes')), $timezone)->format('H:i') : null;
+            $availableAt = $oldest ? UserTime::toLocal(CarbonImmutable::parse($oldest, 'UTC')->addMinutes(AppSettings::int('otp.resend_window_minutes')), $timezone)->format(UserTime::TIME_FORMAT) : null;
         }
 
         return view('auth.two-factor-email', [

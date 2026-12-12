@@ -38,7 +38,7 @@ return [
     'theme_color' => '#2563eb',
 
     'date_format' => 'd M Y',
-    'time_format' => 'H:i',
+    'time_format' => 'h:i A',
 
     // Database connection used for the approved MariaDB schema.
     'database' => [
