@@ -101,6 +101,14 @@ class AppServiceProvider extends ServiceProvider
         // Administrative abilities on accounts (who may act on whom). Never financial access.
         Gate::policy(User::class, UserAccountPolicy::class);
 
+        // Financial records: the module permission AND ownership, for every user type alike.
+        Gate::policy(\App\Models\Account::class, \App\Policies\AccountPolicy::class);
+        Gate::policy(\App\Models\BankInstitution::class, \App\Policies\BankInstitutionPolicy::class);
+        Gate::policy(\App\Models\Card::class, \App\Policies\CardPolicy::class);
+        Gate::policy(\App\Models\Contact::class, \App\Policies\ContactPolicy::class);
+        Gate::policy(\App\Models\Category::class, \App\Policies\CategoryPolicy::class);
+        Gate::policy(\App\Models\Transaction::class, \App\Policies\TransactionPolicy::class);
+
         // New passwords: at least password.min_length characters (10), letters and numbers.
         Password::defaults(fn () => Password::min(max(8, AppSettings::int('password.min_length')))->letters()->numbers());
 
