@@ -7,27 +7,39 @@ use App\Http\Middleware\EnsurePermission;
 use App\Listeners\RecordLogout;
 use App\Listeners\RecordNotificationDispatch;
 use App\Logging\RedactSensitiveContext;
+use App\Models\Account;
+use App\Models\BankInstitution;
+use App\Models\Card;
+use App\Models\Category;
+use App\Models\Contact;
+use App\Models\Transaction;
 use App\Models\User;
+use App\Policies\AccountPolicy;
+use App\Policies\BankInstitutionPolicy;
+use App\Policies\CardPolicy;
+use App\Policies\CategoryPolicy;
+use App\Policies\ContactPolicy;
+use App\Policies\TransactionPolicy;
 use App\Policies\UserAccountPolicy;
+use App\Services\Authorization\PermissionService;
+use App\Services\References\ReferenceAllocator;
 use App\Support\AppSettings;
+use App\Support\DisposableDatabase;
 use Illuminate\Auth\Events\Logout;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\Request;
 use Illuminate\Notifications\Events\NotificationFailed;
 use Illuminate\Notifications\Events\NotificationSent;
-use Illuminate\Support\Facades\Event;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\Support\Facades\URL;
-use Illuminate\Validation\Rules\Password;
-use App\Services\Authorization\PermissionService;
-use App\Services\References\ReferenceAllocator;
-use App\Support\DisposableDatabase;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Routing\Router;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -102,12 +114,12 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(User::class, UserAccountPolicy::class);
 
         // Financial records: the module permission AND ownership, for every user type alike.
-        Gate::policy(\App\Models\Account::class, \App\Policies\AccountPolicy::class);
-        Gate::policy(\App\Models\BankInstitution::class, \App\Policies\BankInstitutionPolicy::class);
-        Gate::policy(\App\Models\Card::class, \App\Policies\CardPolicy::class);
-        Gate::policy(\App\Models\Contact::class, \App\Policies\ContactPolicy::class);
-        Gate::policy(\App\Models\Category::class, \App\Policies\CategoryPolicy::class);
-        Gate::policy(\App\Models\Transaction::class, \App\Policies\TransactionPolicy::class);
+        Gate::policy(Account::class, AccountPolicy::class);
+        Gate::policy(BankInstitution::class, BankInstitutionPolicy::class);
+        Gate::policy(Card::class, CardPolicy::class);
+        Gate::policy(Contact::class, ContactPolicy::class);
+        Gate::policy(Category::class, CategoryPolicy::class);
+        Gate::policy(Transaction::class, TransactionPolicy::class);
 
         // New passwords: at least password.min_length characters (10), letters and numbers.
         Password::defaults(fn () => Password::min(max(8, AppSettings::int('password.min_length')))->letters()->numbers());

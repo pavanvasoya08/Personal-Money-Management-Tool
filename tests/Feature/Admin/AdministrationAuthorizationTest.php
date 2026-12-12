@@ -3,8 +3,10 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\User;
+use App\Services\Logging\ActivityLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Tests\DatabaseTestCase;
 
 /** Matrix "Negative authorization tests" for the administration area (N-1, U-8, NA-42, NA-56, NA-59). */
@@ -137,8 +139,8 @@ class AdministrationAuthorizationTest extends DatabaseTestCase
 
     public function test_the_admin_activity_and_login_screens_never_show_ip_device_or_description(): void
     {
-        DB::table('login_histories')->insert(['id' => (string) \Illuminate\Support\Str::ulid(), 'user_id' => $this->regular->id, 'event' => 'login_success', 'ip_address' => '203.0.113.77', 'user_agent' => 'FixtureBrowser/9.9', 'created_at' => now('UTC')]);
-        app(\App\Services\Logging\ActivityLogger::class)->log($this->regular, 'profile.updated', 'profile', 'Secret description 4471', $this->regular, adminVisible: true, safeReference: 'USR-REF');
+        DB::table('login_histories')->insert(['id' => (string) Str::ulid(), 'user_id' => $this->regular->id, 'event' => 'login_success', 'ip_address' => '203.0.113.77', 'user_agent' => 'FixtureBrowser/9.9', 'created_at' => now('UTC')]);
+        app(ActivityLogger::class)->log($this->regular, 'profile.updated', 'profile', 'Secret description 4471', $this->regular, adminVisible: true, safeReference: 'USR-REF');
 
         $this->actingAs($this->super)->get('/admin/login-history')->assertOk()->assertSee($this->regular->full_name)->assertDontSee('203.0.113.77')->assertDontSee('FixtureBrowser');
         $this->actingAs($this->super)->get('/admin/activity')->assertOk()->assertSee('Profile updated')->assertDontSee('Secret description 4471')->assertDontSee('203.0.113.77');

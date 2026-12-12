@@ -6,6 +6,8 @@ use App\Models\Transaction;
 use App\Services\Finance\AccountManager;
 use App\Services\Finance\CardManager;
 use App\Services\Finance\CategoryManager;
+use App\Services\Finance\FinanceRuleViolation;
+use App\Services\Finance\TransactionManager;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\FinanceFixtures;
 use Tests\DatabaseTestCase;
@@ -53,8 +55,8 @@ class TransactionRulesTest extends DatabaseTestCase
         $user = $this->makeUser();
         $a = $this->cash($user, '100.00');
         $first = $this->record($user, 'expense', '1.00', $a);
-        app(\App\Services\Finance\TransactionManager::class)->delete($user, $first);
-        app(\App\Services\Finance\TransactionManager::class)->forceDelete($user, $first->refresh());
+        app(TransactionManager::class)->delete($user, $first);
+        app(TransactionManager::class)->forceDelete($user, $first->refresh());
         $second = $this->record($user, 'expense', '1.00', $a);
 
         $this->assertSame('TXN-000001', $first->reference);
@@ -118,7 +120,7 @@ class TransactionRulesTest extends DatabaseTestCase
         $this->actingAs($user)->post('/my/transactions', $this->form(['occurred_at' => '2026-05-01T00:00', 'holding' => 'account:'.$a->id, 'category_id' => $food->id]))->assertRedirect();
 
         // Moving the opening date after an existing entry is refused.
-        $this->expectException(\App\Services\Finance\FinanceRuleViolation::class);
+        $this->expectException(FinanceRuleViolation::class);
         app(AccountManager::class)->update($user, $a->refresh(), ['name' => $a->name, 'opening_balance' => '0', 'opening_balance_date' => '2026-05-02', 'status' => 'active']);
     }
 
@@ -171,7 +173,7 @@ class TransactionRulesTest extends DatabaseTestCase
         $user = $this->makeUser();
         $a = $this->cash($user, '100.00');
         $t = $this->record($user, 'expense', '30.00', $a);
-        app(\App\Services\Finance\TransactionManager::class)->delete($user, $t);
+        app(TransactionManager::class)->delete($user, $t);
         app(AccountManager::class)->delete($user, $a->refresh());
 
         $this->actingAs($user)->post('/my/transactions/'.$t->reference.'/restore')->assertSessionHasErrors('record');

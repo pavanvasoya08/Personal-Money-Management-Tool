@@ -5,8 +5,10 @@ namespace Tests\Feature\Account;
 use App\Notifications\Security\ConfirmMobileChange;
 use App\Notifications\Security\ResetPasswordLink;
 use App\Notifications\Security\VerifyNewEmail;
+use App\Services\Logging\LoginHistoryRecorder;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Facades\Storage;
@@ -101,7 +103,7 @@ class SelfServiceTest extends DatabaseTestCase
 
         $this->actingAs($user)->put('/user/password', ['current_password' => self::$fixturePassword, 'password' => 'Brand-new-2027', 'password_confirmation' => 'Brand-new-2027'])->assertRedirect();
 
-        $this->assertTrue(\Illuminate\Support\Facades\Hash::check('Brand-new-2027', $user->refresh()->password));
+        $this->assertTrue(Hash::check('Brand-new-2027', $user->refresh()->password));
         $this->assertSame(0, DB::table('sessions')->where('user_id', $user->id)->count());
         $this->assertDatabaseHas('login_histories', ['user_id' => $user->id, 'event' => 'password_changed']);
     }
@@ -175,7 +177,7 @@ class SelfServiceTest extends DatabaseTestCase
     {
         $user = $this->makeUser();
         $other = $this->makeUser();
-        $recorder = app(\App\Services\Logging\LoginHistoryRecorder::class);
+        $recorder = app(LoginHistoryRecorder::class);
         $recorder->record('password_failed', $other);
         $recorder->record('login_success', $user);
 

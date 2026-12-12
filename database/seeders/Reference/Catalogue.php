@@ -25,7 +25,7 @@ final class Catalogue
      * 184 keys: 147 own-scope, 37 admin-scope (21 grantable incl. the 5 N-8 defaults, 16 Reserved).
      *
      * @return list<array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string, 6: int, 7: int}>
-     *              [id, key, module, action, scope, description, admin_grantable, admin_default]
+     *                                                                                                       [id, key, module, action, scope, description, admin_grantable, admin_default]
      */
     public static function permissions(): array
     {

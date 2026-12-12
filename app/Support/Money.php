@@ -62,6 +62,7 @@ final class Money
     {
         return str_starts_with(self::normalize($amount), '-');
     }
+
     /** The amount with its sign reversed ("-250.00" <-> "250.00"); "0.00" stays "0.00". */
     public static function negate(string|int $amount): string
     {

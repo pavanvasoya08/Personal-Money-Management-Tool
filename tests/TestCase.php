@@ -2,6 +2,7 @@
 
 namespace Tests;
 
+use App\Support\AppSettings;
 use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Foundation\Testing\TestCase as BaseTestCase;
 
@@ -16,7 +17,7 @@ abstract class TestCase extends BaseTestCase
         $this->lastActor = null;
 
         // Settings are cached per process; every test starts from the database values.
-        \App\Support\AppSettings::flush();
+        AppSettings::flush();
 
         // Tests never depend on built front-end assets.
         $this->withoutVite();

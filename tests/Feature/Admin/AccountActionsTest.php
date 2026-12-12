@@ -3,9 +3,13 @@
 namespace Tests\Feature\Admin;
 
 use App\Jobs\DeleteUserAccount;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\Account\SecurityNotice;
 use App\Notifications\Security\ResetPasswordLink;
+use App\Services\Logging\AuditLogger;
+use App\Services\Logging\LoginHistoryRecorder;
+use App\Services\References\ReferenceAllocator;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -127,9 +131,9 @@ class AccountActionsTest extends DatabaseTestCase
     {
         $user = $this->makeUser();
         $reference = $user->reference;
-        app(\App\Services\Logging\LoginHistoryRecorder::class)->record('login_success', $user);
+        app(LoginHistoryRecorder::class)->record('login_success', $user);
 
-        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseMissing('user_settings', ['user_id' => $user->id]);
@@ -143,7 +147,7 @@ class AccountActionsTest extends DatabaseTestCase
         // A record of a module whose clean-up is not built yet (tags arrive later).
         DB::table('tags')->insert(['id' => (string) Str::ulid(), 'user_id' => $user->id, 'name' => 'Fixture tag', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
 
-        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 
         $this->assertDatabaseHas('users', ['id' => $user->id]);
         $this->assertDatabaseHas('audit_logs', ['event' => 'user.deletion_blocked', 'subject_user_id' => $user->id]);
@@ -155,12 +159,12 @@ class AccountActionsTest extends DatabaseTestCase
         $account = $this->makeCashAccount($user);
         $category = $this->makeCategory($user);
         DB::transaction(function () use ($user, $account, $category): void {
-            $transaction = \App\Models\Transaction::newForOwner($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-01 10:00:00', 'amount' => '100.00', 'source_account_id' => $account->id, 'category_id' => $category->id]);
-            $transaction->reference = app(\App\Services\References\ReferenceAllocator::class)->next($user, 'TXN');
+            $transaction = Transaction::newForOwner($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-01 10:00:00', 'amount' => '100.00', 'source_account_id' => $account->id, 'category_id' => $category->id]);
+            $transaction->reference = app(ReferenceAllocator::class)->next($user, 'TXN');
             $transaction->save();
         });
 
-        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         foreach (['transactions', 'accounts', 'categories', 'reference_sequences'] as $table) {

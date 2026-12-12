@@ -2,14 +2,19 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Enums\UserType;
 use App\Models\Account;
 use App\Models\BankInstitution;
 use App\Models\Card;
 use App\Models\Category;
 use App\Models\Contact;
+use App\Services\Accounts\AccountProvisioner;
 use App\Services\Finance\CategoryManager;
+use App\Services\Finance\FinanceRuleViolation;
 use App\Services\Finance\SystemCategories;
+use App\Services\Finance\TransactionManager;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Tests\Concerns\FinanceFixtures;
 use Tests\DatabaseTestCase;
 
@@ -51,8 +56,8 @@ class MasterRecordsTest extends DatabaseTestCase
             ->assertSessionHasErrors('card_last4');
         $this->assertSame(0, DB::table('accounts')->count() + DB::table('cards')->count());
         foreach (['cvv', 'pin', 'expiry', 'card_number', 'account_number', 'password'] as $column) {
-            $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('cards', $column), $column);
-            $this->assertFalse(\Illuminate\Support\Facades\Schema::hasColumn('accounts', $column), $column);
+            $this->assertFalse(Schema::hasColumn('cards', $column), $column);
+            $this->assertFalse(Schema::hasColumn('accounts', $column), $column);
         }
     }
 
@@ -106,7 +111,7 @@ class MasterRecordsTest extends DatabaseTestCase
         $user = $this->makeUser();
         $a = $this->cash($user);
         $t = $this->record($user, 'expense', '10.00', $a);
-        app(\App\Services\Finance\TransactionManager::class)->delete($user, $t);
+        app(TransactionManager::class)->delete($user, $t);
 
         $this->actingAs($user)->delete('/my/accounts/'.$a->reference)->assertRedirect('/my/accounts');
         $this->actingAs($user)->delete('/my/accounts/'.$a->reference.'/permanent')->assertSessionHasErrors('record');
@@ -125,7 +130,7 @@ class MasterRecordsTest extends DatabaseTestCase
         $this->assertSame('grocer@example.test', $contact->email);
 
         $a = $this->cash($user, '100.00');
-        $t = app(\App\Services\Finance\TransactionManager::class)->create($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-10T10:00', 'amount' => '5',
+        $t = app(TransactionManager::class)->create($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-10T10:00', 'amount' => '5',
             'holding' => 'account:'.$a->id, 'category_id' => $this->category($user)->id, 'contact_id' => $contact->id]);
 
         $this->actingAs($user)->delete('/my/contacts/'.$contact->reference)->assertRedirect('/my/contacts');
@@ -174,7 +179,7 @@ class MasterRecordsTest extends DatabaseTestCase
 
         $this->actingAs($user)->post('/my/categories/'.$interest->id.'/archive')->assertSessionHasErrors('record');
         $this->actingAs($user)->delete('/my/categories/'.$interest->id)->assertSessionHasErrors('record');
-        $this->expectException(\App\Services\Finance\FinanceRuleViolation::class);
+        $this->expectException(FinanceRuleViolation::class);
         app(CategoryManager::class)->setArchived($user, $interest, true);
     }
 
@@ -194,7 +199,7 @@ class MasterRecordsTest extends DatabaseTestCase
     public function test_new_accounts_get_the_system_categories(): void
     {
         $super = $this->makeUser('super_admin');
-        $user = app(\App\Services\Accounts\AccountProvisioner::class)->create($super, \App\Enums\UserType::Regular, ['full_name' => 'Fixture Person', 'email' => 'fixture.person@example.test'], sendWelcome: false);
+        $user = app(AccountProvisioner::class)->create($super, UserType::Regular, ['full_name' => 'Fixture Person', 'email' => 'fixture.person@example.test'], sendWelcome: false);
         $this->assertEqualsCanonicalizing(array_keys(SystemCategories::KEYS), Category::query()->ownedBy($user)->pluck('system_key')->all());
     }
 }

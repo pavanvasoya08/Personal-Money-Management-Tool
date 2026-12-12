@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Architecture;
 
+use App\Logging\RedactSensitiveContext;
 use Symfony\Component\Finder\Finder;
 use Tests\TestCase;
 
@@ -32,7 +33,7 @@ class PrivacyBoundaryTest extends TestCase
     public function test_technical_logs_redact_sensitive_values(): void
     {
         foreach (array_keys(config('logging.channels')) as $channel) {
-            $this->assertContains(\App\Logging\RedactSensitiveContext::class, (array) config("logging.channels.{$channel}.tap"), $channel);
+            $this->assertContains(RedactSensitiveContext::class, (array) config("logging.channels.{$channel}.tap"), $channel);
         }
     }
 }

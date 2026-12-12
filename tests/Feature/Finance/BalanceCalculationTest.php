@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Services\Finance\AccountManager;
 use App\Services\Finance\BalanceService;
 use App\Services\Finance\PeriodTotals;
 use App\Services\Finance\TransactionManager;
@@ -133,7 +134,7 @@ class BalanceCalculationTest extends DatabaseTestCase
         $a = $this->bankAccount($user, '1000.00', '2026-04-01');
         $this->record($user, 'income', '100.00', $a);
 
-        app(\App\Services\Finance\AccountManager::class)->update($user, $a, [
+        app(AccountManager::class)->update($user, $a, [
             'name' => $a->name, 'bank_institution_id' => $a->bank_institution_id, 'bank_account_subtype' => 'savings',
             'opening_balance' => '-250.00', 'opening_balance_date' => '2026-04-01', 'status' => 'active', 'include_in_net_worth' => true,
         ]);

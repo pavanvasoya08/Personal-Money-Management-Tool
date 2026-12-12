@@ -2,7 +2,11 @@
 
 namespace Tests\Feature\Finance;
 
+use App\Models\BankInstitution;
+use App\Models\Role;
 use App\Models\Transaction;
+use App\Services\Authorization\PermissionService;
+use App\Services\Finance\ContactManager;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\FinanceFixtures;
 use Tests\DatabaseTestCase;
@@ -22,8 +26,8 @@ class FinancialIsolationTest extends DatabaseTestCase
         $card = $this->creditCard($owner);
         $food = $this->category($owner);
         $t = $this->record($owner, 'expense', '10.00', $a, $food);
-        $contact = app(\App\Services\Finance\ContactManager::class)->create($owner, ['name' => 'Fixture Payee', 'contact_type' => 'person']);
-        $bank = \App\Models\BankInstitution::query()->ownedBy($owner)->sole();
+        $contact = app(ContactManager::class)->create($owner, ['name' => 'Fixture Payee', 'contact_type' => 'person']);
+        $bank = BankInstitution::query()->ownedBy($owner)->sole();
 
         foreach (['regular', 'admin', 'super_admin'] as $type) {
             $other = $this->makeUser($type);
@@ -94,13 +98,13 @@ class FinancialIsolationTest extends DatabaseTestCase
         $t = $this->record($user, 'expense', '1.00', $a);
 
         // A custom role without transactions.delete (Regular Users only).
-        $role = \App\Models\Role::query()->create(['name' => 'Fixture viewer', 'slug' => 'fixture-viewer', 'user_type' => 'regular', 'is_system' => false]);
+        $role = Role::query()->create(['name' => 'Fixture viewer', 'slug' => 'fixture-viewer', 'user_type' => 'regular', 'is_system' => false]);
         $keep = DB::table('permissions')->where('scope', 'own')->where('key', '!=', 'transactions.delete')->pluck('id');
         foreach ($keep as $id) {
             DB::table('role_permissions')->insert(['role_id' => $role->id, 'permission_id' => $id, 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
         }
         $user->forceFill(['role_id' => $role->id])->save();
-        app(\App\Services\Authorization\PermissionService::class)->flush();
+        app(PermissionService::class)->flush();
 
         $this->actingAs($user->refresh())->delete('/my/transactions/'.$t->reference)->assertForbidden();
         $this->assertNotSoftDeleted('transactions', ['id' => $t->id]);

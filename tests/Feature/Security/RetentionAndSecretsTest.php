@@ -2,6 +2,8 @@
 
 namespace Tests\Feature\Security;
 
+use App\Services\Logging\LoginHistoryRecorder;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Str;
@@ -38,9 +40,9 @@ class RetentionAndSecretsTest extends DatabaseTestCase
     public function test_history_tables_stay_append_only_outside_the_retention_job(): void
     {
         $user = $this->makeUser();
-        app(\App\Services\Logging\LoginHistoryRecorder::class)->record('login_success', $user);
+        app(LoginHistoryRecorder::class)->record('login_success', $user);
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         DB::table('login_histories')->where('user_id', $user->id)->delete();
     }
 
@@ -70,7 +72,7 @@ class RetentionAndSecretsTest extends DatabaseTestCase
     {
         $this->makeUser('super_admin');
 
-        $this->expectException(\Illuminate\Database\QueryException::class);
+        $this->expectException(QueryException::class);
         $this->makeUser('super_admin');
     }
 }

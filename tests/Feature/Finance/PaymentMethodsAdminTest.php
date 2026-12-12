@@ -3,6 +3,7 @@
 namespace Tests\Feature\Finance;
 
 use App\Models\PaymentMethod;
+use App\Services\Finance\TransactionManager;
 use Illuminate\Support\Facades\DB;
 use Tests\Concerns\FinanceFixtures;
 use Tests\DatabaseTestCase;
@@ -37,7 +38,7 @@ class PaymentMethodsAdminTest extends DatabaseTestCase
         $user = $this->makeUser();
         $a = $this->cash($user, '100.00');
         $upi = PaymentMethod::query()->where('code', 'upi')->sole();
-        app(\App\Services\Finance\TransactionManager::class)->create($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-10T10:00', 'amount' => '5',
+        app(TransactionManager::class)->create($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-10T10:00', 'amount' => '5',
             'holding' => 'account:'.$a->id, 'category_id' => $this->category($user)->id, 'payment_method_id' => $upi->id]);
 
         $this->actingAs($super)->delete('/admin/payment-methods/'.$upi->id)->assertRedirect();

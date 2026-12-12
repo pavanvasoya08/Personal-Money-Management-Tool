@@ -8,10 +8,15 @@ use Carbon\CarbonImmutable;
 final class SignInOutcome
 {
     public const AUTHENTICATED = 'authenticated';
+
     public const CODE_REQUIRED = 'code_required';
+
     public const FAILED = 'failed';
+
     public const LOCKED = 'locked';
+
     public const INACTIVE = 'inactive';
+
     public const NOT_ACTIVATED = 'not_activated';
 
     private function __construct(public readonly string $status, public readonly ?User $user = null, public readonly ?CarbonImmutable $lockedUntil = null) {}

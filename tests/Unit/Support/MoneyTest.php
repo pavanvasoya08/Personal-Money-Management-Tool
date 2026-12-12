@@ -3,6 +3,7 @@
 namespace Tests\Unit\Support;
 
 use App\Support\Money;
+use App\Support\MoneyInput;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -70,14 +71,14 @@ class MoneyTest extends TestCase
 
     public function test_form_amounts_are_cleaned_but_never_converted_to_float(): void
     {
-        $this->assertSame('123456.50', \App\Support\MoneyInput::clean(' ₹1,23,456.50 '));
-        $this->assertSame('-250', \App\Support\MoneyInput::clean('−250'));
-        $this->assertNull(\App\Support\MoneyInput::clean('  '));
-        $this->assertMatchesRegularExpression(\App\Support\MoneyInput::POSITIVE, '0.01');
-        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '0.00');
-        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '00');
-        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '1.234');
-        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '12345678901234');
-        $this->assertMatchesRegularExpression(\App\Support\MoneyInput::SIGNED, '-9999999999999.99');
+        $this->assertSame('123456.50', MoneyInput::clean(' ₹1,23,456.50 '));
+        $this->assertSame('-250', MoneyInput::clean('−250'));
+        $this->assertNull(MoneyInput::clean('  '));
+        $this->assertMatchesRegularExpression(MoneyInput::POSITIVE, '0.01');
+        $this->assertDoesNotMatchRegularExpression(MoneyInput::POSITIVE, '0.00');
+        $this->assertDoesNotMatchRegularExpression(MoneyInput::POSITIVE, '00');
+        $this->assertDoesNotMatchRegularExpression(MoneyInput::POSITIVE, '1.234');
+        $this->assertDoesNotMatchRegularExpression(MoneyInput::POSITIVE, '12345678901234');
+        $this->assertMatchesRegularExpression(MoneyInput::SIGNED, '-9999999999999.99');
     }
 }
