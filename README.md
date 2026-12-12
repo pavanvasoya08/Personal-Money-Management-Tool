@@ -8,6 +8,125 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
+## Phase 6 status — awaiting local runtime verification
+
+Phase 6 adds financial masters, account management and core transactions. It covers:
+
+- banks (BNK), bank and cash accounts (ACC), and credit, debit and prepaid cards (CRD), as basic records
+- payees and payers (CON), and income and expense categories with one level of subcategories
+- the five system categories every account gets
+- the admin payment-method list
+- income, expense and transfer transactions (TXN), with balances recalculated inside the same database transaction
+- this month's income and expense totals, and the nightly `pmm:verify-balances` check
+- delete (Recycle Bin view), restore and permanent delete on each module's own screens
+
+Like Phase 5, it was written in a build environment that cannot install Composer packages or run Laravel.
+
+**Verified in the build environment:**
+
+- `php -l` passes on every PHP file.
+- The new money helpers were run directly with PHP.
+- The account and card balance SQL was run on MariaDB 10.11 against fictional rows, and gave the expected figures.
+- Every new Blade view has balanced directives and component tags.
+
+**Pending your local run:** `php artisan test`, `run.sh`, `pint --test`, and the Phase 6 checklist below in a browser.
+
+**Deferred by the roadmap:**
+
+- duplicate warnings, correction history, splits and reconciliation → Phase 7
+- dashboard figures → Phase 10
+- exports → Phase 11
+- attachments → Phase 13
+- the unified Recycle Bin screen and the 60-day purge → Phase 14
+- tags and global search
+
+## Update a Phase 5 install to Phase 6 (Windows 11 + XAMPP)
+
+1. **Get the code.** In GitHub Desktop, fetch, switch to **phase-6** and pull.
+2. **Database, assets and caches.** Phase 6 adds no migrations and no new settings. Run these in the repository folder:
+
+   ```powershell
+   php artisan config:clear
+   php artisan migrate                       # expect "Nothing to migrate"
+   php artisan pmm:ensure-system-categories  # gives existing accounts the 5 system categories; safe to repeat
+   npm ci
+   npm run build
+   php artisan route:list --path=my          # the new workspace routes
+   ```
+
+   Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+3. **Run the application.** Use the same terminals as Phase 5: `php artisan serve` and `php artisan queue:work`. `php artisan schedule:work` also runs the nightly `pmm:verify-balances` at 02:15. You can run that check by hand at any time:
+
+   ```powershell
+   php artisan pmm:verify-balances --dry-run   # reports differences between cached and recalculated balances
+   php artisan pmm:verify-balances             # repairs them; the log shows references only, never amounts
+   ```
+
+4. **Automated tests.**
+
+   ```powershell
+   php artisan config:clear
+   php artisan test                         # includes tests/Feature/Finance (Phase 6)
+   vendor\bin\pint --test
+   ```
+
+   Also run the Phase 3 SQL regression from Git Bash. Expect `189 / 189` (Phase 6 does not change the schema):
+
+   ```bash
+   bash database/sql/tests/run.sh
+   ```
+
+   `php artisan test` uses its own temporary `pmm_autotest_*` database. It never touches `pmm_development`.
+
+## Phase 6 manual testing checklist
+
+Use fictional names and amounts only.
+
+1. **Accounts → Banks.** Add a bank, with an IFSC such as `ABCD0123456`. Adding the same name again is refused.
+2. **Accounts.**
+   - Add a bank account. The last 4 digits are optional, and a full number is refused.
+   - Add a cash account with an opening balance and date.
+   - Both show in the list and the totals cards.
+3. **Cards.**
+   - Add a credit card with a limit and an opening outstanding amount. The tile shows the outstanding amount, the progress bar and the available credit.
+   - Add a debit card linked to the bank account.
+   - Add a prepaid card with an available balance.
+4. **Categories.**
+   - The five system categories show a lock badge. Rename one; archiving or deleting it is refused.
+   - Add an expense category and a subcategory. A sub-subcategory is refused.
+5. **Payees and payers.** Add one.
+6. **Transactions.**
+   - **Expense from the bank account.** Change the type switch and check that the fields change. Check that "Save and add another" returns to the form. The account balance goes down.
+   - **Expense on the credit card.** The outstanding amount goes up; the bank balance does not change.
+   - **Expense on the debit card.** The linked bank account's balance goes down.
+   - **Income into cash.** Choosing a card is not offered, and is refused if forced.
+   - **Transfer from bank to credit card (bill payment).** The outstanding amount goes down, and the monthly income and expense totals do not change.
+   - **Pending entry.** It shows in the list but does not change any balance until you edit it to Completed.
+   - **Date before the opening date.** The entry is refused.
+   - **Detail page.** It shows "Happened on" (your local time) and "Recorded on".
+7. **Filters.** On Transactions, try search, type, status and "More filters":
+   - dates
+   - account or card
+   - category, including a parent category matching its subcategories
+   - payee
+   - payment method
+   - amount range
+   - sorting by date and amount
+8. **Delete rules.**
+   - Deleting an account, card, category or bank that is in use is refused, with a "close" or "archive" hint.
+   - Close the account: it can no longer be chosen for new entries, but its old entries can still be edited.
+9. **Recycle Bin views.**
+   - Delete a transaction: balances go back. It shows under **Recycle Bin**. Restore it: balances return.
+   - Delete it again, then **Delete permanently**: you must type `DELETE`.
+   - Restoring a transaction whose account is in the Recycle Bin is refused until the account is restored.
+10. **Admin → Payment methods** (Super Admin):
+    - Add, rename, reorder and deactivate a method. A deactivated method is no longer offered on the transaction form.
+    - Deleting a method that is in use is refused.
+    - The page shows only "In use: Yes/No", never amounts or users.
+11. **Privacy.** Sign in as a second user, and also as an Admin. Open a first-user URL such as `/my/transactions/TXN-000001`: it returns **Not found**, and none of the first user's records appear in their lists.
+12. **Mobile width.** Check that the lists, the card tiles and the transaction form work on a phone-width screen.
+
 ## Phase 5 status — awaiting local runtime verification
 
 Phase 5 adds authentication, user management, roles and permissions, and workspace security. It was written in a build environment that cannot install Composer packages or run Laravel.
