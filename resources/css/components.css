@@ -397,3 +397,9 @@ th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { 
 .pmm-category-dot { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
 .pmm-category-child { padding-left: 2.25rem !important; }
 [data-show-for][hidden] { display: none !important; }
+
+/* Row actions: icon buttons with tooltips instead of a "more" menu. */
+.pmm-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: .125rem; }
+.pmm-row-action { color: var(--pmm-text-muted); }
+.pmm-row-action:hover, .pmm-row-action:focus-visible { color: var(--pmm-primary, #2563eb); background: var(--pmm-surface-2, rgba(37, 99, 235, .08)); }
+.pmm-row-action.text-danger:hover { color: var(--bs-danger) !important; }
