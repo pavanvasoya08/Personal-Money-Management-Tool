@@ -39,7 +39,7 @@
             </div>
         </fieldset>
         @if ($canEdit)
-            <x-form.actions class="mt-3"><x-button type="submit" icon="bi-check2">Save settings</x-button></x-form.actions>
+            <x-form.actions class="mt-3"><x-button type="submit" icon="icon-check">Save settings</x-button></x-form.actions>
         @endif
     </form>
 </x-layouts.app>

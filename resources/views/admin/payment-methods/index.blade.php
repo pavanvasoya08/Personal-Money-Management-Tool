@@ -13,7 +13,7 @@
                 <input id="new-method" name="name" class="form-control @error('name', 'create') is-invalid @enderror" maxlength="60" placeholder="For example: Gift card" value="{{ old('name') }}" required>
                 @error('name', 'create')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
             </div>
-            <x-button type="submit" icon="bi-plus-lg">Add</x-button>
+            <x-button type="submit" icon="icon-plus">Add</x-button>
         </form>
     </x-section>
 
@@ -38,9 +38,9 @@
                 <td data-label="In use">{{ isset($used[$method->id]) ? 'Yes' : 'No' }}</td>
                 <td class="col-actions">
                     <div class="d-flex gap-1 justify-content-end">
-                        <form method="POST" action="{{ route('admin.payment-methods.update', $method->id) }}" id="{{ $form }}">@csrf @method('PUT')<button type="submit" class="btn btn-default btn-sm"><i class="bi bi-check2" aria-hidden="true"></i><span>Save</span></button></form>
+                        <form method="POST" action="{{ route('admin.payment-methods.update', $method->id) }}" id="{{ $form }}">@csrf @method('PUT')<button type="submit" class="btn btn-default btn-sm"><i class="icon-check" aria-hidden="true"></i><span>Save</span></button></form>
                         @unless (isset($used[$method->id]))
-                            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#delete-{{ $method->id }}"><i class="bi bi-trash3" aria-hidden="true"></i><span class="visually-hidden">Delete {{ $method->name }}</span></button>
+                            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#delete-{{ $method->id }}"><i class="icon-trash-2" aria-hidden="true"></i><span class="visually-hidden">Delete {{ $method->name }}</span></button>
                             @push('modals')
                                 <x-confirm-modal :id="'delete-'.$method->id" :title="'Delete '.$method->name.'?'" :action="route('admin.payment-methods.destroy', $method->id)" method="DELETE" tone="danger" confirm-label="Delete">No entry uses this method. It is removed from the list for everyone.</x-confirm-modal>
                             @endpush
@@ -49,6 +49,6 @@
                 </td>
             </tr>
         @endforeach
-        <x-slot:emptyState><x-state kind="empty" icon="bi-wallet2" title="No payment methods">Add the first one above.</x-state></x-slot:emptyState>
+        <x-slot:emptyState><x-state kind="empty" icon="icon-wallet" title="No payment methods">Add the first one above.</x-state></x-slot:emptyState>
     </x-table>
 </x-layouts.app>

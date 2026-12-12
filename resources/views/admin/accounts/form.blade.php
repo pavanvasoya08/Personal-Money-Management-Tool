@@ -56,7 +56,7 @@
         </div>
         <x-form.actions class="mt-3">
             <x-button :href="$account ? route($routes.'.show', $account->reference) : route($routes.'.index')" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">{{ $account ? 'Save changes' : ($regular ? 'Create user' : 'Create admin') }}</x-button>
+            <x-button type="submit" icon="icon-check">{{ $account ? 'Save changes' : ($regular ? 'Create user' : 'Create admin') }}</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

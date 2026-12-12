@@ -5,7 +5,7 @@
 <x-layouts.app title="Categories">
     <x-page-header title="Categories" subtitle="Group your income and expenses. Archive a category to hide it from new entries while keeping it on old ones.">
         @can('categories.create')
-            <x-slot:actions><x-button :href="route('workspace.categories.create', ['kind' => $kind])" icon="bi-plus-lg">Add category</x-button></x-slot:actions>
+            <x-slot:actions><x-button :href="route('workspace.categories.create', ['kind' => $kind])" icon="icon-plus">Add category</x-button></x-slot:actions>
         @endcan
     </x-page-header>
 
@@ -32,7 +32,7 @@
                     </td>
                 </tr>
             @endforeach
-            <x-slot:emptyState><x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted categories appear here.</x-state></x-slot:emptyState>
+            <x-slot:emptyState><x-state kind="empty" icon="icon-trash-2" title="The Recycle Bin is empty">Deleted categories appear here.</x-state></x-slot:emptyState>
             <x-slot:footer><x-table.pagination :paginator="$deleted" /></x-slot:footer>
         </x-table>
     @else
@@ -56,8 +56,8 @@
                 @if (request()->filled('q'))
                     <x-state kind="no-results">No categories match your search.</x-state>
                 @else
-                    <x-state kind="empty" icon="bi-tags" title="No categories yet">Add categories such as Groceries or Salary to group your entries.
-                        @can('categories.create')<x-slot:action><x-button :href="route('workspace.categories.create', ['kind' => $kind])" icon="bi-plus-lg">Add category</x-button></x-slot:action>
+                    <x-state kind="empty" icon="icon-tags" title="No categories yet">Add categories such as Groceries or Salary to group your entries.
+                        @can('categories.create')<x-slot:action><x-button :href="route('workspace.categories.create', ['kind' => $kind])" icon="icon-plus">Add category</x-button></x-slot:action>
                     @endcan
                     </x-state>
                 @endif

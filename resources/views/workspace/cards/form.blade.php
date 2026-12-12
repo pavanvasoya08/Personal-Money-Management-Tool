@@ -64,10 +64,10 @@
 
         <x-form.actions>
             @if ($editing && auth()->user()->can('cards.delete'))
-                <x-button variant="outline-danger" icon="bi-trash3" class="me-auto" data-bs-toggle="modal" data-bs-target="#delete-card">Delete</x-button>
+                <x-button variant="outline-danger" icon="icon-trash-2" class="me-auto" data-bs-toggle="modal" data-bs-target="#delete-card">Delete</x-button>
             @endif
             <x-button :href="$editing ? route('workspace.cards.show', $card->reference) : route('workspace.cards.index')" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">{{ $editing ? 'Save changes' : 'Add card' }}</x-button>
+            <x-button type="submit" icon="icon-check">{{ $editing ? 'Save changes' : 'Add card' }}</x-button>
         </x-form.actions>
     </form>
 

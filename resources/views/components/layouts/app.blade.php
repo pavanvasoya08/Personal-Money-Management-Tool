@@ -42,7 +42,7 @@
             <main class="pmm-content" id="pmm-main" tabindex="-1">
                 {{-- A rule that stopped a change to a whole record (delete blocked, restore waiting…), from any page. --}}
                 @if ($errors->has('record'))
-                    <x-alert tone="danger" icon="bi-exclamation-octagon">{{ $errors->first('record') }}</x-alert>
+                    <x-alert tone="danger" icon="icon-octagon-alert">{{ $errors->first('record') }}</x-alert>
                 @endif
                 {{ $slot }}
             </main>

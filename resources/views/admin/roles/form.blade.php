@@ -13,7 +13,7 @@
                 : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.')">
         @if ($role && ! $locked && ! $role->is_system)
             @can('admin.roles.delete')
-                <x-slot:actions><x-button variant="outline-danger" icon="bi-trash3" data-bs-toggle="modal" data-bs-target="#delete-role">Delete role</x-button></x-slot:actions>
+                <x-slot:actions><x-button variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#delete-role">Delete role</x-button></x-slot:actions>
             @endcan
         @endif
     </x-page-header>
@@ -103,7 +103,7 @@
                     </table>
                 </div>
                 <div class="pmm-perm-legend">
-                    <span><i class="bi bi-info-circle" aria-hidden="true"></i> Any action also gives View of that module. Some modules need others (for example Budgets needs Categories); these are added when you save.</span>
+                    <span><i class="icon-info" aria-hidden="true"></i> Any action also gives View of that module. Some modules need others (for example Budgets needs Categories); these are added when you save.</span>
                     <span><span class="pmm-perm-na">—</span> not available for that module</span>
                 </div>
             </x-section>
@@ -111,7 +111,7 @@
         @if ($canEdit)
             <x-form.actions class="mt-3">
                 <x-button :href="route('admin.roles.index')" variant="default">Cancel</x-button>
-                <x-button type="submit" icon="bi-check2">{{ $role ? 'Save role' : 'Create role' }}</x-button>
+                <x-button type="submit" icon="icon-check">{{ $role ? 'Save role' : 'Create role' }}</x-button>
             </x-form.actions>
         @endif
     </form>

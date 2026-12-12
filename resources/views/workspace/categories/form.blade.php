@@ -31,13 +31,13 @@
                     </x-form.select>
                 @endif
                 <x-form.select name="color_token" label="Colour" :options="\App\Services\Finance\CategoryManager::COLORS" :value="$category?->color_token" placeholder="Default" col="col-md-3" />
-                <x-form.input name="icon" label="Icon" :value="$category?->icon" placeholder="bi-cart" maxlength="43" col="col-md-3" help="A Bootstrap Icons name, for example bi-cart." />
+                <x-form.input name="icon" label="Icon" :value="$category?->icon" placeholder="icon-shopping-cart" maxlength="43" col="col-md-3" help="A Lucide icon name from lucide.dev/icons with icon- in front, for example icon-shopping-cart." />
                 <x-form.input type="number" name="sort_order" label="Order" :value="$category?->sort_order ?? 0" min="0" max="9999" col="col-md-3" help="Lower numbers are listed first." />
             </div>
         </x-section>
         <x-form.actions>
             <x-button :href="route('workspace.categories.index', ['kind' => $kind])" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">{{ $editing ? 'Save changes' : 'Add category' }}</x-button>
+            <x-button type="submit" icon="icon-check">{{ $editing ? 'Save changes' : 'Add category' }}</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

@@ -3,7 +3,7 @@
 <ul class="nav nav-pills pmm-bin-switch mb-3" aria-label="Show">
     <li class="nav-item"><a @class(['nav-link', 'active' => ! $bin]) @if (! $bin) aria-current="page" @endif href="{{ route($route, $params) }}">{{ $label }}</a></li>
     @can($module.'.restore')
-        <li class="nav-item"><a @class(['nav-link', 'active' => $bin]) @if ($bin) aria-current="page" @endif href="{{ route($route, $params + ['view' => 'deleted']) }}"><i class="bi bi-trash3 me-1" aria-hidden="true"></i>Recycle Bin</a></li>
+        <li class="nav-item"><a @class(['nav-link', 'active' => $bin]) @if ($bin) aria-current="page" @endif href="{{ route($route, $params + ['view' => 'deleted']) }}"><i class="icon-trash-2 me-1" aria-hidden="true"></i>Recycle Bin</a></li>
     @endcan
 </ul>
 @if ($bin)

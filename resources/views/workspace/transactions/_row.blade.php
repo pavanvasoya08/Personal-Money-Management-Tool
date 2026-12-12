@@ -28,11 +28,11 @@
                     'restore' => route('workspace.transactions.restore', $t->reference), 'force' => route('workspace.transactions.force-delete', $t->reference)])
             @else
                 <x-dropdown-actions :label="'Actions for '.$t->reference">
-                    <x-dropdown-item :href="route('workspace.transactions.show', $t->reference)" icon="bi-eye">View</x-dropdown-item>
-                    @can('transactions.edit')<x-dropdown-item :href="route('workspace.transactions.edit', $t->reference)" icon="bi-pencil">Edit</x-dropdown-item>@endcan
+                    <x-dropdown-item :href="route('workspace.transactions.show', $t->reference)" icon="icon-eye">View</x-dropdown-item>
+                    @can('transactions.edit')<x-dropdown-item :href="route('workspace.transactions.edit', $t->reference)" icon="icon-pencil">Edit</x-dropdown-item>@endcan
                     @can('transactions.delete')
                         <x-dropdown-item divider />
-                        <x-dropdown-item :modal="'delete-'.$t->reference" icon="bi-trash3" danger>Delete</x-dropdown-item>
+                        <x-dropdown-item :modal="'delete-'.$t->reference" icon="icon-trash-2" danger>Delete</x-dropdown-item>
                     @endcan
                 </x-dropdown-actions>
                 @can('transactions.delete')

@@ -16,7 +16,7 @@
         </x-section>
         <x-form.actions>
             <x-button :href="route('workspace.contacts.index')" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">{{ $editing ? 'Save changes' : 'Add' }}</x-button>
+            <x-button type="submit" icon="icon-check">{{ $editing ? 'Save changes' : 'Add' }}</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

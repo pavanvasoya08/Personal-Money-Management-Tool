@@ -15,7 +15,7 @@
         </x-section>
         <x-form.actions>
             <x-button :href="route('workspace.banks.index')" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">{{ $editing ? 'Save changes' : 'Add bank' }}</x-button>
+            <x-button type="submit" icon="icon-check">{{ $editing ? 'Save changes' : 'Add bank' }}</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

@@ -18,7 +18,7 @@
                 <td data-label="When">{{ \App\View\Display::dateTime($row->created_at) }}</td>
             </tr>
         @endforeach
-        <x-slot:emptyState><x-state :kind="request()->has('q') ? 'no-results' : 'empty'" icon="bi-journal-check">{{ request()->has('q') ? 'No entries match your search.' : 'Audit entries appear here.' }}</x-state></x-slot:emptyState>
+        <x-slot:emptyState><x-state :kind="request()->has('q') ? 'no-results' : 'empty'" icon="icon-clipboard-check">{{ request()->has('q') ? 'No entries match your search.' : 'Audit entries appear here.' }}</x-state></x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$rows" /></x-slot:footer>
     </x-table>
 </x-layouts.app>

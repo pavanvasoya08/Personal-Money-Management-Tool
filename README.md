@@ -20,6 +20,8 @@ Phase 6 adds financial masters, account management and core transactions. It cov
 - this month's income and expense totals, and the nightly `pmm:verify-balances` check
 - delete (Recycle Bin view), restore and permanent delete on each module's own screens
 
+Icons: the app now uses **Lucide** (lucide.dev/icons, bundled locally from `lucide-static`) instead of Bootstrap Icons. Write `<i class="icon-wallet" aria-hidden="true"></i>`; after upgrading `lucide-static`, run `npm run icons`. After pulling, run `npm ci` and `npm run build`.
+
 Like Phase 5, it was written in a build environment that cannot install Composer packages or run Laravel.
 
 **Verified in the build environment:**

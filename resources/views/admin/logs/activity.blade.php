@@ -12,7 +12,7 @@
                 <td data-label="When">{{ \App\View\Display::dateTime($row->created_at) }}</td>
             </tr>
         @endforeach
-        <x-slot:emptyState><x-state :kind="request()->has('q') ? 'no-results' : 'empty'" icon="bi-activity">{{ request()->has('q') ? 'No events match your search.' : 'Account and security events appear here.' }}</x-state></x-slot:emptyState>
+        <x-slot:emptyState><x-state :kind="request()->has('q') ? 'no-results' : 'empty'" icon="icon-activity">{{ request()->has('q') ? 'No events match your search.' : 'Account and security events appear here.' }}</x-state></x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$rows" /></x-slot:footer>
     </x-table>
 </x-layouts.app>

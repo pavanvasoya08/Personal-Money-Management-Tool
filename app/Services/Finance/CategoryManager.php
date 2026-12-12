@@ -21,7 +21,7 @@ final class CategoryManager
     /** Colour tokens (names from the design system, never hex codes). */
     public const COLORS = ['primary' => 'Blue', 'income' => 'Green', 'expense' => 'Red', 'transfer' => 'Purple', 'obligation' => 'Orange', 'warning' => 'Amber', 'info' => 'Teal', 'muted' => 'Grey'];
 
-    public const ICON_PATTERN = '/^bi-[a-z0-9-]{1,40}$/';
+    public const ICON_PATTERN = '/^icon-[a-z0-9-]{1,40}$/';
 
     public function __construct(private readonly FinanceHistory $history, private readonly RecordLifecycle $lifecycle) {}
 

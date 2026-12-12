@@ -12,12 +12,12 @@
     @endforeach
     @if ($search)
         <div class="pmm-search">
-            <i class="bi bi-search" aria-hidden="true"></i>
+            <i class="icon-search" aria-hidden="true"></i>
             <input type="search" name="{{ $param }}" value="{{ request($param) }}" class="form-control" placeholder="{{ $placeholder }}" aria-label="{{ $placeholder }}">
         </div>
     @endif
     {{ $slot }}
-    <button type="submit" class="btn btn-default"><i class="bi bi-funnel" aria-hidden="true"></i><span>Apply</span></button>
+    <button type="submit" class="btn btn-default"><i class="icon-funnel" aria-hidden="true"></i><span>Apply</span></button>
     @if (collect(request()->except([...$keep, 'page']))->filter(fn ($value) => filled($value))->isNotEmpty())
         <a href="{{ url()->current() }}" class="btn btn-plain">Reset</a>
     @endif

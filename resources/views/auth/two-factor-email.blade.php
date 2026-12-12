@@ -36,6 +36,6 @@
     </div>
     <form method="POST" action="{{ route('two-factor.email.cancel') }}" class="mt-3">
         @csrf
-        <button type="submit" class="btn btn-sm btn-plain"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to sign in</button>
+        <button type="submit" class="btn btn-sm btn-plain"><i class="icon-arrow-left me-1" aria-hidden="true"></i>Back to sign in</button>
     </form>
 </x-layouts.auth>

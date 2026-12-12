@@ -43,10 +43,10 @@
         </x-section>
         <x-form.actions>
             @if ($editing && auth()->user()->can('accounts.delete'))
-                <x-button variant="outline-danger" icon="bi-trash3" class="me-auto" data-bs-toggle="modal" data-bs-target="#delete-account">Delete</x-button>
+                <x-button variant="outline-danger" icon="icon-trash-2" class="me-auto" data-bs-toggle="modal" data-bs-target="#delete-account">Delete</x-button>
             @endif
             <x-button :href="$editing ? route('workspace.accounts.show', $account->reference) : route('workspace.accounts.index')" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">{{ $editing ? 'Save changes' : 'Add account' }}</x-button>
+            <x-button type="submit" icon="icon-check">{{ $editing ? 'Save changes' : 'Add account' }}</x-button>
         </x-form.actions>
     </form>
 

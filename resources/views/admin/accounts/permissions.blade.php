@@ -31,7 +31,7 @@
                                         </div>
                                     </td>
                                     <td><label for="{{ $id }}" class="fw-medium">{{ $permission->description }}</label>
-                                        @unless ($permission->admin_grantable)<div class="fs-xs text-muted"><i class="bi bi-lock me-1" aria-hidden="true"></i>Reserved to the Super Admin</div>@endunless</td>
+                                        @unless ($permission->admin_grantable)<div class="fs-xs text-muted"><i class="icon-lock me-1" aria-hidden="true"></i>Reserved to the Super Admin</div>@endunless</td>
                                     <td><span class="mono fs-xs">{{ $permission->key }}</span></td>
                                     <td>{{ $permission->admin_default ? 'On' : 'Off' }}</td>
                                 </tr>
@@ -43,7 +43,7 @@
         @endforeach
         <x-form.actions>
             <x-button :href="route('admin.admins.show', $admin->reference)" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">Save permissions</x-button>
+            <x-button type="submit" icon="icon-check">Save permissions</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

@@ -20,7 +20,7 @@
         <nav aria-label="Pagination">
             <ul class="pagination">
                 <li @class(['page-item', 'disabled' => $paginator->onFirstPage()])>
-                    <a class="page-link" href="{{ $paginator->previousPageUrl() ?? '#' }}" aria-label="Previous page" @if ($paginator->onFirstPage()) aria-disabled="true" tabindex="-1" @endif><i class="bi bi-chevron-left" aria-hidden="true"></i></a>
+                    <a class="page-link" href="{{ $paginator->previousPageUrl() ?? '#' }}" aria-label="Previous page" @if ($paginator->onFirstPage()) aria-disabled="true" tabindex="-1" @endif><i class="icon-chevron-left" aria-hidden="true"></i></a>
                 </li>
                 @foreach ($pages as $i => $page)
                     @if ($i > 0 && $page - $pages[$i - 1] > 1)
@@ -31,7 +31,7 @@
                     </li>
                 @endforeach
                 <li @class(['page-item', 'disabled' => ! $paginator->hasMorePages()])>
-                    <a class="page-link" href="{{ $paginator->nextPageUrl() ?? '#' }}" aria-label="Next page" @if (! $paginator->hasMorePages()) aria-disabled="true" tabindex="-1" @endif><i class="bi bi-chevron-right" aria-hidden="true"></i></a>
+                    <a class="page-link" href="{{ $paginator->nextPageUrl() ?? '#' }}" aria-label="Next page" @if (! $paginator->hasMorePages()) aria-disabled="true" tabindex="-1" @endif><i class="icon-chevron-right" aria-hidden="true"></i></a>
                 </li>
             </ul>
         </nav>

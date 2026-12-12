@@ -32,7 +32,7 @@
     @if ($type === 'password')
         <div class="input-group">
             <input {{ $control }} @required($required)>
-            <button class="btn btn-default" type="button" data-toggle-password="{{ $id }}" aria-label="Show password" aria-pressed="false"><i class="bi bi-eye" aria-hidden="true"></i></button>
+            <button class="btn btn-default" type="button" data-toggle-password="{{ $id }}" aria-label="Show password" aria-pressed="false"><i class="icon-eye" aria-hidden="true"></i></button>
         </div>
     @else
         <input {{ $control }} value="{{ $current }}" @required($required)>

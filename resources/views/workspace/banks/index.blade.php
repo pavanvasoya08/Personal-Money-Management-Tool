@@ -2,7 +2,7 @@
 <x-layouts.app title="Banks">
     <x-page-header title="Accounts" subtitle="The banks your accounts and cards belong to.">
         @can('accounts.create')
-            <x-slot:actions><x-button :href="route('workspace.banks.create')" icon="bi-plus-lg">Add bank</x-button></x-slot:actions>
+            <x-slot:actions><x-button :href="route('workspace.banks.create')" icon="icon-plus">Add bank</x-button></x-slot:actions>
         @endcan
     </x-page-header>
     @include('workspace.accounts._tabs')
@@ -29,11 +29,11 @@
                             'restore' => route('workspace.banks.restore', $bank->reference), 'force' => route('workspace.banks.force-delete', $bank->reference)])
                     @else
                         <x-dropdown-actions :label="'Actions for '.$bank->name">
-                            @can('accounts.edit')<x-dropdown-item :href="route('workspace.banks.edit', $bank->reference)" icon="bi-pencil">Edit</x-dropdown-item>@endcan
-                            @can('accounts.create')<x-dropdown-item :href="route('workspace.accounts.create')" icon="bi-plus-lg">Add an account</x-dropdown-item>@endcan
+                            @can('accounts.edit')<x-dropdown-item :href="route('workspace.banks.edit', $bank->reference)" icon="icon-pencil">Edit</x-dropdown-item>@endcan
+                            @can('accounts.create')<x-dropdown-item :href="route('workspace.accounts.create')" icon="icon-plus">Add an account</x-dropdown-item>@endcan
                             @can('accounts.delete')
                                 <x-dropdown-item divider />
-                                <x-dropdown-item :modal="'delete-'.$bank->reference" icon="bi-trash3" danger>Delete</x-dropdown-item>
+                                <x-dropdown-item :modal="'delete-'.$bank->reference" icon="icon-trash-2" danger>Delete</x-dropdown-item>
                             @endcan
                         </x-dropdown-actions>
                         @can('accounts.delete')
@@ -49,10 +49,10 @@
             @if (request()->filled('q'))
                 <x-state kind="no-results">No banks match your search.</x-state>
             @elseif ($bin)
-                <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted banks appear here.</x-state>
+                <x-state kind="empty" icon="icon-trash-2" title="The Recycle Bin is empty">Deleted banks appear here.</x-state>
             @else
-                <x-state kind="empty" icon="bi-bank" title="No banks yet">Add the banks you hold accounts or cards with.
-                    @can('accounts.create')<x-slot:action><x-button :href="route('workspace.banks.create')" icon="bi-plus-lg">Add bank</x-button></x-slot:action>
+                <x-state kind="empty" icon="icon-landmark" title="No banks yet">Add the banks you hold accounts or cards with.
+                    @can('accounts.create')<x-slot:action><x-button :href="route('workspace.banks.create')" icon="icon-plus">Add bank</x-button></x-slot:action>
                     @endcan
                 </x-state>
             @endif

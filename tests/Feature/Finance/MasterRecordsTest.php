@@ -148,7 +148,7 @@ class MasterRecordsTest extends DatabaseTestCase
         $user = $this->makeUser();
         $this->actingAs($user)->post('/my/categories', ['name' => 'Fixture Food', 'kind' => 'expense'])->assertRedirect();
         $food = Category::query()->ownedBy($user)->sole();
-        $this->actingAs($user)->post('/my/categories', ['name' => 'Fixture Dining', 'kind' => 'expense', 'parent_id' => $food->id, 'color_token' => 'expense', 'icon' => 'bi-cup-hot'])->assertRedirect();
+        $this->actingAs($user)->post('/my/categories', ['name' => 'Fixture Dining', 'kind' => 'expense', 'parent_id' => $food->id, 'color_token' => 'expense', 'icon' => 'icon-coffee'])->assertRedirect();
         $dining = Category::query()->ownedBy($user)->where('name', 'Fixture Dining')->sole();
         $this->assertSame($food->id, $dining->parent_id);
 

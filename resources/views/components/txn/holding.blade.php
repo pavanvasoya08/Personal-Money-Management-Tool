@@ -17,7 +17,7 @@
 @endphp
 <span {{ $attributes }}>
     @if ($t->type->value === 'transfer')
-        {{ $name($t->sourceAccount) }} <i class="bi bi-arrow-right" aria-hidden="true"></i><span class="visually-hidden">to</span> {{ $t->destinationAccount ? $name($t->destinationAccount) : $name($t->destinationCard) }}
+        {{ $name($t->sourceAccount) }} <i class="icon-arrow-right" aria-hidden="true"></i><span class="visually-hidden">to</span> {{ $t->destinationAccount ? $name($t->destinationAccount) : $name($t->destinationCard) }}
     @elseif ($t->debit_card_id)
         {{ $name($t->debitCard) }} <span class="text-muted">· {{ $name($t->sourceAccount) }}</span>
     @elseif ($t->source_card_id)

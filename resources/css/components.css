@@ -420,3 +420,6 @@ th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { 
 .pmm-perm-other { text-align: left !important; white-space: nowrap; }
 .pmm-perm-chip { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--pmm-fs-sm); cursor: pointer; }
 .pmm-perm-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding: .75rem 1.25rem; font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); border-top: 1px solid var(--pmm-border, #e5e7eb); }
+
+/* Lucide icon font (lucide-static): sit on the text baseline like the previous icon set. */
+[class^="icon-"]::before, [class*=" icon-"]::before { display: inline-block; line-height: 1; vertical-align: -.125em; }

@@ -9,11 +9,11 @@
     $tip = ['data-bs-toggle' => 'tooltip', 'data-bs-placement' => 'top', 'data-bs-title' => $label, 'aria-label' => $label];
 @endphp
 @if ($href)
-    <a href="{{ $href }}" {{ $attributes->merge($tip)->class($classes) }}><i class="bi {{ $icon }}" aria-hidden="true"></i></a>
+    <a href="{{ $href }}" {{ $attributes->merge($tip)->class($classes) }}><i class="{{ $icon }}" aria-hidden="true"></i></a>
 @else
     <form method="POST" action="{{ $action }}" class="d-inline">
         @csrf
         @if (strtoupper($method) !== 'POST') @method($method) @endif
-        <button type="submit" {{ $attributes->merge($tip)->class($classes) }}><i class="bi {{ $icon }}" aria-hidden="true"></i></button>
+        <button type="submit" {{ $attributes->merge($tip)->class($classes) }}><i class="{{ $icon }}" aria-hidden="true"></i></button>
     </form>
 @endif

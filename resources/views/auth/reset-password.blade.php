@@ -9,5 +9,5 @@
         @include('auth._new-password')
         <x-button type="submit" size="lg" class="w-100">Save new password</x-button>
     </form>
-    <p class="text-center fs-sm mt-3"><a href="{{ route('login') }}"><i class="bi bi-arrow-left me-1" aria-hidden="true"></i>Back to sign in</a></p>
+    <p class="text-center fs-sm mt-3"><a href="{{ route('login') }}"><i class="icon-arrow-left me-1" aria-hidden="true"></i>Back to sign in</a></p>
 </x-layouts.auth>

@@ -21,7 +21,7 @@
         <main class="pmm-auth-panel" id="pmm-auth-main" tabindex="-1">
             <div class="pmm-auth-form">
                 <div class="d-flex align-items-center gap-2 fw-bold fs-5">
-                    <span class="pmm-brand-mark" aria-hidden="true"><i class="bi bi-wallet2"></i></span>{{ config('pmm.name') }}
+                    <span class="pmm-brand-mark" aria-hidden="true"><i class="icon-wallet"></i></span>{{ config('pmm.name') }}
                 </div>
                 {{ $slot }}
             </div>

@@ -4,9 +4,9 @@
         :subtitle="$account->account_type === 'bank' ? ($account->bankInstitution?->name ?? 'Bank account') : 'Cash'">
         <x-slot:actions>
             @if ($account->status === 'active')
-                @can('transactions.create')<x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'account:'.$account->id])" icon="bi-plus-lg">Add transaction</x-button>@endcan
+                @can('transactions.create')<x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'account:'.$account->id])" icon="icon-plus">Add transaction</x-button>@endcan
             @endif
-            @can('accounts.edit')<x-button :href="route('workspace.accounts.edit', $account->reference)" variant="default" icon="bi-pencil">Edit</x-button>@endcan
+            @can('accounts.edit')<x-button :href="route('workspace.accounts.edit', $account->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
         </x-slot:actions>
     </x-page-header>
 
@@ -15,10 +15,10 @@
     @endif
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Current balance" icon="bi-wallet2" tone="primary"><x-money :amount="(string) $account->current_balance" /><x-slot:foot>Completed transactions only</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="bi-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="bi-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>Transfers are not counted</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Opening balance" icon="bi-flag" tone="info"><x-money :amount="(string) $account->opening_balance" /><x-slot:foot>On {{ \App\View\Display::calendarDate($account->opening_balance_date) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Current balance" icon="icon-wallet" tone="primary"><x-money :amount="(string) $account->current_balance" /><x-slot:foot>Completed transactions only</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>Transfers are not counted</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Opening balance" icon="icon-flag" tone="info"><x-money :amount="(string) $account->opening_balance" /><x-slot:foot>On {{ \App\View\Display::calendarDate($account->opening_balance_date) }}</x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3">
@@ -33,7 +33,7 @@
                 @foreach ($recent as $transaction)
                     @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false])
                 @endforeach
-                <x-slot:emptyState><x-state kind="empty" icon="bi-arrow-left-right" title="No transactions yet">Entries paid from or received into this account appear here.</x-state></x-slot:emptyState>
+                <x-slot:emptyState><x-state kind="empty" icon="icon-arrow-left-right" title="No transactions yet">Entries paid from or received into this account appear here.</x-state></x-slot:emptyState>
             </x-table>
         </div>
         <div class="col-xl-4">

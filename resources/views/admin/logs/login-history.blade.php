@@ -19,7 +19,7 @@
                 <td data-label="When">{{ \App\View\Display::dateTime($row->created_at) }}</td>
             </tr>
         @endforeach
-        <x-slot:emptyState><x-state :kind="request()->hasAny(['q', 'event']) ? 'no-results' : 'empty'" icon="bi-box-arrow-in-right">{{ request()->hasAny(['q', 'event']) ? 'No events match your search.' : 'Sign-in events appear here.' }}</x-state></x-slot:emptyState>
+        <x-slot:emptyState><x-state :kind="request()->hasAny(['q', 'event']) ? 'no-results' : 'empty'" icon="icon-log-in">{{ request()->hasAny(['q', 'event']) ? 'No events match your search.' : 'Sign-in events appear here.' }}</x-state></x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$rows" /></x-slot:footer>
     </x-table>
 </x-layouts.app>

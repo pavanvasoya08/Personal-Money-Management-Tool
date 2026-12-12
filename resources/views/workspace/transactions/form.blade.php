@@ -106,9 +106,9 @@
         <x-form.actions class="mt-3">
             <x-button :href="$editing ? route('workspace.transactions.show', $transaction->reference) : route('workspace.transactions.index')" variant="default">Cancel</x-button>
             @unless ($editing)
-                <x-button type="submit" variant="default" name="after" value="another" icon="bi-plus-lg">Save and add another</x-button>
+                <x-button type="submit" variant="default" name="after" value="another" icon="icon-plus">Save and add another</x-button>
             @endunless
-            <x-button type="submit" icon="bi-check2" data-loading-text="Saving…">{{ $editing ? 'Save changes' : 'Save' }}</x-button>
+            <x-button type="submit" icon="icon-check" data-loading-text="Saving…">{{ $editing ? 'Save changes' : 'Save' }}</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

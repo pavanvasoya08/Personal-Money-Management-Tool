@@ -6,19 +6,19 @@
     <x-page-header title="Transactions" subtitle="Income, expenses and transfers. Only completed entries change balances and totals.">
         @can('transactions.create')
             <x-slot:actions>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="bi-arrow-left-right">Transfer</x-button>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="bi-plus-lg">Income</x-button>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" icon="bi-plus-lg">Expense</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="icon-plus">Income</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" icon="icon-plus">Expense</x-button>
             </x-slot:actions>
         @endcan
     </x-page-header>
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="bi-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="bi-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Net this month" icon="bi-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="bi-hourglass-split" tone="warning">{{ $totals['pending'] }}<x-slot:foot>This month, not counted yet</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Net this month" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>This month, not counted yet</x-slot:foot></x-stat-card></div>
         </div>
     @endunless
 
@@ -39,7 +39,7 @@
                     <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
                 </select>
                 <button type="button" class="btn btn-default" data-bs-toggle="offcanvas" data-bs-target="#txn-filters">
-                    <i class="bi bi-sliders" aria-hidden="true"></i><span>More filters</span>
+                    <i class="icon-sliders-horizontal" aria-hidden="true"></i><span>More filters</span>
                     @php $more = count(array_filter(\Illuminate\Support\Arr::only($filters, ['holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max']))); @endphp
                     @if ($more)<span class="badge text-bg-primary ms-1">{{ $more }}</span>@endif
                 </button>
@@ -65,11 +65,11 @@
             @if ($activeFilters)
                 <x-state kind="no-results">No transactions match these filters.</x-state>
             @elseif ($bin)
-                <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted transactions appear here.</x-state>
+                <x-state kind="empty" icon="icon-trash-2" title="The Recycle Bin is empty">Deleted transactions appear here.</x-state>
             @else
-                <x-state kind="empty" icon="bi-arrow-left-right" title="No transactions yet">
+                <x-state kind="empty" icon="icon-arrow-left-right" title="No transactions yet">
                     Record your first income or expense. You need at least one account first.
-                    @can('transactions.create')<x-slot:action><x-button :href="route('workspace.transactions.create')" icon="bi-plus-lg">Add transaction</x-button></x-slot:action>
+                    @can('transactions.create')<x-slot:action><x-button :href="route('workspace.transactions.create')" icon="icon-plus">Add transaction</x-button></x-slot:action>
                     @endcan
                 </x-state>
             @endif

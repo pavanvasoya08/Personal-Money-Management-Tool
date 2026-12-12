@@ -5,13 +5,13 @@
         <x-slot:actions>
             @if ($card->status === 'active')
                 @can('transactions.create')
-                    <x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'card:'.$card->id])" icon="bi-plus-lg">Add expense</x-button>
+                    <x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'card:'.$card->id])" icon="icon-plus">Add expense</x-button>
                     @if ($card->card_type !== 'debit')
-                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="bi-arrow-left-right">{{ $card->card_type === 'credit' ? 'Pay bill' : 'Load card' }}</x-button>
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">{{ $card->card_type === 'credit' ? 'Pay bill' : 'Load card' }}</x-button>
                     @endif
                 @endcan
             @endif
-            @can('cards.edit')<x-button :href="route('workspace.cards.edit', $card->reference)" variant="default" icon="bi-pencil">Edit</x-button>@endcan
+            @can('cards.edit')<x-button :href="route('workspace.cards.edit', $card->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
         </x-slot:actions>
     </x-page-header>
 
@@ -32,7 +32,7 @@
                 @foreach ($recent as $transaction)
                     @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false])
                 @endforeach
-                <x-slot:emptyState><x-state kind="empty" icon="bi-credit-card" title="No transactions yet">Spends, refunds and payments for this card appear here.</x-state></x-slot:emptyState>
+                <x-slot:emptyState><x-state kind="empty" icon="icon-credit-card" title="No transactions yet">Spends, refunds and payments for this card appear here.</x-state></x-slot:emptyState>
             </x-table>
         </div>
         <div class="col-xl-4">

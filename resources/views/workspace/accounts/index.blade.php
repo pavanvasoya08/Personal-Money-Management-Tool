@@ -6,8 +6,8 @@
     <x-page-header title="Accounts" subtitle="Your bank accounts and cash. Only the last four digits of an account number are kept.">
         @can('accounts.create')
             <x-slot:actions>
-                <x-button :href="route('workspace.accounts.create', ['type' => 'cash'])" variant="default" icon="bi-cash-coin">Add cash</x-button>
-                <x-button :href="route('workspace.accounts.create')" icon="bi-plus-lg">Add bank account</x-button>
+                <x-button :href="route('workspace.accounts.create', ['type' => 'cash'])" variant="default" icon="icon-banknote">Add cash</x-button>
+                <x-button :href="route('workspace.accounts.create')" icon="icon-plus">Add bank account</x-button>
             </x-slot:actions>
         @endcan
     </x-page-header>
@@ -15,10 +15,10 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Total in accounts" icon="bi-wallet2" tone="primary"><x-money :amount="(string) $kpi->total" /><x-slot:foot>Bank and cash, including closed accounts</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="In bank accounts" icon="bi-bank" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Cash" icon="bi-cash-coin" tone="income"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Active accounts" icon="bi-check2-circle" tone="primary">{{ (int) $kpi->active_count }}</x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Total in accounts" icon="icon-wallet" tone="primary"><x-money :amount="(string) $kpi->total" /><x-slot:foot>Bank and cash, including closed accounts</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="In bank accounts" icon="icon-landmark" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Cash" icon="icon-banknote" tone="income"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Active accounts" icon="icon-circle-check" tone="primary">{{ (int) $kpi->active_count }}</x-stat-card></div>
         </div>
     @endunless
 
@@ -67,9 +67,9 @@
                             'restore' => route('workspace.accounts.restore', $account->reference), 'force' => route('workspace.accounts.force-delete', $account->reference)])
                     @else
                         <x-dropdown-actions :label="'Actions for '.$account->name">
-                            <x-dropdown-item :href="route('workspace.accounts.show', $account->reference)" icon="bi-eye">View</x-dropdown-item>
-                            @can('transactions.view')<x-dropdown-item :href="route('workspace.transactions.index', ['holding' => 'account:'.$account->id])" icon="bi-list-ul">Transactions</x-dropdown-item>@endcan
-                            @can('accounts.edit')<x-dropdown-item :href="route('workspace.accounts.edit', $account->reference)" icon="bi-pencil">Edit</x-dropdown-item>@endcan
+                            <x-dropdown-item :href="route('workspace.accounts.show', $account->reference)" icon="icon-eye">View</x-dropdown-item>
+                            @can('transactions.view')<x-dropdown-item :href="route('workspace.transactions.index', ['holding' => 'account:'.$account->id])" icon="icon-list">Transactions</x-dropdown-item>@endcan
+                            @can('accounts.edit')<x-dropdown-item :href="route('workspace.accounts.edit', $account->reference)" icon="icon-pencil">Edit</x-dropdown-item>@endcan
                         </x-dropdown-actions>
                     @endif
                 </td>
@@ -79,10 +79,10 @@
             @if (request()->hasAny(['q', 'type', 'status']))
                 <x-state kind="no-results">No accounts match your search or filters.</x-state>
             @elseif ($bin)
-                <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted accounts appear here.</x-state>
+                <x-state kind="empty" icon="icon-trash-2" title="The Recycle Bin is empty">Deleted accounts appear here.</x-state>
             @else
-                <x-state kind="empty" icon="bi-wallet2" title="No accounts yet">Add your bank accounts and cash with their balance on a start date. Transactions are recorded from that date.
-                    @can('accounts.create')<x-slot:action><x-button :href="route('workspace.accounts.create')" icon="bi-plus-lg">Add bank account</x-button></x-slot:action>
+                <x-state kind="empty" icon="icon-wallet" title="No accounts yet">Add your bank accounts and cash with their balance on a start date. Transactions are recorded from that date.
+                    @can('accounts.create')<x-slot:action><x-button :href="route('workspace.accounts.create')" icon="icon-plus">Add bank account</x-button></x-slot:action>
                     @endcan
                 </x-state>
             @endif

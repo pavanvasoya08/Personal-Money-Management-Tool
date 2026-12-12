@@ -2,7 +2,7 @@
 <x-layouts.app title="Payees and payers">
     <x-page-header title="Payees and payers" subtitle="People and organisations you pay or receive money from.">
         @can('contacts.create')
-            <x-slot:actions><x-button :href="route('workspace.contacts.create')" icon="bi-plus-lg">Add payee or payer</x-button></x-slot:actions>
+            <x-slot:actions><x-button :href="route('workspace.contacts.create')" icon="icon-plus">Add payee or payer</x-button></x-slot:actions>
         @endcan
     </x-page-header>
     @include('workspace._bin-switch', ['route' => 'workspace.contacts.index', 'label' => 'All payees and payers', 'module' => 'contacts'])
@@ -44,10 +44,10 @@
                             'restore' => route('workspace.contacts.restore', $contact->reference), 'force' => route('workspace.contacts.force-delete', $contact->reference)])
                     @else
                         <x-dropdown-actions :label="'Actions for '.$contact->name">
-                            @can('contacts.edit')<x-dropdown-item :href="route('workspace.contacts.edit', $contact->reference)" icon="bi-pencil">Edit</x-dropdown-item>@endcan
+                            @can('contacts.edit')<x-dropdown-item :href="route('workspace.contacts.edit', $contact->reference)" icon="icon-pencil">Edit</x-dropdown-item>@endcan
                             @can('contacts.delete')
                                 <x-dropdown-item divider />
-                                <x-dropdown-item :modal="'delete-'.$contact->reference" icon="bi-trash3" danger>Delete</x-dropdown-item>
+                                <x-dropdown-item :modal="'delete-'.$contact->reference" icon="icon-trash-2" danger>Delete</x-dropdown-item>
                             @endcan
                         </x-dropdown-actions>
                         @can('contacts.delete')
@@ -63,10 +63,10 @@
             @if (request()->hasAny(['q', 'type']))
                 <x-state kind="no-results">No payees or payers match your search.</x-state>
             @elseif ($bin)
-                <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted payees and payers appear here.</x-state>
+                <x-state kind="empty" icon="icon-trash-2" title="The Recycle Bin is empty">Deleted payees and payers appear here.</x-state>
             @else
-                <x-state kind="empty" icon="bi-person-lines-fill" title="No payees or payers yet">Add the people and organisations you pay or receive money from, then pick them on transactions.
-                    @can('contacts.create')<x-slot:action><x-button :href="route('workspace.contacts.create')" icon="bi-plus-lg">Add payee or payer</x-button></x-slot:action>
+                <x-state kind="empty" icon="icon-contact" title="No payees or payers yet">Add the people and organisations you pay or receive money from, then pick them on transactions.
+                    @can('contacts.create')<x-slot:action><x-button :href="route('workspace.contacts.create')" icon="icon-plus">Add payee or payer</x-button></x-slot:action>
                     @endcan
                 </x-state>
             @endif

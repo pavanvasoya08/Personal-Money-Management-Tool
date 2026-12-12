@@ -6,8 +6,8 @@
 <x-layouts.app :title="$t->reference">
     <x-page-header :title="$t->description ?: $t->type->label()" :breadcrumbs="[['label' => 'Transactions', 'href' => route('workspace.transactions.index')], ['label' => $t->reference]]">
         <x-slot:actions>
-            @can('transactions.edit')<x-button :href="route('workspace.transactions.edit', $t->reference)" variant="default" icon="bi-pencil">Edit</x-button>@endcan
-            @can('transactions.delete')<x-button variant="outline-danger" icon="bi-trash3" data-bs-toggle="modal" data-bs-target="#delete-txn">Delete</x-button>@endcan
+            @can('transactions.edit')<x-button :href="route('workspace.transactions.edit', $t->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
+            @can('transactions.delete')<x-button variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#delete-txn">Delete</x-button>@endcan
         </x-slot:actions>
     </x-page-header>
 
