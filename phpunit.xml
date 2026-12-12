@@ -3,9 +3,10 @@
     PMM test configuration. Tests run against MariaDB (not SQLite) because the schema relies on MariaDB
     sequences, triggers, procedures, views, CHECK and composite foreign keys.
 
-    The test database is forced to pmm_test. Destructive steps (RefreshDatabase = migrate:fresh) run only when
-    that database carries the disposable marker comment 'pmm:disposable-test-database'; otherwise every
-    database test stops before touching anything. The development database is never used by tests.
+    Owner decision (Phase 4): tests run on the local pmm_development database. EVERY test run wipes and
+    rebuilds it (RefreshDatabase = migrate:fresh) and re-seeds only the reference data. This runs only when
+    the database carries the disposable marker comment 'pmm:disposable-test-database'; otherwise every
+    database test stops before touching anything. Never mark or test a database that holds data worth keeping.
 -->
 <phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
          xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
@@ -32,7 +33,7 @@
         <env name="BCRYPT_ROUNDS" value="4"/>
         <env name="CACHE_STORE" value="array"/>
         <env name="DB_CONNECTION" value="mariadb" force="true"/>
-        <env name="DB_DATABASE" value="pmm_test" force="true"/>
+        <env name="DB_DATABASE" value="pmm_development" force="true"/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>

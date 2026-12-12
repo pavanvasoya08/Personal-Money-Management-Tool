@@ -8,14 +8,14 @@ use Tests\DatabaseTestCase;
 
 class ReferenceDataSeederTest extends DatabaseTestCase
 {
-    private function counts(): array
+    private function referenceDataCounts(): array
     {
         return array_map(fn (string $table) => DB::table($table)->count(), ['roles', 'permissions', 'role_permissions', 'payment_methods', 'application_settings']);
     }
 
     public function test_reference_data_counts(): void
     {
-        $this->assertSame([3, 184, 478, 9, 7], $this->counts());
+        $this->assertSame([3, 184, 478, 9, 7], $this->referenceDataCounts());
     }
 
     public function test_seeding_again_changes_nothing(): void
@@ -24,7 +24,7 @@ class ReferenceDataSeederTest extends DatabaseTestCase
         $this->seed(DatabaseSeeder::class);
         $this->seed(DatabaseSeeder::class);
 
-        $this->assertSame([3, 184, 478, 9, 7], $this->counts());
+        $this->assertSame([3, 184, 478, 9, 7], $this->referenceDataCounts());
         $this->assertEquals($before, DB::table('permissions')->orderBy('key')->get(['id', 'key', 'updated_at'])->toArray());
     }
 

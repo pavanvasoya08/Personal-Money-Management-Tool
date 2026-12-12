@@ -23,6 +23,10 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 SQL="$(cd "$HERE/.." && pwd)"
 DB="${PMM_TEST_DB:-pmm_schema_test}"
 read -r -a CLIENT <<< "${MARIADB:-mariadb}"
+# Every session uses the same settings as the Laravel connection, whatever the server defaults are (XAMPP ships
+# utf8mb4_general_ci and a non-strict sql_mode): utf8mb4_unicode_ci, UTC and Laravel's strict sql_mode.
+CLIENT+=("--default-character-set=utf8mb4"
+  "--init-command=SET NAMES utf8mb4 COLLATE utf8mb4_unicode_ci, time_zone = '+00:00', sql_mode = 'ONLY_FULL_GROUP_BY,STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION'")
 WORKERS="${PMM_WORKERS:-8}"
 ITER="${PMM_ITERATIONS:-50}"
 MARKER='pmm:disposable-test-database'
@@ -32,7 +36,11 @@ case "${1:-}" in
   --target) TARGET=1; KEEP=1; DB="${2:?--target needs a database name}" ;;
 esac
 
-case "$DB" in *_test) ;; *) echo "Refusing: the database name must end in _test (got '$DB')."; exit 2 ;; esac
+# Build mode drops and re-creates the database, so its name must also end in _test. --target mode never drops
+# the database; it relies on the disposable marker checked below (the owner may mark pmm_development).
+if [[ $TARGET -eq 0 ]]; then
+  case "$DB" in *_test) ;; *) echo "Refusing: the database name must end in _test (got '$DB')."; exit 2 ;; esac
+fi
 
 q()    { "${CLIENT[@]}" --batch --skip-column-names "$@"; }
 run()  { "${CLIENT[@]}" "$DB" < "$1"; }
@@ -52,6 +60,11 @@ seedcounts() {
 }
 apply_schema() { for f in "$SQL"/schema/0[0-9][0-9]_*.sql "$SQL"/schema/1[0-9][0-9]_*.sql; do run "$f"; done; }
 
+# On exit (also after an error) remove temp files and, in --target mode, the test harness objects.
+TMP=""
+cleanup() { [[ -n "$TMP" ]] && rm -rf "$TMP"; if [[ $TARGET -eq 1 ]]; then run "$HERE/900_teardown.sql" >/dev/null 2>&1 || true; fi; }
+trap cleanup EXIT
+
 FAILS=0
 check() { if [[ "$2" == "$3" ]]; then echo "  PASS  $1"; else echo "  FAIL  $1 (expected '$3', got '$2')"; FAILS=$((FAILS+1)); fi; }
 
@@ -65,6 +78,10 @@ if [[ $TARGET -eq 1 ]]; then
   step "Target database $DB (built by the Laravel migrations and seeders)"
   m="$(marker_of "$DB")"
   [[ "$m" == "$MARKER" ]] || { echo "Refusing: $DB does not carry the disposable-test marker (found '$m')."; exit 2; }
+  # Remove harness objects an interrupted earlier run may have left (migrate:fresh drops tables and views, not routines).
+  run "$HERE/900_teardown.sql"
+  n_users="$(q -e "SELECT COUNT(*) FROM \`$DB\`.\`users\`")"
+  [[ "$n_users" == "0" ]] || { echo "Refusing: $DB already holds $n_users user rows. Reset it first: php artisan migrate:fresh --seed --drop-views"; exit 2; }
   extra="$(q -e "SELECT IFNULL(GROUP_CONCAT(TABLE_NAME), '') FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_TYPE='BASE TABLE' AND TABLE_NAME='migrations'")"
   echo "  NOTE  framework table outside the approved 64: ${extra:-none} (Laravel migration repository)"
   check "approved tables views sequences routines triggers" "$(objects | awk -v x="${extra:+1}" '{ $1 = $1 - (x ? 1 : 0); print }')" "64 2 3 4 21"
@@ -101,7 +118,7 @@ for f in "$HERE"/0[0-9][0-9]_*.sql; do run "$f"; done
 step "5. Concurrent reference allocation ($WORKERS sessions x $ITER transactions, one workspace)"
 U4="$(q "$DB" -e "SELECT id FROM users WHERE email='user4@example.test'")"
 A4="$(q "$DB" -e "SELECT id FROM accounts WHERE user_id='$U4'")"
-TMP="$(mktemp -d)"; trap 'rm -rf "$TMP"' EXIT
+TMP="$(mktemp -d)"
 for w in $(seq 1 "$WORKERS"); do
   f="$TMP/w$w.sql"; : > "$f"
   for i in $(seq 1 "$ITER"); do

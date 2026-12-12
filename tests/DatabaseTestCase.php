@@ -8,9 +8,13 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Base for tests that touch the database. Before the first migrate:fresh it verifies that the connection
- * really points at the disposable test database: environment "testing", database "pmm_test", and the
- * 'pmm:disposable-test-database' marker comment. Anything else stops the run before data could be touched.
+ * Base for tests that touch the database. Every run WIPES and rebuilds the test database (migrate:fresh).
+ * Before that it verifies the environment is "testing", the database is the one phpunit.xml names, and the
+ * database carries the 'pmm:disposable-test-database' marker comment. Anything else stops the run before
+ * data could be touched.
+ *
+ * Owner decision (Phase 4): tests run on the local pmm_development database, which the owner has marked as
+ * disposable. It must never hold data worth keeping.
  * The schema is built by the real migrations and the reference seeders.
  */
 abstract class DatabaseTestCase extends TestCase
@@ -37,9 +41,9 @@ abstract class DatabaseTestCase extends TestCase
         $connection = DB::connection();
         $database = $connection->getDatabaseName();
 
-        if (! app()->environment('testing') || $database !== 'pmm_test' || ! DisposableDatabase::isMarked($connection)) {
+        if (! app()->environment('testing') || $database !== (string) env('DB_DATABASE') || ! DisposableDatabase::isMarked($connection)) {
             throw new RuntimeException(sprintf(
-                'Refusing to run database tests: expected the marked disposable database "pmm_test" in the testing environment, got "%s" (%s).',
+                'Refusing to run database tests: "%s" (%s) is not the marked disposable test database named in phpunit.xml.',
                 $database,
                 app()->environment(),
             ));

@@ -116,7 +116,9 @@ php artisan key:generate                 # the key stays in .env only; never com
 notepad .env                             # set DB_USERNAME and DB_PASSWORD to YOUR MariaDB account
 ```
 
-### 6. Create the two databases
+### 6. Create the database
+
+Owner decision: all local work **and all automated tests** use the single database `pmm_development`. There is no separate test database.
 
 Connect with your own MariaDB account. Do not assume `root` with an empty password.
 
@@ -126,18 +128,21 @@ C:\xampp\mysql\bin\mysql.exe -u <your_db_user> -p
 
 ```sql
 SELECT VERSION();
-CREATE DATABASE pmm_development CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-CREATE DATABASE pmm_test        CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT 'pmm:disposable-test-database';
-SHOW CREATE DATABASE pmm_test;   -- must show the COMMENT
+CREATE DATABASE pmm_development CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci COMMENT 'pmm:disposable-test-database';
+-- if it already exists:
+ALTER DATABASE pmm_development COMMENT 'pmm:disposable-test-database';
+SHOW CREATE DATABASE pmm_development;   -- must show the COMMENT
 EXIT;
 ```
 
 The comment `pmm:disposable-test-database` marks a database as disposable.
 
-- Without it, `migrate:fresh`, `db:wipe` and destructive rollbacks are refused (`DB::prohibitDestructiveCommands`), and the PHPUnit database tests refuse to start.
-- Never add the comment to `pmm_development`, or to any database that holds data you want to keep.
+- With it, `php artisan test`, `migrate:fresh`, `db:wipe` and `run.sh --target` are allowed on that database.
+- Without it, they are all refused.
+- **Every `php artisan test` run wipes `pmm_development` and rebuilds it** with the reference data only. Anything you typed into the app by hand is deleted.
+- So keep only fictional data in `pmm_development`. Never put this comment on a database that holds real financial data, such as the production database.
 
-The account also needs the `CREATE ROUTINE`, `ALTER ROUTINE`, `TRIGGER` and `CREATE VIEW` privileges on both databases. If binary logging is on, creating triggers needs `SUPER` or `log_bin_trust_function_creators = 1`.
+The account also needs the `CREATE ROUTINE`, `ALTER ROUTINE`, `TRIGGER` and `CREATE VIEW` privileges. If binary logging is on, creating triggers needs `SUPER` or `log_bin_trust_function_creators = 1`.
 
 ### 7. Migrate and seed the development database
 
@@ -161,18 +166,20 @@ php artisan serve                        # http://127.0.0.1:8000
 - To view every component with fictional data, set `PMM_COMPONENT_GALLERY=true` in `.env` (`APP_ENV=local` only), run `php artisan config:clear`, then open `/_dev/components`.
 - Set `PMM_COMPONENT_GALLERY` back to `false` afterwards.
 
-### 9. Automated tests (always `pmm_test`)
+### 9. Automated tests (on `pmm_development`; wipes it)
 
 ```powershell
 php artisan config:clear                 # cached config must never redirect tests
-php artisan test                         # phpunit.xml forces DB_DATABASE=pmm_test and APP_ENV=testing
+php artisan test                         # phpunit.xml forces DB_DATABASE=pmm_development and APP_ENV=testing
 ```
 
 `tests/DatabaseTestCase.php` stops before migrating unless all three of these hold:
 
 - the environment is `testing`
-- the database is `pmm_test`
+- the database is the one `phpunit.xml` names (`pmm_development`)
 - the database carries the disposable marker
+
+After the tests, `pmm_development` holds only the reference data again. The app works as before.
 
 ### 10. Schema parity and Phase 3 regression against the Laravel-built schema (Git Bash)
 
@@ -189,18 +196,25 @@ Then, in **Git Bash** from the repository folder:
 ```bash
 export MARIADB="/c/xampp/mysql/bin/mysql.exe --defaults-extra-file=/c/pmm-local/pmm-client.cnf"
 
-# a) Build the approved Phase 3 schema from SQL into pmm_schema_test (created with the marker) and keep it
-bash database/sql/tests/run.sh --keep
+# a) Run the 189 Phase 3 assertions on the Laravel-built pmm_development
+bash database/sql/tests/run.sh --target pmm_development
+#    expected: SQL assertions: 189 / 189 passed;  runner checks failed: 0
+```
 
-# b) Compare it object by object with the Laravel-migrated development database (read-only)
+`run.sh --target` leaves fictional test rows in `pmm_development`. Reset the database afterwards in PowerShell:
+
+```powershell
+php artisan migrate:fresh --seed --drop-views
+```
+
+**Optional: object-by-object parity check.** This step creates one extra, temporary database (`pmm_schema_test`) from the approved SQL, compares it with `pmm_development`, then deletes it. Skip it if you do not want any other database.
+
+```bash
+bash database/sql/tests/run.sh --keep
 PMM_DB_USER=<your_db_user> PMM_DB_PASSWORD=<your_db_password> \
   /c/xampp/php/php.exe database/sql/tests/parity.php pmm_schema_test pmm_development
 #    expected last line: PARITY: identical
-
-# c) Run the 189 Phase 3 assertions on a fresh Laravel-built pmm_test
-#    (in PowerShell first:  $env:DB_DATABASE='pmm_test'; php artisan migrate:fresh --seed --drop-views; Remove-Item Env:DB_DATABASE)
-bash database/sql/tests/run.sh --target pmm_test
-#    expected: SQL assertions: 189 / 189 passed;  runner checks failed: 0
+/c/xampp/mysql/bin/mysql.exe --defaults-extra-file=/c/pmm-local/pmm-client.cnf -e "DROP DATABASE pmm_schema_test"
 ```
 
 Use the PHP 8.5 executable in step b) if XAMPP's `php.exe` is a different version. The parity script needs only `pdo_mysql`.
@@ -226,7 +240,7 @@ If everything passes, commit the skeleton files and `composer.lock` to `phase-4`
 6. Click **Commit to phase-4**.
 7. Click **Push origin**.
 
-Do not use **Branch → Merge into current branch**, and do not open or merge any pull request into `main`. PR #3 (`phase-4` → `development`) stays open until you approve Phase 4.
+Do not use **Branch → Merge into current branch**, and do not open or merge any pull request into `main`. Merge `phase-4` into `development` only through a pull request.
 
 ## Phase 4 local verification checklist
 
@@ -235,10 +249,10 @@ Do not use **Branch → Merge into current branch**, and do not open or merge an
 - [ ] `npm ci`, `npm run lint` and `npm run build` succeed
 - [ ] `php artisan migrate` runs all 67 migrations on `pmm_development`
 - [ ] `php artisan db:seed` twice leaves 3 roles, 184 permissions, 478 role permissions, 9 payment methods and 7 settings
-- [ ] `php artisan migrate:fresh` on `pmm_development` is **refused** (it is not marked disposable)
-- [ ] `php artisan test` passes on `pmm_test`
-- [ ] `parity.php pmm_schema_test pmm_development` prints `PARITY: identical`
-- [ ] `run.sh --target pmm_test` passes 189 / 189
+- [ ] `SHOW CREATE DATABASE pmm_development` shows the disposable comment
+- [ ] `php artisan test` passes (on `pmm_development`)
+- [ ] `run.sh --target pmm_development` passes 189 / 189, then `migrate:fresh --seed --drop-views` resets the data
+- [ ] Optional: `parity.php pmm_schema_test pmm_development` prints `PARITY: identical`
 - [ ] `/` and the error pages render with Inter, design tokens and icons; the browser console has no errors
 - [ ] The component gallery looks right at 360 px, 768 px, 1280 px and 1920 px; the sidebar becomes an off-canvas menu on phones
 - [ ] Keyboard focus is visible and the skip link works
