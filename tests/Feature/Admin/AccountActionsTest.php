@@ -3,6 +3,7 @@
 namespace Tests\Feature\Admin;
 
 use App\Jobs\DeleteUserAccount;
+use App\Models\Role;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\Account\SecurityNotice;
@@ -176,7 +177,7 @@ class AccountActionsTest extends DatabaseTestCase
     {
         $user = $this->makeUser();
         $this->actingAs($this->super)->post('/admin/roles', ['name' => 'Fixture tracker', 'permissions' => ['transactions.view']])->assertRedirect();
-        $custom = \App\Models\Role::query()->where('name', 'Fixture tracker')->sole();
+        $custom = Role::query()->where('name', 'Fixture tracker')->sole();
 
         $this->actingAs($this->super)->get('/admin/users/'.$user->reference.'/edit')->assertOk()->assertSee('name="role_id"', false)->assertSee('Fixture tracker');
         $this->actingAs($this->super)->put('/admin/users/'.$user->reference, ['full_name' => $user->full_name, 'email' => $user->email, 'role_id' => $custom->id])
@@ -186,7 +187,7 @@ class AccountActionsTest extends DatabaseTestCase
         $this->assertDatabaseHas('audit_logs', ['event' => 'user.role_assigned', 'subject_user_id' => $user->id]);
 
         // An admin role can never be given to a User.
-        $adminRole = \App\Models\Role::query()->where('slug', 'admin')->value('id');
+        $adminRole = Role::query()->where('slug', 'admin')->value('id');
         $this->actingAs($this->super)->put('/admin/users/'.$user->reference, ['full_name' => $user->full_name, 'email' => $user->email, 'role_id' => $adminRole])->assertSessionHasErrors('role_id');
         $this->assertSame($custom->id, $user->refresh()->role_id);
     }
