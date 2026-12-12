@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\AccountsController;
 use App\Http\Controllers\Admin\AdminPermissionsController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LogsController;
+use App\Http\Controllers\Admin\PaymentMethodsController;
 use App\Http\Controllers\Admin\RolesController;
 use App\Http\Controllers\Admin\SettingsController;
 use Illuminate\Support\Facades\Route;
@@ -67,3 +68,11 @@ Route::put('/settings', [SettingsController::class, 'update'])->middleware('perm
 Route::get('/login-history', [LogsController::class, 'loginHistory'])->middleware('permission:admin.login_history.view')->name('login-history');
 Route::get('/activity', [LogsController::class, 'activity'])->middleware('permission:admin.activity.view')->name('activity');
 Route::get('/audit', [LogsController::class, 'audit'])->middleware('permission:admin.audit.view')->name('audit');
+
+// System payment-method list (admin.payment_methods.manage). Audited; a method in use is deactivated, never deleted.
+Route::prefix('payment-methods')->name('payment-methods.')->middleware('permission:admin.payment_methods.manage')->controller(PaymentMethodsController::class)->group(function (): void {
+    Route::get('/', 'index')->name('index');
+    Route::post('/', 'store')->name('store');
+    Route::put('/{id}', 'update')->name('update')->where('id', '[0-9A-Za-z]{26}');
+    Route::delete('/{id}', 'destroy')->name('destroy')->where('id', '[0-9A-Za-z]{26}');
+});

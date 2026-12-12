@@ -7,6 +7,7 @@ use App\Models\Role;
 use App\Models\User;
 use App\Notifications\Security\SetPasswordLink;
 use App\Services\Logging\ActivityLogger;
+use App\Services\Finance\SystemCategories;
 use App\Services\Logging\AuditLogger;
 use App\Support\AppSettings;
 use Illuminate\Support\Facades\DB;
@@ -28,7 +29,11 @@ use LogicException;
  */
 final class AccountProvisioner
 {
-    public function __construct(private readonly AuditLogger $audit, private readonly ActivityLogger $activity) {}
+    public function __construct(
+        private readonly AuditLogger $audit,
+        private readonly ActivityLogger $activity,
+        private readonly SystemCategories $systemCategories,
+    ) {}
 
     /**
      * @param  array{full_name: string, email: string, mobile?: ?string}  $details
@@ -147,6 +152,9 @@ final class AccountProvisioner
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+
+        // The five system categories the calculation rules post to (Schema, categories).
+        $this->systemCategories->ensureFor($user);
 
         return $user->refresh();
     }

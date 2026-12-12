@@ -1,0 +1,79 @@
+{{--
+    Cards (prototype: Cards). Credit cards show outstanding against the limit; prepaid cards their available
+    balance; debit cards the account they spend from. Billing cycles and dues come in a later phase.
+--}}
+<x-layouts.app title="Cards">
+    <x-page-header title="Cards" subtitle="Only the last four digits are kept — never the full number, expiry date, CVV or PIN.">
+        @can('cards.create')
+            <x-slot:actions>
+                <x-button :href="route('workspace.cards.create', ['type' => 'debit'])" variant="default" icon="bi-plus-lg">Debit card</x-button>
+                <x-button :href="route('workspace.cards.create', ['type' => 'prepaid'])" variant="default" icon="bi-plus-lg">Prepaid card</x-button>
+                <x-button :href="route('workspace.cards.create')" icon="bi-plus-lg">Credit card</x-button>
+            </x-slot:actions>
+        @endcan
+    </x-page-header>
+    @include('workspace._bin-switch', ['route' => 'workspace.cards.index', 'label' => 'All cards', 'module' => 'cards'])
+
+    <form method="GET" class="pmm-table-toolbar px-0 mb-3" role="search">
+        @if ($bin)<input type="hidden" name="view" value="deleted">@endif
+        <div class="pmm-search"><i class="bi bi-search" aria-hidden="true"></i><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search name, reference or last 4 digits…" aria-label="Search cards"></div>
+        <select name="type" class="form-select w-auto" aria-label="Card type" data-auto-submit>
+            <option value="">Type: All</option>
+            @foreach (\App\Services\Finance\CardManager::TYPES as $value => $label)<option value="{{ $value }}" @selected(request('type') === $value)>{{ $label }}</option>@endforeach
+        </select>
+        <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
+            <option value="">Status: All</option>
+            @foreach (\App\Services\Finance\CardManager::STATUSES as $value => $label)<option value="{{ $value }}" @selected(request('status') === $value)>{{ $label }}</option>@endforeach
+        </select>
+        <button type="submit" class="btn btn-default"><i class="bi bi-funnel" aria-hidden="true"></i><span>Apply</span></button>
+    </form>
+
+    @if ($cards->isEmpty())
+        <x-section>
+            @if (request()->hasAny(['q', 'type', 'status']))
+                <x-state kind="no-results">No cards match your search or filters.</x-state>
+            @elseif ($bin)
+                <x-state kind="empty" icon="bi-trash3" title="The Recycle Bin is empty">Deleted cards appear here.</x-state>
+            @else
+                <x-state kind="empty" icon="bi-credit-card" title="No cards yet">Add your credit, debit and prepaid cards. A debit card needs its bank account first.
+                    @can('cards.create')<x-slot:action><x-button :href="route('workspace.cards.create')" icon="bi-plus-lg">Add credit card</x-button></x-slot:action>@endcan
+                </x-state>
+            @endif
+        </x-section>
+    @else
+        <div class="row g-3 mb-3">
+            @foreach ($cards as $card)
+                <div class="col-md-6 col-xl-4">
+                    <div class="pmm-card pmm-card-body pmm-holding-card">
+                        <div class="pmm-holding-head">
+                            <div class="min-w-0">
+                                @if ($bin)
+                                    <div class="pmm-holding-name">{{ $card->name }}</div>
+                                @else
+                                    <a class="pmm-holding-name" href="{{ route('workspace.cards.show', $card->reference) }}">{{ $card->name }}</a>
+                                @endif
+                                <div class="pmm-cell-sub">{{ \App\Services\Finance\CardManager::TYPES[$card->card_type] }}@if ($card->network) · {{ \App\Services\Finance\CardManager::NETWORKS[$card->network] ?? '' }}@endif @if ($card->card_last4) · ••{{ $card->card_last4 }}@endif</div>
+                            </div>
+                            <x-status-badge :status="$card->status" />
+                        </div>
+                        @include('workspace.cards._figures', ['card' => $card])
+                        <div class="d-flex align-items-center justify-content-between mt-auto">
+                            <span class="ref">{{ $card->reference }}</span>
+                            @if ($bin)
+                                @include('workspace._bin-actions', ['module' => 'cards', 'key' => $card->reference, 'name' => $card->name,
+                                    'restore' => route('workspace.cards.restore', $card->reference), 'force' => route('workspace.cards.force-delete', $card->reference)])
+                            @else
+                                <x-dropdown-actions :label="'Actions for '.$card->name">
+                                    <x-dropdown-item :href="route('workspace.cards.show', $card->reference)" icon="bi-eye">View</x-dropdown-item>
+                                    @can('transactions.view')<x-dropdown-item :href="route('workspace.transactions.index', ['holding' => 'card:'.$card->id])" icon="bi-list-ul">Transactions</x-dropdown-item>@endcan
+                                    @can('cards.edit')<x-dropdown-item :href="route('workspace.cards.edit', $card->reference)" icon="bi-pencil">Edit</x-dropdown-item>@endcan
+                                </x-dropdown-actions>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endforeach
+        </div>
+        <div class="pmm-table-footer pmm-card"><x-table.pagination :paginator="$cards" /></div>
+    @endif
+</x-layouts.app>

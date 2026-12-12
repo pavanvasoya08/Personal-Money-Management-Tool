@@ -35,6 +35,29 @@ final class Display
         return UserTime::formatDate($utc, $tz, $format);
     }
 
+    /**
+     * A calendar date with no time of day (an opening date, a DATE column): formatted as it is, never shifted
+     * by timezone.
+     */
+    public static function calendarDate(DateTimeInterface|string|null $date): string
+    {
+        if ($date === null || $date === '') {
+            return '—';
+        }
+        [, $format] = self::prefs();
+        $day = is_string($date) ? substr($date, 0, 10) : $date->format('Y-m-d');
+
+        return \DateTimeImmutable::createFromFormat('!Y-m-d', $day)->format($format);
+    }
+
+    /** Today's date (Y-m-d) in the signed-in user's timezone, for date field defaults. */
+    public static function today(): string
+    {
+        [$tz] = self::prefs();
+
+        return (new \DateTimeImmutable('now', new \DateTimeZone($tz)))->format('Y-m-d');
+    }
+
     /** A login-history or activity event key as words: "password_failed" → "Password failed". */
     public static function event(string $event): string
     {

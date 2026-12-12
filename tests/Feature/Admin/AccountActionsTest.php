@@ -140,11 +140,31 @@ class AccountActionsTest extends DatabaseTestCase
     public function test_the_deletion_job_never_orphans_workspace_records(): void
     {
         $user = $this->makeUser();
-        $this->makeCashAccount($user);
+        // A record of a module whose clean-up is not built yet (tags arrive later).
+        DB::table('tags')->insert(['id' => (string) Str::ulid(), 'user_id' => $user->id, 'name' => 'Fixture tag', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
 
         (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
 
         $this->assertDatabaseHas('users', ['id' => $user->id]);
         $this->assertDatabaseHas('audit_logs', ['event' => 'user.deletion_blocked', 'subject_user_id' => $user->id]);
+    }
+
+    public function test_the_deletion_job_removes_phase_6_financial_records_with_the_account(): void
+    {
+        $user = $this->makeUser();
+        $account = $this->makeCashAccount($user);
+        $category = $this->makeCategory($user);
+        DB::transaction(function () use ($user, $account, $category): void {
+            $transaction = \App\Models\Transaction::newForOwner($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-01 10:00:00', 'amount' => '100.00', 'source_account_id' => $account->id, 'category_id' => $category->id]);
+            $transaction->reference = app(\App\Services\References\ReferenceAllocator::class)->next($user, 'TXN');
+            $transaction->save();
+        });
+
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        foreach (['transactions', 'accounts', 'categories', 'reference_sequences'] as $table) {
+            $this->assertSame(0, DB::table($table)->where($table === 'reference_sequences' ? 'scope_key' : 'user_id', $user->id)->count(), $table);
+        }
     }
 }
