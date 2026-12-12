@@ -165,7 +165,7 @@ a:hover { color: var(--pmm-primary-hover); }
 .pmm-required { color: var(--pmm-danger-text); margin-left: .125rem; }
 .form-control, .form-select {
   min-height: var(--pmm-control-h); font-size: var(--pmm-fs-base); color: var(--pmm-text);
-  background-color: var(--pmm-surface-muted); border: 1px solid transparent; border-radius: var(--pmm-radius);
+  background-color: var(--pmm-app-bg); border: 1px solid transparent; border-radius: var(--pmm-radius);
   transition: border-color var(--pmm-transition-fast), box-shadow var(--pmm-transition-fast), background-color var(--pmm-transition-fast);
 }
 .form-control::placeholder { color: var(--pmm-placeholder); }
