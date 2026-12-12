@@ -214,14 +214,20 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .form-check-input:disabled { cursor: not-allowed; opacity: .45; }
 .form-check-input:disabled ~ .form-check-label { opacity: .55; }
 
+.form-switch .form-check-input,
+.form-switch .form-check-input:focus,
+.form-switch .form-check-input:checked {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3e%3cdefs%3e%3cfilter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'%3e%3cfeDropShadow dx='0' dy='.6' stdDeviation='.6' flood-color='%23101828' flood-opacity='.25'/%3e%3c/filter%3e%3c/defs%3e%3ccircle r='8.4' fill='%23fff' filter='url(%23s)'/%3e%3c/svg%3e");
+}
 .form-switch .form-check-input {
   width: var(--pmm-switch-w); height: var(--pmm-switch-h); border-radius: 999px; border: 0;
-  background-color: var(--pmm-border-strong); background-position: left center; background-size: auto calc(var(--pmm-switch-h) - 4px);
-  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.4' fill='%23fff'/%3e%3c/svg%3e");
-  transition: background-position .15s ease-in-out, background-color .15s ease-in-out;
+  background-color: var(--pmm-border-strong); background-image: var(--bs-form-switch-bg); background-repeat: no-repeat;
+  background-size: calc(var(--pmm-switch-h) - 2px) calc(var(--pmm-switch-h) - 2px);
+  background-position: 1px center;
+  transition: background-position .18s ease-in-out, background-color .18s ease-in-out;
 }
-.form-switch .form-check-input:focus { --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='3.4' fill='%23fff'/%3e%3c/svg%3e"); }
-.form-switch .form-check-input:checked { background-color: var(--pmm-primary); background-position: right center; }
+.form-switch .form-check-input:checked { background-color: var(--pmm-primary); background-position: calc(100% - 1px) center; }
+.form-switch .form-check-input:disabled { opacity: .45; }
 
 /* Tables and matrices use the same size (no smaller one-offs). */
 .pmm-perm-table .form-check-input, .pmm-table .form-check-input { width: var(--pmm-check-size); height: var(--pmm-check-size); }
