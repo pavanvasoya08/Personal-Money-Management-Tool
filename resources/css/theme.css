@@ -188,3 +188,11 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 
 /* Avatar with a profile photo (header, account menu, user lists). */
 .pmm-avatar-img { display: block; object-fit: cover; padding: 0; background: var(--pmm-surface-muted); }
+
+/* Tabs on the same row as the search and filters (Categories); below 768px they take their own row again. */
+.pmm-table-top.pmm-table-top-inline { flex-direction: row; flex-wrap: wrap; align-items: center; }
+.pmm-table-top-inline > .pmm-table-tabs { flex: 0 0 auto; padding: 1.25rem 0 1.25rem 1.25rem; }
+.pmm-table-top-inline > .pmm-table-toolbar { flex: 1 1 420px; }
+@media (max-width: 767.98px) {
+  .pmm-table-top-inline > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
+}

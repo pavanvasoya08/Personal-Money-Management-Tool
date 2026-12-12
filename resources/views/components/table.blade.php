@@ -6,7 +6,8 @@
     as cards (cells need data-label). Selection is client-side only; every bulk action is re-checked on the
     server.
 --}}
-@props(['label', 'selectable' => false, 'empty' => false, 'stack' => true, 'compact' => false, 'title' => null, 'subtitle' => null, 'page' => false])
+@props(['label', 'selectable' => false, 'empty' => false, 'stack' => true, 'compact' => false, 'title' => null, 'subtitle' => null, 'page' => false, 'tabsInline' => false])
+{{-- :tabs-inline="true" puts the tabs slot on the same row as the search and filters. --}}
 {{-- :page="true" makes the title the page heading (h1) inside the card, as on the reference list screens. --}}
 <section {{ $attributes->class(['pmm-card', 'pmm-list-card' => $page]) }} aria-label="{{ $label }}" data-table>
     @if ($title || isset($actions))
@@ -22,7 +23,7 @@
     @endif
     @isset($tabs)
         {{-- A view switch (for example All / Recycle Bin) at the top of the card, above the search and filters. --}}
-        <div class="pmm-table-top">
+        <div @class(['pmm-table-top', 'pmm-table-top-inline' => $tabsInline])>
             <div class="pmm-table-tabs">{{ $tabs }}</div>
             {{ $toolbar ?? '' }}
         </div>
