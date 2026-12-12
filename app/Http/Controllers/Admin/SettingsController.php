@@ -27,6 +27,7 @@ class SettingsController extends Controller
         'password.lock_after' => ['Lock after wrong passwords', ['required', 'integer', 'between:3,20']],
         'password.lock_minutes' => ['Lock duration (minutes)', ['required', 'integer', 'between:1,1440']],
         'session.lifetime_minutes' => ['Session timeout (minutes of inactivity)', ['required', 'integer', 'between:5,1440']],
+        'session.remember_days' => ['Keep me signed in for (days)', ['required', 'integer', 'between:1,400']],
         'financial_year.default_start_month' => ['Default financial year start for new users', ['required', 'integer', 'between:1,12']],
         'default_timezone' => ['Default timezone for new users', ['required', 'string']],
     ];

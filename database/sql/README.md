@@ -23,7 +23,7 @@ Apply the files in number order. `run.sh` does this for you.
 | `schema/110_views.sql` | `admin_activity_view`, `admin_login_view` (A1-14) |
 | `schema/120_procedures.sql` | `pmm_next_reference`, `pmm_redact_record_history`, `pmm_redact_user_history` |
 | `schema/990_rollback.sql` | Removes everything in safe reverse order. Disposable databases only |
-| `seed/900_reference_data.sql` | Idempotent system data:<br>• 3 system roles<br>• 184 permissions and the system-role assignments<br>• 9 payment methods<br>• 11 application settings: one-time codes, default timezone and financial-year start, password length and lockout (5 wrong passwords, 15 minutes), session timeout (120 minutes) |
+| `seed/900_reference_data.sql` | Idempotent system data:<br>• 3 system roles<br>• 184 permissions and the system-role assignments<br>• 9 payment methods<br>• 12 application settings: one-time codes, default timezone and financial-year start, password length and lockout (5 wrong passwords, 15 minutes), session timeout (120 minutes), keep me signed in (30 days) |
 | `tests/` | `run.sh` plus the SQL test files |
 
 The seed does not create:

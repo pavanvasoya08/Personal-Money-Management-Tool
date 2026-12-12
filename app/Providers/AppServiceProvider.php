@@ -83,11 +83,16 @@ class AppServiceProvider extends ServiceProvider
             }
         }
 
-        // Session timeout comes from Application Settings (session.lifetime_minutes), so the Super Admin can change
-        // it without editing .env. Applied before the session starts; SESSION_LIFETIME is only the fallback.
+        // Session timeout and "Keep me signed in" duration come from Application Settings (session.lifetime_minutes,
+        // session.remember_days), so the Super Admin can change them without editing .env. Applied before the
+        // session and guard start; SESSION_LIFETIME and Laravel's default are only fallbacks.
         if (! $this->app->runningInConsole()) {
             try {
-                config(['session.lifetime' => max(5, AppSettings::int('session.lifetime_minutes'))]);
+                config([
+                    'session.lifetime' => max(5, AppSettings::int('session.lifetime_minutes')),
+                    // "Keep me signed in" cookie lifetime (SessionGuard reads it in minutes).
+                    'auth.guards.web.remember' => max(1, AppSettings::int('session.remember_days')) * 1440,
+                ]);
             } catch (\Throwable) {
                 // Database not reachable yet (e.g. before the first migration): keep SESSION_LIFETIME.
             }

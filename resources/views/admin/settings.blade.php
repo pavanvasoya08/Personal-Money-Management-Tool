@@ -27,7 +27,8 @@
                         </div>
                     </x-section>
                     <x-section title="Sessions" class="mt-3">
-                        <x-form.input :name="$f('session.lifetime_minutes')" type="number" label="Sign out after inactivity (minutes)" :value="$values['session.lifetime_minutes']" min="5" max="1440" :required="true" help="Applies from the next request. Devices that chose Keep me signed in stay signed in until they sign out, change the password or are signed out by an administrator." />
+                        <x-form.input :name="$f('session.lifetime_minutes')" type="number" label="Sign out after inactivity (minutes)" :value="$values['session.lifetime_minutes']" min="5" max="1440" :required="true" help="Applies from the next request." />
+                        <x-form.input :name="$f('session.remember_days')" type="number" label="Keep me signed in for (days)" :value="$values['session.remember_days']" min="1" max="400" :required="true" help="For new sign-ins with Keep me signed in ticked. Signing out, changing the password or Sign out all devices still ends it at once." />
                     </x-section>
                     <x-section title="Defaults for new accounts" class="mt-3">
                         <x-form.select :name="$f('default_timezone')" label="Default timezone" :options="array_combine($timezones, $timezones)" :value="$values['default_timezone']" :required="true" help="Copied into each new account's preferences. Storage is always UTC." />

@@ -23,6 +23,7 @@ final class AppSettings
         'password.lock_after' => 5,
         'password.lock_minutes' => 15,
         'session.lifetime_minutes' => 120,
+        'session.remember_days' => 30,
     ];
 
     /** @var array<string, mixed>|null */

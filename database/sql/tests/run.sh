@@ -85,7 +85,7 @@ if [[ $TARGET -eq 1 ]]; then
   extra="$(q -e "SELECT IFNULL(GROUP_CONCAT(TABLE_NAME), '') FROM information_schema.TABLES WHERE TABLE_SCHEMA='$DB' AND TABLE_TYPE='BASE TABLE' AND TABLE_NAME='migrations'")"
   echo "  NOTE  framework table outside the approved 64: ${extra:-none} (Laravel migration repository)"
   check "approved tables views sequences routines triggers" "$(objects | awk -v x="${extra:+1}" '{ $1 = $1 - (x ? 1 : 0); print }')" "64 2 3 4 21"
-  check "reference data: roles permissions role_permissions payment_methods settings" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 11"
+  check "reference data: roles permissions role_permissions payment_methods settings" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 12"
 else
 step "1. Fresh migration into $DB"
 m="$(marker_of "$DB")"
@@ -100,7 +100,7 @@ step "2. Reference data seed, twice"
 run "$SQL/seed/900_reference_data.sql"; first="$(seedcounts)"
 sleep 1
 run "$SQL/seed/900_reference_data.sql"; second="$(seedcounts)"
-check "roles permissions role_permissions payment_methods settings" "$(echo "$first" | cut -d' ' -f1-5)" "3 184 478 9 11"
+check "roles permissions role_permissions payment_methods settings" "$(echo "$first" | cut -d' ' -f1-5)" "3 184 478 9 12"
 check "second run creates and changes nothing (same counts, same catalogue timestamp)" "$second" "$first"
 
 step "3. Rollback and re-execution"
@@ -109,7 +109,7 @@ check "after rollback no object remains" "$(objects)" "0 0 0 0 0"
 apply_schema
 run "$SQL/seed/900_reference_data.sql"
 check "re-executed migration" "$(objects)" "64 2 3 4 21"
-check "re-executed seed" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 11"
+check "re-executed seed" "$(seedcounts | cut -d' ' -f1-5)" "3 184 478 9 12"
 fi
 
 step "4. Conformance, integrity, references, atomicity"

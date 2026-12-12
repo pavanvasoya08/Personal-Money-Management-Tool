@@ -36,6 +36,7 @@ class SettingsTest extends DatabaseTestCase
 
         $this->actingAs($super)->put('/admin/settings', $this->payload(['session__lifetime_minutes' => 1]))->assertSessionHasErrors('session__lifetime_minutes');
         $this->actingAs($super)->put('/admin/settings', $this->payload(['password__lock_after' => 0]))->assertSessionHasErrors('password__lock_after');
+        $this->actingAs($super)->put('/admin/settings', $this->payload(['session__remember_days' => 500]))->assertSessionHasErrors('session__remember_days');
     }
 
     public function test_an_admin_needs_the_settings_grants(): void

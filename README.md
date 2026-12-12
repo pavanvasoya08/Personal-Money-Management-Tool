@@ -83,7 +83,7 @@ EXIT;
 ```powershell
 php artisan config:clear
 php artisan migrate                      # Phase 5 adds no migrations: expect "Nothing to migrate"
-php artisan db:seed                      # adds the password, lockout and session-timeout settings; never overwrites existing values
+php artisan db:seed                      # adds the password, lockout, session-timeout and keep-me-signed-in settings; never overwrites existing values
 npm ci
 npm run build
 php artisan route:list --except-vendor   # no /register route

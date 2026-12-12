@@ -254,6 +254,8 @@ final class Catalogue
             'password.lock_minutes' => '15',
             // Session timeout in minutes of inactivity (Matrix: Application settings, session lifetime).
             'session.lifetime_minutes' => '120',
+            // "Keep me signed in" duration in days (Project Owner, 12 Dec 2026).
+            'session.remember_days' => '30',
         ];
     }
 }
