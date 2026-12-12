@@ -11,10 +11,18 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 /**
- * Custom roles for Regular Users (I-1; Matrix "Rules for custom roles"). A custom role holds a subset of
- * own-scope keys, never an admin-scope key. Self-service modules are always on; removing a module's view
- * key removes its other actions; dependencies are added automatically. System roles are read-only. A role
- * still assigned to a user cannot be deleted. Every change is audited and applies on the next request.
+ * Roles and their workspace (own-scope) permissions (I-1; Matrix "Rules for custom roles").
+ *
+ * - Custom roles for Users: created, edited and deleted under admin.roles.*.
+ * - The Admin and User system roles: their workspace permissions can be changed by the Super Admin only
+ *   (owner approval, 12 Dec 2026, amending Matrix section C "Can be edited: No"). Their name stays, and they
+ *   can never be deleted, because new accounts get them by default.
+ * - The Super Admin role stays fixed, so the single Super Admin can never lock themselves out.
+ *
+ * A role holds own-scope keys only, never an admin-scope key: an Admin's administrative permissions are
+ * granted per Admin (N-1). Self-service modules are always on; view is added for any action; dependencies
+ * are added automatically. A role still assigned to a user cannot be deleted. Every change is audited and
+ * applies on the next request.
  */
 final class RoleManager
 {
@@ -71,18 +79,20 @@ final class RoleManager
     /** @param  list<string>  $keys */
     public function update(User $actor, Role $role, string $name, ?string $description, array $keys): void
     {
-        $this->guardCustom($role);
+        $this->guardEditable($actor, $role);
 
         DB::transaction(function () use ($actor, $role, $name, $description, $keys): void {
-            $before = $role->permissions()->pluck('key')->all();
-            $role->forceFill(['name' => trim($name), 'description' => $description])->save();
+            $before = $role->permissions()->where('permissions.scope', 'own')->pluck('key')->all();
+            // A system role keeps its name (accounts and the seeder find it by slug); the description may change.
+            $role->forceFill(['name' => $role->is_system ? $role->name : trim($name), 'description' => $description])->save();
             $after = $this->writeKeys($role, $keys);
 
             $this->audit->log('role.updated', $actor, null, 'roles', [
                 'role' => $role->slug,
+                'system' => (bool) $role->is_system,
                 'added' => array_values(array_diff($after, $before)),
                 'removed' => array_values(array_diff($before, $after)),
-            ]);
+            ], 'role', $role->slug);
         });
 
         $this->permissions->flush();
@@ -139,17 +149,40 @@ final class RoleManager
         $final = array_values(array_intersect(array_keys($keys), array_keys($own)));
         sort($final);
 
-        DB::table('role_permissions')->where('role_id', $role->getKey())->delete();
+        // Only the role's workspace keys are replaced; any other row is left as it is.
+        DB::table('role_permissions')->where('role_id', $role->getKey())->whereIn('permission_id', array_values($own))->delete();
         $now = now('UTC');
         DB::table('role_permissions')->insert(array_map(fn ($key) => ['role_id' => $role->getKey(), 'permission_id' => $own[$key], 'created_at' => $now, 'updated_at' => $now], $final));
 
         return $final;
     }
 
+    /** Whether $actor may change this role's permissions (see the class comment). */
+    public function canEdit(User $actor, Role $role): bool
+    {
+        if ($role->slug === 'super-admin') {
+            return false;
+        }
+        if ($role->is_system) {
+            return $actor->isSuperAdmin() && in_array($role->slug, ['admin', 'regular-user'], true);
+        }
+
+        return $role->user_type?->value === 'regular';
+    }
+
+    private function guardEditable(User $actor, Role $role): void
+    {
+        if (! $this->canEdit($actor, $role)) {
+            throw ValidationException::withMessages(['role' => $role->slug === 'super-admin'
+                ? 'The Super Admin role always keeps every permission, so it cannot be changed.'
+                : 'Only the Super Admin can change a system role.']);
+        }
+    }
+
     private function guardCustom(Role $role): void
     {
         if ($role->is_system || $role->user_type?->value !== 'regular') {
-            throw ValidationException::withMessages(['role' => 'System roles cannot be changed.']);
+            throw ValidationException::withMessages(['role' => 'System roles cannot be deleted.']);
         }
     }
 

@@ -1,12 +1,17 @@
 {{--
-    Create / edit a custom Regular User role, or view a system role (read-only). Personal workspace keys only;
-    self-service modules are always on; view is added for any action; dependencies are added on save.
+    Create / edit a custom User role, or edit the Admin / User system role (Super Admin only). Personal
+    workspace keys only; self-service modules are always on; view is added for any action; dependencies are
+    added on save. The Super Admin role is shown read-only.
 --}}
 @php $canEdit = ! $locked && ($role ? \Illuminate\Support\Facades\Gate::allows('admin.roles.edit') : \Illuminate\Support\Facades\Gate::allows('admin.roles.create')); @endphp
 <x-layouts.app :title="$role ? $role->displayName() : 'Create role'" workspace="admin">
     <x-page-header :title="$role ? $role->displayName() : 'Create role'" :breadcrumbs="[['label' => 'Roles and permissions', 'href' => route('admin.roles.index')], ['label' => $role?->displayName() ?? 'New']]"
-        :subtitle="$locked ? 'System role: its permissions are fixed and cannot be changed.' : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.'">
-        @if ($role && ! $locked)
+        :subtitle="$locked
+            ? ($role?->slug === 'super-admin' ? 'The Super Admin role always keeps every permission.' : 'System role: only the Super Admin can change it.')
+            : ($role?->is_system
+                ? 'System role: changes apply to every account that holds it, from their next page, and are audited.'
+                : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.')">
+        @if ($role && ! $locked && ! $role->is_system)
             @can('admin.roles.delete')
                 <x-slot:actions><x-button variant="outline-danger" icon="bi-trash3" data-bs-toggle="modal" data-bs-target="#delete-role">Delete role</x-button></x-slot:actions>
             @endcan
@@ -19,10 +24,17 @@
         <fieldset @disabled(! $canEdit)>
             <x-section title="Role details" class="mb-3">
                 <div class="row g-3">
-                    <x-form.input name="name" label="Name" :value="$role?->name" :required="true" col="col-md-6" />
+                    @if ($role?->is_system)
+                        <x-form.input name="name" label="Name" :value="$role->name" readonly col="col-md-6" help="System role names cannot change." />
+                    @else
+                        <x-form.input name="name" label="Name" :value="$role?->name" :required="true" col="col-md-6" />
+                    @endif
                     <x-form.input name="description" label="Description" :value="$role?->description" col="col-md-6" />
                 </div>
             </x-section>
+            @if ($role?->slug === 'admin')
+                <x-alert tone="info">These are the Admins' own-workspace modules. What an Admin can do in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
+            @endif
             <x-section title="Workspace permissions" subtitle="Profile, security, sessions, login history, My activity, notifications, preferences and Help are always included." body-class="p-0">
                 @if ($canEdit)
                     <x-slot:actions>
@@ -62,7 +74,7 @@
             </x-form.actions>
         @endif
     </form>
-    @if ($role && ! $locked)
+    @if ($role && ! $locked && ! $role->is_system)
         <x-slot:drawers>
             <x-confirm-modal id="delete-role" :title="'Delete '.$role->name.'?'" :action="route('admin.roles.destroy', $role->slug)" method="DELETE" tone="danger" confirm-label="Delete role">A role can be deleted only when no account holds it.</x-confirm-modal>
         </x-slot:drawers>

@@ -11,15 +11,18 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Roles for Regular Users (I-1). System roles are read-only; custom roles hold own-scope keys only. */
+/** Roles (I-1): custom User roles, and the Admin and User system roles, which only the Super Admin may change. */
 class RolesController extends Controller
 {
     public function __construct(private readonly RoleManager $roles) {}
 
-    public function index(): View
+    public function index(Request $request): View
     {
+        $roles = Role::query()->withCount('users')->orderByDesc('is_system')->orderBy('name')->get();
+
         return view('admin.roles.index', [
-            'roles' => Role::query()->withCount('users')->orderByDesc('is_system')->orderBy('name')->get(),
+            'roles' => $roles,
+            'editable' => $roles->filter(fn (Role $r) => $this->roles->canEdit($request->user(), $r))->pluck('slug')->flip(),
         ]);
     }
 
@@ -39,7 +42,7 @@ class RolesController extends Controller
         return redirect()->route('admin.roles.edit', $role->slug)->with('toasts', [['title' => 'Role created', 'message' => 'Assign it to Users from their profile.']]);
     }
 
-    public function edit(string $role): View
+    public function edit(Request $request, string $role): View
     {
         $role = Role::query()->where('slug', $role)->firstOrFail();
 
@@ -47,7 +50,7 @@ class RolesController extends Controller
             'role' => $role,
             'catalogue' => $this->roles->catalogue(),
             'selected' => $role->permissions()->pluck('key')->all(),
-            'locked' => $role->is_system || $role->user_type?->value !== 'regular',
+            'locked' => ! $this->roles->canEdit($request->user(), $role),
         ]);
     }
 
