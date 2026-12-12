@@ -124,11 +124,13 @@ class DuplicatesAndCorrectionsTest extends DatabaseTestCase
     {
         $owner = $this->makeUser();
         $t = $this->record($owner, 'expense', '100.00', $this->bankAccount($owner));
+        $others = [];
         foreach (['regular', 'admin', 'super_admin'] as $type) {
-            $this->actingAs($this->makeUser($type))->get('/my/transactions/'.$t->reference)->assertNotFound();
+            $others[$type] = $this->makeUser($type);
+            $this->actingAs($others[$type])->get('/my/transactions/'.$t->reference)->assertNotFound();
         }
-        // No administrative screen shows correction values.
-        $super = $this->makeUser('super_admin');
+        // No administrative screen shows correction values (only one Super Admin can exist).
+        $super = $others['super_admin'];
         $this->actingAs($super)->get('/admin/activity')->assertOk()->assertDontSee('100.00');
         $this->actingAs($super)->get('/admin/audit')->assertOk()->assertDontSee($t->reference);
     }
