@@ -192,10 +192,10 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-avatar-img { display: block; object-fit: cover; padding: 0; background: var(--pmm-surface-muted); }
 
 /*
- * Checkbox, radio and switch: one fixed size everywhere, as in the reference (checkbox and radio 18px,
- * switch 38 × 20px), whatever the font size around them (tables, toolbars, forms, the permission matrix).
+ * Checkbox, radio and switch: one fixed size everywhere (checkbox and radio 20 × 20px,
+ * switch 44 × 24px), whatever the font size around them (tables, toolbars, forms, the permission matrix).
  */
-:root { --pmm-check-size: 1.125rem; --pmm-switch-w: 2.375rem; --pmm-switch-h: 1.25rem; }
+:root { --pmm-check-size: 20px; --pmm-switch-w: 44px; --pmm-switch-h: 24px; }
 .form-check { display: flex; align-items: center; gap: .625rem; min-height: var(--pmm-check-size); padding-left: 0; }
 .form-check .form-check-input { float: none; margin: 0; flex-shrink: 0; }
 .form-check .form-check-label { line-height: 1.3; }
