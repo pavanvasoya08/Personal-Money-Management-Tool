@@ -42,28 +42,69 @@
                         <button type="button" class="btn btn-default btn-sm" data-check-group="role" data-checked="0">Clear all</button>
                     </x-slot:actions>
                 @endif
-                <div class="pmm-table-wrap pmm-matrix-wrap">
-                    <table class="pmm-table pmm-matrix compact">
-                        <caption class="visually-hidden">Permission matrix</caption>
-                        <thead><tr><th scope="col">Module</th><th scope="col">Permissions</th></tr></thead>
+                @php
+                    $columns = ['view' => 'View', 'create' => 'Create', 'edit' => 'Edit', 'delete' => 'Delete', 'restore' => 'Restore', 'perm_delete' => 'Delete permanently', 'export' => 'Export'];
+                    $chosen = old('permissions', $selected);
+                @endphp
+                <div class="pmm-table-wrap pmm-perm-wrap">
+                    <table class="pmm-table pmm-perm-table">
+                        <caption class="visually-hidden">Workspace permissions by module</caption>
+                        <thead>
+                            <tr>
+                                <th scope="col" class="pmm-perm-module">Module</th>
+                                <th scope="col" class="pmm-perm-cell">All</th>
+                                @foreach ($columns as $action => $label)
+                                    <th scope="col" class="pmm-perm-cell">
+                                        @if ($canEdit)
+                                            <button type="button" class="pmm-perm-colbtn" data-perm-col="{{ $action }}" title="Tick or clear {{ strtolower($label) }} for every module">{{ $label }}</button>
+                                        @else
+                                            {{ $label }}
+                                        @endif
+                                    </th>
+                                @endforeach
+                                <th scope="col" class="pmm-perm-cell">Other</th>
+                            </tr>
+                        </thead>
                         <tbody>
                             @foreach ($catalogue as $module => $keys)
-                                <tr>
-                                    <th scope="row" class="fw-medium">{{ \Illuminate\Support\Str::headline($module) }}</th>
-                                    <td>
-                                        <div class="d-flex flex-wrap gap-3">
-                                            @foreach ($keys as $permission)
-                                                <div class="form-check m-0">
-                                                    <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission['key'] }}" id="p-{{ \Illuminate\Support\Str::slug($permission['key']) }}" data-group="role" @checked(in_array($permission['key'], old('permissions', $selected), true))>
-                                                    <label class="form-check-label fs-sm" for="p-{{ \Illuminate\Support\Str::slug($permission['key']) }}" title="{{ $permission['description'] }}">{{ \Illuminate\Support\Str::headline($permission['action']) }}</label>
-                                                </div>
-                                            @endforeach
-                                        </div>
+                                @php
+                                    $byAction = collect($keys)->keyBy('action');
+                                    $others = collect($keys)->reject(fn ($p) => array_key_exists($p['action'], $columns));
+                                    $moduleLabel = \Illuminate\Support\Str::headline($module);
+                                @endphp
+                                <tr data-perm-row>
+                                    <th scope="row" class="pmm-perm-module">{{ $moduleLabel }}</th>
+                                    <td class="pmm-perm-cell">
+                                        <input class="form-check-input pmm-perm-all" type="checkbox" data-perm-all aria-label="All {{ $moduleLabel }} permissions">
+                                    </td>
+                                    @foreach ($columns as $action => $label)
+                                        <td class="pmm-perm-cell">
+                                            @if ($permission = $byAction->get($action))
+                                                <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission['key'] }}" data-group="role" data-perm-action="{{ $action }}"
+                                                    id="p-{{ \Illuminate\Support\Str::slug($permission['key']) }}" aria-label="{{ $label }} {{ $moduleLabel }}" title="{{ $permission['description'] }}" @checked(in_array($permission['key'], $chosen, true))>
+                                            @else
+                                                <span class="pmm-perm-na" aria-label="Not available">—</span>
+                                            @endif
+                                        </td>
+                                    @endforeach
+                                    <td class="pmm-perm-cell pmm-perm-other">
+                                        @forelse ($others as $permission)
+                                            <label class="pmm-perm-chip" title="{{ $permission['description'] }}">
+                                                <input class="form-check-input" type="checkbox" name="permissions[]" value="{{ $permission['key'] }}" data-group="role" data-perm-action="{{ $permission['action'] }}" @checked(in_array($permission['key'], $chosen, true))>
+                                                {{ \Illuminate\Support\Str::headline($permission['action']) }}
+                                            </label>
+                                        @empty
+                                            <span class="pmm-perm-na" aria-label="Not available">—</span>
+                                        @endforelse
                                     </td>
                                 </tr>
                             @endforeach
                         </tbody>
                     </table>
+                </div>
+                <div class="pmm-perm-legend">
+                    <span><i class="bi bi-info-circle" aria-hidden="true"></i> Any action also gives View of that module. Some modules need others (for example Budgets needs Categories); these are added when you save.</span>
+                    <span><span class="pmm-perm-na">—</span> not available for that module</span>
                 </div>
             </x-section>
         </fieldset>
