@@ -6,6 +6,7 @@ use App\Enums\UserType;
 use App\Models\Role;
 use App\Models\User;
 use App\Notifications\Security\SetPasswordLink;
+use App\Services\Authorization\PermissionService;
 use App\Services\Finance\SystemCategories;
 use App\Services\Logging\ActivityLogger;
 use App\Services\Logging\AuditLogger;
@@ -61,8 +62,12 @@ final class AccountProvisioner
      */
     public function create(User $actor, UserType $type, array $details, bool $sendWelcome = true): User
     {
-        if (! $actor->isSuperAdmin()) {
-            throw new LogicException('Only the Super Admin creates accounts (A1-04, U-8).');
+        // The Super Admin creates Users and Admins; an Admin may create Users when granted admin.users.create
+        // (owner decision, 12 Dec 2026, amending A1-04). Admin accounts stay Super Admin only (U-8).
+        $mayCreate = $actor->isSuperAdmin()
+            || ($type === UserType::Regular && $actor->isAdmin() && app(PermissionService::class)->allows($actor, 'admin.users.create'));
+        if (! $mayCreate) {
+            throw new LogicException('This account may not create accounts of that type (A1-04, U-8).');
         }
         if ($type === UserType::SuperAdmin) {
             throw new LogicException('A Super Admin cannot be created through the application (U-8).');
@@ -76,7 +81,7 @@ final class AccountProvisioner
             $user = $this->insert($type, $role, $details, $actor);
 
             $this->audit->log('user.created', $actor, $user, 'users', ['user_type' => $type->value, 'role' => $role->slug]);
-            $this->activity->log($user, 'account.created', 'account', 'Account created by the Super Admin', $actor, adminVisible: true, safeReference: $user->reference);
+            $this->activity->log($user, 'account.created', 'account', $actor->isSuperAdmin() ? 'Account created by the Super Admin' : 'Account created by an Admin', $actor, adminVisible: true, safeReference: $user->reference);
 
             if ($type === UserType::Admin) {
                 $now = now('UTC');

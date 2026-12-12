@@ -23,7 +23,7 @@
                         <x-form.input name="full_name" label="Full name" :value="$account?->full_name" :required="true" col="col-sm-6" />
                         <x-form.input name="email" type="email" label="Email" :value="$account?->email" :required="true" col="col-sm-6" help="Used to sign in. Must be unique." />
                         <x-form.input name="mobile" type="tel" label="Mobile" :value="$account?->mobile" col="col-sm-6" placeholder="+91 98200 12345" />
-                        @if ($regular && ! $account)
+                        @if ($regular && ! $account && $roles->isNotEmpty())
                             <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$roles->search('User') ?: null" placeholder="User" col="col-sm-6" />
                         @elseif ($regular && $roles->isNotEmpty())
                             <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$account->role_id" :placeholder="null" col="col-sm-6"

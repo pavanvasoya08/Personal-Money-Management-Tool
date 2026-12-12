@@ -8,7 +8,7 @@
     $routes = $regular ? 'admin.users' : 'admin.admins';
 @endphp
 <x-layouts.app :title="$regular ? 'Users' : 'Admin accounts'" workspace="admin">
-    <x-page-header :title="$regular ? 'Users' : 'Admin accounts'" :subtitle="$regular ? 'Accounts are created by the Super Admin. There is no public sign-up.' : 'Admins manage accounts within the permissions you grant. Every grant change is audited.'">
+    <x-page-header :title="$regular ? 'Users' : 'Admin accounts'" :subtitle="$regular ? 'Accounts are created by administrators. There is no public sign-up.' : 'Admins manage accounts within the permissions you grant. Every grant change is audited.'">
         @if ($canCreate)
             <x-slot:actions><x-button :href="route($routes.'.create')" icon="bi-person-plus">{{ $regular ? 'Create user' : 'Create admin' }}</x-button></x-slot:actions>
         @endif

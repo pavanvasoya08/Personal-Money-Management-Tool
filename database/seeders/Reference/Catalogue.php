@@ -22,7 +22,7 @@ final class Catalogue
     }
 
     /**
-     * 184 keys: 147 own-scope, 37 admin-scope (21 grantable incl. the 5 N-8 defaults, 16 Reserved).
+     * 184 keys: 147 own-scope, 37 admin-scope (23 grantable incl. the 5 N-8 defaults, 14 Reserved).
      *
      * @return list<array{0: string, 1: string, 2: string, 3: string, 4: string, 5: string, 6: int, 7: int}>
      *                                                                                                       [id, key, module, action, scope, description, admin_grantable, admin_default]
@@ -180,8 +180,8 @@ final class Catalogue
             ['01M9C1K400AJHP5QJZ7M5G0036', 'admin.users.view', 'admin.users', 'view', 'admin', 'View Regular Users list', 1, 1],
             ['01M9C1K400FNSSTXZ7B51RTF80', 'admin.users.view_profile', 'admin.users', 'view_profile', 'admin', 'View Regular User profile', 1, 1],
             ['01M9C1K400DQNT5J471HWMHE93', 'admin.users.view_status', 'admin.users', 'view_status', 'admin', 'View Regular User account status', 1, 1],
-            ['01M9C1K4006KY0D5HX8SH4CCJR', 'admin.users.edit', 'admin.users', 'edit', 'admin', 'Edit a Regular User profile, including direct email and mobile change (Reserved: I-7, U-10, N-3)', 0, 0],
-            ['01M9C1K40028NKTSXXK6ZHWQ18', 'admin.users.create', 'admin.users', 'create', 'admin', 'Create Regular User (Reserved: A1-04)', 0, 0],
+            ['01M9C1K4006KY0D5HX8SH4CCJR', 'admin.users.edit', 'admin.users', 'edit', 'admin', 'Edit a User profile, including direct email and mobile change (grantable since 12 Dec 2026; was Reserved: I-7, U-10, N-3)', 1, 0],
+            ['01M9C1K40028NKTSXXK6ZHWQ18', 'admin.users.create', 'admin.users', 'create', 'admin', 'Create a User account (grantable since 12 Dec 2026; was Reserved: A1-04)', 1, 0],
             ['01M9C1K400YRQDPHP9MZ05BD2Z', 'admin.users.assign_role', 'admin.users', 'assign_role', 'admin', 'Assign role to a Regular User', 1, 0],
             ['01M9C1K400PAYQGSZED95DEVAF', 'admin.users.status', 'admin.users', 'status', 'admin', 'Activate or deactivate Regular Users', 1, 0],
             ['01M9C1K400YY5372CTHMHR8HA0', 'admin.users.unlock', 'admin.users', 'unlock', 'admin', 'Unlock user accounts', 1, 0],

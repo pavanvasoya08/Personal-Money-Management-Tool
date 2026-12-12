@@ -38,7 +38,8 @@ final class AccountAdministration
     ) {}
 
     /**
-     * Super Admin edit of a Regular User's (or an Admin's permitted) profile details. Email and mobile are
+     * Administrator edit of a User's profile details: the Super Admin, or an Admin granted admin.users.edit
+     * (owner decision, 12 Dec 2026, amending I-7). Admin accounts are edited by the Super Admin only. Email and mobile are
      * saved directly with no code, verification or approval (U-10); informational notices follow (N-3).
      *
      * @param  array<string, mixed>  $input
@@ -75,13 +76,13 @@ final class AccountAdministration
             $target->save();
 
             foreach (array_intersect($changed, ['email', 'mobile']) as $field) {
-                $this->audit->log("user.{$field}_changed_by_super_admin", $actor, $target, 'users', ['field' => $field, 'verification' => 'none']);
+                $this->audit->log($actor->isSuperAdmin() ? "user.{$field}_changed_by_super_admin" : "user.{$field}_changed_by_admin", $actor, $target, 'users', ['field' => $field, 'verification' => 'none']);
             }
             $others = array_values(array_diff($changed, ['email', 'mobile']));
             if ($others !== []) {
                 $this->audit->log('user.profile_updated', $actor, $target, 'users', ['fields' => $others]);
             }
-            $this->activity->log($target, 'profile.updated_by_administrator', 'profile', 'Profile details changed by the Super Admin', $actor, adminVisible: true, changes: ['fields' => $changed]);
+            $this->activity->log($target, 'profile.updated_by_administrator', 'profile', ($actor->isSuperAdmin() ? 'Profile details changed by the Super Admin' : 'Profile details changed by an Admin'), $actor, adminVisible: true, changes: ['fields' => $changed]);
         });
 
         $when = UserTime::formatDateTime(now('UTC'), $target->settings?->timezone ?? config('pmm.default_user_timezone'));

@@ -69,14 +69,21 @@ class AccountsController extends Controller
         return view('admin.accounts.form', [
             'type' => $type,
             'account' => null,
-            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]),
+            // Choosing a role at creation needs the role-assignment permission too; otherwise the default User role.
+            'roles' => Gate::allows('admin.users.assign_role')
+                ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()])
+                : collect(),
             'genders' => ProfileRules::GENDERS,
         ]);
     }
 
     public function store(AccountRequest $request, AccountProvisioner $provisioner, string $type): RedirectResponse
     {
-        $user = $provisioner->create($request->user(), $type === 'admin' ? UserType::Admin : UserType::Regular, $request->validated(), sendWelcome: false);
+        $details = $request->validated();
+        if (! Gate::allows('admin.users.assign_role')) {
+            unset($details['role_id']);
+        }
+        $user = $provisioner->create($request->user(), $type === 'admin' ? UserType::Admin : UserType::Regular, $details, sendWelcome: false);
         $sent = $request->boolean('send_welcome', true) ? $provisioner->sendWelcome($user) : null;
 
         return redirect()->route($type === 'admin' ? 'admin.admins.show' : 'admin.users.show', $user->reference)->with('toasts', [[

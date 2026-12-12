@@ -12,7 +12,7 @@
             @can('update', $user)
                 <x-button :href="route($routes.'.edit', $user->reference)" variant="default" icon="bi-pencil">Edit profile</x-button>
             @else
-                <x-tooltip text="Reserved to the Super Admin"><x-badge icon="bi-lock">Edit profile</x-badge></x-tooltip>
+                <x-tooltip text="You do not have permission to edit this profile"><x-badge icon="bi-lock">Edit profile</x-badge></x-tooltip>
             @endcan
             @can('managePermissions', $user)
                 <x-button :href="route('admin.admins.permissions', $user->reference)" variant="default" icon="bi-shield-check">Permissions</x-button>

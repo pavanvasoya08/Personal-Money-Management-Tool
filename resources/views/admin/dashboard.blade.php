@@ -1,7 +1,7 @@
 {{-- Administration dashboard: account and security figures only, each behind its own permission (N-1). Never financial data. --}}
 <x-layouts.app title="Administration" workspace="admin">
     <x-page-header title="Administration" :subtitle="'Signed in as '.$actor->user_type->label().'. '.($super ? 'You have every administrative permission.' : 'You see only what the Super Admin has granted you.')">
-        @if ($super)
+        @if ($super || auth()->user()->can('admin.users.create'))
             <x-slot:actions>
                 <x-button :href="route('admin.users.create')" icon="bi-person-plus">Create user</x-button>
             </x-slot:actions>
