@@ -17,7 +17,7 @@ class AdminPermissionsController extends Controller
     use ResolvesAccounts;
 
     public const GROUPS = [
-        'admin.users' => 'Regular Users',
+        'admin.users' => 'Users',
         'admin.roles' => 'Roles',
         'admin.settings' => 'Application settings',
         'admin.payment_methods' => 'Payment methods',

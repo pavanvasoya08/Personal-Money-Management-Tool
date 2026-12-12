@@ -39,7 +39,7 @@ class AccountsController extends Controller
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
         $perPage = in_array((int) $request->query('per_page'), [10, 25, 50, 100], true) ? (int) $request->query('per_page') : 25;
 
-        $query = User::query()->with('role:id,name')->where('user_type', $type)
+        $query = User::query()->with('role:id,name,slug')->where('user_type', $type)
             ->when($request->filled('q'), function ($q) use ($request, $canProfile): void {
                 $term = '%'.str_replace(['%', '_'], ['\%', '\_'], (string) $request->query('q')).'%';
                 $q->where(fn ($w) => $w->where('full_name', 'like', $term)->orWhere('reference', 'like', $term)->when($canProfile, fn ($x) => $x->orWhere('email', 'like', $term)));
@@ -55,7 +55,7 @@ class AccountsController extends Controller
         return view('admin.accounts.index', [
             'type' => $type,
             'accounts' => $query->paginate($perPage)->withQueryString(),
-            'roles' => $isRegular ? Role::query()->where('user_type', 'regular')->orderBy('name')->pluck('name', 'id') : collect(),
+            'roles' => $isRegular ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]) : collect(),
             'canProfile' => $canProfile,
             'canStatus' => $canStatus,
             'canCreate' => Gate::allows($isRegular ? 'admin.users.create' : 'admin.admins.create'),
@@ -69,7 +69,7 @@ class AccountsController extends Controller
         return view('admin.accounts.form', [
             'type' => $type,
             'account' => null,
-            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->pluck('name', 'id'),
+            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]),
             'genders' => ProfileRules::GENDERS,
         ]);
     }
@@ -105,14 +105,14 @@ class AccountsController extends Controller
 
         return view('admin.accounts.show', [
             'type' => $type,
-            'user' => $user->load('role:id,name'),
+            'user' => $user->load('role:id,name,slug'),
             'actor' => $actor,
             'canStatus' => Gate::allows('viewStatus', $user),
             'activeSessions' => Gate::allows('viewStatus', $user) ? DB::table('sessions')->where('user_id', $user->getKey())->count() : null,
             'grants' => $type === 'admin' ? app(AdminGrantManager::class)->granted($user) : [],
             'logins' => $logins,
             'activity' => $activity,
-            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->pluck('name', 'id'),
+            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]),
             'timezone' => $actor->settings?->timezone ?? config('pmm.default_user_timezone'),
         ]);
     }

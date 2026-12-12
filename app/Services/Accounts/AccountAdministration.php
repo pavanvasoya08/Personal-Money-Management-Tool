@@ -184,7 +184,7 @@ final class AccountAdministration
     {
         $this->guardTarget($actor, $target);
         if (! $target->isRegularUser() || $role->user_type?->value !== 'regular') {
-            throw ValidationException::withMessages(['role_id' => 'Choose a Regular User role.']);
+            throw ValidationException::withMessages(['role_id' => 'Choose a user role.']);
         }
         if ($target->role_id === $role->getKey()) {
             return;
@@ -224,7 +224,7 @@ final class AccountAdministration
             throw new LogicException('Use My Profile and Password and security for your own account.');
         }
         if (! $actor->isSuperAdmin() && ! $target->isRegularUser()) {
-            throw new LogicException('Granted user-management permissions act on Regular User accounts only (N-1).');
+            throw new LogicException('Granted user-management permissions act on User accounts only (N-1).');
         }
     }
 }

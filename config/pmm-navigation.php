@@ -56,7 +56,7 @@ return [
             ['label' => 'Admin dashboard', 'icon' => 'bi-speedometer2', 'route' => 'admin.dashboard', 'permission' => null],
         ]],
         ['label' => 'People', 'items' => [
-            ['label' => 'Regular Users', 'icon' => 'bi-people', 'route' => 'admin.users.index', 'permission' => 'admin.users.view'],
+            ['label' => 'Users', 'icon' => 'bi-people', 'route' => 'admin.users.index', 'permission' => 'admin.users.view'],
             ['label' => 'Admin accounts', 'icon' => 'bi-person-badge', 'route' => 'admin.admins.index', 'permission' => 'admin.admins.view'],
             ['label' => 'Roles and permissions', 'icon' => 'bi-shield-lock', 'route' => 'admin.roles.index', 'permission' => 'admin.roles.view'],
         ]],

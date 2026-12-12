@@ -36,7 +36,7 @@ class RolesController extends Controller
         $data = $this->validated($request);
         $role = $this->roles->create($request->user(), $data['name'], $data['description'] ?? null, $data['permissions'] ?? []);
 
-        return redirect()->route('admin.roles.edit', $role->slug)->with('toasts', [['title' => 'Role created', 'message' => 'Assign it to Regular Users from their profile.']]);
+        return redirect()->route('admin.roles.edit', $role->slug)->with('toasts', [['title' => 'Role created', 'message' => 'Assign it to Users from their profile.']]);
     }
 
     public function edit(string $role): View

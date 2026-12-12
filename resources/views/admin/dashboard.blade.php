@@ -11,10 +11,10 @@
 
     <div class="row g-3 mb-3">
         @isset($stats['accounts'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Total accounts" icon="bi-people-fill">{{ $stats['accounts'] }}<x-slot:foot>Super Admin, Admins and Regular Users</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Total accounts" icon="bi-people-fill">{{ $stats['accounts'] }}<x-slot:foot>Super Admin, Admins and Users</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['regular'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Regular Users" icon="bi-people">{{ $stats['regular']['total'] }}<x-slot:foot>{{ $stats['regular']['active'] }} active · {{ $stats['regular']['inactive'] }} inactive</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Users" icon="bi-people">{{ $stats['regular']['total'] }}<x-slot:foot>{{ $stats['regular']['active'] }} active · {{ $stats['regular']['inactive'] }} inactive</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['admins'])
             <div class="col-sm-6 col-xl"><x-stat-card label="Admin accounts" icon="bi-person-badge" tone="info">{{ $stats['admins']['total'] }}<x-slot:foot>{{ $stats['admins']['active'] }} active</x-slot:foot></x-stat-card></div>

@@ -3,8 +3,8 @@
     self-service modules are always on; view is added for any action; dependencies are added on save.
 --}}
 @php $canEdit = ! $locked && ($role ? \Illuminate\Support\Facades\Gate::allows('admin.roles.edit') : \Illuminate\Support\Facades\Gate::allows('admin.roles.create')); @endphp
-<x-layouts.app :title="$role ? $role->name : 'Create role'" workspace="admin">
-    <x-page-header :title="$role ? $role->name : 'Create role'" :breadcrumbs="[['label' => 'Roles and permissions', 'href' => route('admin.roles.index')], ['label' => $role?->name ?? 'New']]"
+<x-layouts.app :title="$role ? $role->displayName() : 'Create role'" workspace="admin">
+    <x-page-header :title="$role ? $role->displayName() : 'Create role'" :breadcrumbs="[['label' => 'Roles and permissions', 'href' => route('admin.roles.index')], ['label' => $role?->displayName() ?? 'New']]"
         :subtitle="$locked ? 'System role: its permissions are fixed and cannot be changed.' : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.'">
         @if ($role && ! $locked)
             @can('admin.roles.delete')

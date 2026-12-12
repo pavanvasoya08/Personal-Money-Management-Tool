@@ -7,7 +7,7 @@
     $active = $user->status === 'active';
 @endphp
 <x-layouts.app :title="$user->full_name" workspace="admin">
-    <x-page-header :title="$user->full_name" :breadcrumbs="[['label' => $user->isAdmin() ? 'Admin accounts' : 'Regular Users', 'href' => route($routes.'.index')], ['label' => $user->reference]]">
+    <x-page-header :title="$user->full_name" :breadcrumbs="[['label' => $user->isAdmin() ? 'Admin accounts' : 'Users', 'href' => route($routes.'.index')], ['label' => $user->reference]]">
         <x-slot:actions>
             @can('update', $user)
                 <x-button :href="route($routes.'.edit', $user->reference)" variant="default" icon="bi-pencil">Edit profile</x-button>
@@ -59,7 +59,7 @@
                 <x-account.kv class="mt-3" :items="[
                     'Reference' => $user->reference,
                     'Account type' => $user->user_type->label(),
-                    'Role' => $user->role?->name,
+                    'Role' => $user->role?->displayName(),
                     'Mobile' => $user->mobile,
                     'Date of birth' => $user->date_of_birth ? \App\View\Display::date($user->date_of_birth) : null,
                     'Gender' => \App\Http\Requests\Account\ProfileRules::GENDERS[$user->gender] ?? null,

@@ -1,5 +1,5 @@
 {{--
-    Regular Users (type regular) or Admin accounts (type admin). Account details only: reference, name, role,
+    Users (type regular) or Admin accounts (type admin). Account details only: reference, name, role,
     created date; email with profile permission; status and last sign-in with status permission. Never any
     financial value, count or total.
 --}}
@@ -7,14 +7,14 @@
     $regular = $type === 'regular';
     $routes = $regular ? 'admin.users' : 'admin.admins';
 @endphp
-<x-layouts.app :title="$regular ? 'Regular Users' : 'Admin accounts'" workspace="admin">
-    <x-page-header :title="$regular ? 'Regular Users' : 'Admin accounts'" :subtitle="$regular ? 'Accounts are created by the Super Admin. There is no public sign-up.' : 'Admins manage accounts within the permissions you grant. Every grant change is audited.'">
+<x-layouts.app :title="$regular ? 'Users' : 'Admin accounts'" workspace="admin">
+    <x-page-header :title="$regular ? 'Users' : 'Admin accounts'" :subtitle="$regular ? 'Accounts are created by the Super Admin. There is no public sign-up.' : 'Admins manage accounts within the permissions you grant. Every grant change is audited.'">
         @if ($canCreate)
             <x-slot:actions><x-button :href="route($routes.'.create')" icon="bi-person-plus">{{ $regular ? 'Create user' : 'Create admin' }}</x-button></x-slot:actions>
         @endif
     </x-page-header>
 
-    <x-table :label="$regular ? 'Regular Users' : 'Admin accounts'" :empty="$accounts->isEmpty()">
+    <x-table :label="$regular ? 'Users' : 'Admin accounts'" :empty="$accounts->isEmpty()">
         <x-slot:toolbar>
             <x-table.toolbar :placeholder="$canProfile ? 'Search by name, email or reference…' : 'Search by name or reference…'" :keep="['sort', 'dir', 'per_page']">
                 @if ($canStatus)
@@ -58,7 +58,7 @@
                 </td>
                 <td data-label="Reference"><span class="ref">{{ $account->reference }}</span></td>
                 @if ($regular)
-                    <td data-label="Role">{{ $account->role?->name }}</td>
+                    <td data-label="Role">{{ $account->role?->displayName() }}</td>
                 @else
                     <td data-label="Permissions"><a href="{{ route('admin.admins.permissions', $account->reference) }}">{{ $grantCounts[$account->getKey()] ?? 0 }} granted</a></td>
                 @endif
@@ -74,7 +74,7 @@
             @if (request()->hasAny(['q', 'status', 'role']))
                 <x-state kind="no-results">No accounts match your search or filters.</x-state>
             @else
-                <x-state kind="empty" icon="bi-people" :title="$regular ? 'No Regular Users yet' : 'No Admin accounts yet'">{{ $canCreate ? 'Create the first account; they will receive a welcome email to set their password.' : 'Accounts created by the Super Admin appear here.' }}</x-state>
+                <x-state kind="empty" icon="bi-people" :title="$regular ? 'No Users yet' : 'No Admin accounts yet'">{{ $canCreate ? 'Create the first account; they will receive a welcome email to set their password.' : 'Accounts created by the Super Admin appear here.' }}</x-state>
             @endif
         </x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$accounts" /></x-slot:footer>

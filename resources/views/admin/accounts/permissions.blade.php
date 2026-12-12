@@ -2,7 +2,7 @@
 <x-layouts.app :title="'Permissions — '.$admin->full_name" workspace="admin">
     <x-page-header :title="'Permissions — '.$admin->full_name"
         :breadcrumbs="[['label' => 'Admin accounts', 'href' => route('admin.admins.index')], ['label' => $admin->reference, 'href' => route('admin.admins.show', $admin->reference)], ['label' => 'Permissions']]"
-        subtitle="Choose what this admin can do. Granted user-management permissions act on Regular Users only. Reserved permissions always stay with the Super Admin." />
+        subtitle="Choose what this admin can do. Granted user-management permissions act on Users only. Reserved permissions always stay with the Super Admin." />
     @include('admin._privacy')
     @error('permissions')<x-alert tone="danger">{{ $message }}</x-alert>@enderror
     <form method="POST" action="{{ route('admin.admins.permissions.update', $admin->reference) }}">

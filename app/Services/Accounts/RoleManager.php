@@ -113,7 +113,7 @@ final class RoleManager
 
         $invalid = array_diff($requested, array_keys($own));
         if ($invalid !== []) {
-            throw ValidationException::withMessages(['permissions' => 'A Regular User role can hold only personal workspace permissions.']);
+            throw ValidationException::withMessages(['permissions' => 'A User role can hold only personal workspace permissions.']);
         }
 
         $keys = array_fill_keys(array_merge($requested, $alwaysOn), true);
