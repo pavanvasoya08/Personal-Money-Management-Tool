@@ -6,12 +6,18 @@
     as cards (cells need data-label). Selection is client-side only; every bulk action is re-checked on the
     server.
 --}}
-@props(['label', 'selectable' => false, 'empty' => false, 'stack' => true, 'compact' => false, 'title' => null])
-<section {{ $attributes->class('pmm-card') }} aria-label="{{ $label }}" data-table>
+@props(['label', 'selectable' => false, 'empty' => false, 'stack' => true, 'compact' => false, 'title' => null, 'subtitle' => null, 'page' => false])
+{{-- :page="true" makes the title the page heading (h1) inside the card, as on the reference list screens. --}}
+<section {{ $attributes->class(['pmm-card', 'pmm-list-card' => $page]) }} aria-label="{{ $label }}" data-table>
     @if ($title || isset($actions))
         <div class="pmm-card-header">
-            <div class="min-w-0">@if ($title)<h2 class="pmm-card-title">{{ $title }}</h2>@endif</div>
-            @isset($actions)<div class="d-flex gap-2">{{ $actions }}</div>@endisset
+            <div class="min-w-0">
+                @if ($title)
+                    @if ($page)<h1 class="pmm-list-title">{{ $title }}</h1>@else<h2 class="pmm-card-title">{{ $title }}</h2>@endif
+                @endif
+                @if ($subtitle)<p class="pmm-card-subtitle mb-0">{{ $subtitle }}</p>@endif
+            </div>
+            @isset($actions)<div class="d-flex gap-2 flex-wrap">{{ $actions }}</div>@endisset
         </div>
     @endif
     {{ $toolbar ?? '' }}

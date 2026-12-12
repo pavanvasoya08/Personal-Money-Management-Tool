@@ -8,13 +8,11 @@
     $routes = $regular ? 'admin.users' : 'admin.admins';
 @endphp
 <x-layouts.app :title="$regular ? 'Users' : 'Admin accounts'" workspace="admin">
-    <x-page-header :title="$regular ? 'Users' : 'Admin accounts'" :subtitle="$regular ? 'Accounts are created by administrators. There is no public sign-up.' : 'Admins manage accounts within the permissions you grant. Every grant change is audited.'">
+    <x-table :label="$regular ? 'Users' : 'Admin accounts'" :empty="$accounts->isEmpty()" :page="true" :title="$regular ? 'Users' : 'Admin accounts'"
+        :subtitle="$regular ? 'Accounts are created by administrators. There is no public sign-up.' : 'Admins manage accounts within the permissions you grant. Every grant change is audited.'">
         @if ($canCreate)
-            <x-slot:actions><x-button :href="route($routes.'.create')" icon="icon-user-plus">{{ $regular ? 'Create user' : 'Create admin' }}</x-button></x-slot:actions>
+            <x-slot:actions><x-button :href="route($routes.'.create')" icon="icon-user-plus">{{ $regular ? 'Add new' : 'Add admin' }}</x-button></x-slot:actions>
         @endif
-    </x-page-header>
-
-    <x-table :label="$regular ? 'Users' : 'Admin accounts'" :empty="$accounts->isEmpty()">
         <x-slot:toolbar>
             <x-table.toolbar :placeholder="$canProfile ? 'Search by name, email or reference…' : 'Search by name or reference…'" :keep="['sort', 'dir', 'per_page']">
                 @if ($canStatus)
