@@ -37,7 +37,7 @@
             <x-slot:footer><x-table.pagination :paginator="$deleted" /></x-slot:footer>
         </x-table>
     @else
-        <x-table :label="\App\Services\Finance\CategoryManager::KINDS[$kind].' categories'" :empty="$groups->isEmpty()" :tabs-inline="true">
+        <x-table :label="\App\Services\Finance\CategoryManager::KINDS[$kind].' categories'" :empty="$groups->isEmpty()">
             <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.categories.index', 'label' => 'All categories', 'module' => 'categories'])</x-slot:tabs>
             <x-slot:toolbar>
                 <x-table.toolbar placeholder="Search categories…" :keep="['kind']">

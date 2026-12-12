@@ -134,15 +134,17 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .nav-pills.pmm-bin-switch .nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
 
 /*
- * View switch inside the list card (All … / Recycle Bin): its own row at the top of the card, above the search
- * and filters.
+ * View switch inside the list card (All … / Recycle Bin), on the same row as the search and filters. Below
+ * 768px it takes a row of its own above them.
  */
-.pmm-table-top { display: flex; flex-direction: column; }
-.pmm-table-top > .pmm-table-tabs { padding: 1.25rem 1.25rem 0; overflow-x: auto; }
-.pmm-table-top > .pmm-table-toolbar { min-width: 0; }
+.pmm-table-top { display: flex; flex-wrap: wrap; align-items: center; }
+.pmm-table-top > .pmm-table-tabs { flex: 0 0 auto; padding: 1.25rem 0 1.25rem 1.25rem; overflow-x: auto; }
+.pmm-table-top > .pmm-table-toolbar { flex: 1 1 420px; min-width: 0; }
 .pmm-table-top .pmm-bin-switch { flex-wrap: nowrap; gap: .25rem; margin: 0; }
 .pmm-table-top .pmm-bin-switch .nav-link { font-size: .9375rem; white-space: nowrap; display: inline-flex; align-items: center; }
-.pmm-list-card > .pmm-card-header + .pmm-table-top > .pmm-table-tabs { padding-top: 1rem; }
+@media (max-width: 767.98px) {
+  .pmm-table-top > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
+}
 
 /*
  * Form pages: the action bar (Cancel / Save) always sits at the bottom of the content area, just above the
@@ -188,11 +190,3 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 
 /* Avatar with a profile photo (header, account menu, user lists). */
 .pmm-avatar-img { display: block; object-fit: cover; padding: 0; background: var(--pmm-surface-muted); }
-
-/* Tabs on the same row as the search and filters (Categories); below 768px they take their own row again. */
-.pmm-table-top.pmm-table-top-inline { flex-direction: row; flex-wrap: wrap; align-items: center; }
-.pmm-table-top-inline > .pmm-table-tabs { flex: 0 0 auto; padding: 1.25rem 0 1.25rem 1.25rem; }
-.pmm-table-top-inline > .pmm-table-toolbar { flex: 1 1 420px; }
-@media (max-width: 767.98px) {
-  .pmm-table-top-inline > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
-}
