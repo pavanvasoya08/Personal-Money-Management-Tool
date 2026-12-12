@@ -17,6 +17,7 @@ use Illuminate\Notifications\Events\NotificationFailed;
 use Illuminate\Notifications\Events\NotificationSent;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rules\Password;
 use App\Services\Authorization\PermissionService;
 use App\Services\References\ReferenceAllocator;
@@ -72,6 +73,15 @@ class AppServiceProvider extends ServiceProvider
 
             return $permissions->isCatalogueKey($ability) ? $permissions->allows($user, $ability) : null;
         });
+
+        // Behind a tunnel the forwarded request still says localhost:8000; build every URL and redirect from
+        // APP_URL (the tunnel address) instead. Only when TRUSTED_PROXIES is set (local testing).
+        if (filled(config('pmm.trusted_proxies')) && filled(config('app.url'))) {
+            URL::forceRootUrl(rtrim((string) config('app.url'), '/'));
+            if (str_starts_with((string) config('app.url'), 'https://')) {
+                URL::forceScheme('https');
+            }
+        }
 
         // Administrative abilities on accounts (who may act on whom). Never financial access.
         Gate::policy(User::class, UserAccountPolicy::class);
