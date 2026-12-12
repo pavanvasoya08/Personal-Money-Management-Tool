@@ -40,9 +40,12 @@ class RoutesTest extends TestCase
         }
     }
 
-    public function test_start_page_and_security_headers_basics(): void
+    public function test_start_page_is_the_common_sign_in_page(): void
     {
-        $this->get('/')->assertOk()->assertSee('Personal Money Management')->assertDontSee('Register');
+        $this->get('/')->assertRedirect(route('login'));
+        $this->get('/login')->assertOk()->assertSee('Welcome back')->assertDontSee('Sign up')->assertDontSee('Register');
+        $this->get('/register')->assertNotFound();
+        $this->post('/register', ['email' => 'x@example.test'])->assertNotFound();
     }
 
     public function test_unknown_pages_use_the_branded_error_page(): void

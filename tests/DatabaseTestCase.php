@@ -8,14 +8,10 @@ use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 /**
- * Base for tests that touch the database. Every run WIPES and rebuilds the test database (migrate:fresh).
- * Before that it verifies the environment is "testing", the database is the one phpunit.xml names, and the
- * database carries the 'pmm:disposable-test-database' marker comment. Anything else stops the run before
- * data could be touched.
- *
- * Owner decision (Phase 4): tests run on the local pmm_development database, which the owner has marked as
- * disposable. It must never hold data worth keeping.
- * The schema is built by the real migrations and the reference seeders.
+ * Base for tests that touch the database. Every run uses its own temporary database pmm_autotest_<random>,
+ * created with the disposable marker by tests/bootstrap.php and dropped when the run ends. Before the first
+ * migrate:fresh this class verifies the environment is "testing", the name matches that pattern and the marker
+ * is present, so pmm_development (or any other database) can never be wiped by a test.
  */
 abstract class DatabaseTestCase extends TestCase
 {
@@ -41,9 +37,9 @@ abstract class DatabaseTestCase extends TestCase
         $connection = DB::connection();
         $database = $connection->getDatabaseName();
 
-        if (! app()->environment('testing') || $database !== (string) env('DB_DATABASE') || ! DisposableDatabase::isMarked($connection)) {
+        if (! app()->environment('testing') || ! preg_match('/^pmm_autotest_[a-f0-9]{8}$/', (string) $database) || ! DisposableDatabase::isMarked($connection)) {
             throw new RuntimeException(sprintf(
-                'Refusing to run database tests: "%s" (%s) is not the marked disposable test database named in phpunit.xml.',
+                'Refusing to run database tests: "%s" (%s) is not the temporary marked database created by tests/bootstrap.php.',
                 $database,
                 app()->environment(),
             ));
