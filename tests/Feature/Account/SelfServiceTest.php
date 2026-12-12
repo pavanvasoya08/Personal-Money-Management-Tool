@@ -168,6 +168,8 @@ class SelfServiceTest extends DatabaseTestCase
         $this->assertNotNull($owner->refresh()->profile_photo_path);
 
         $this->actingAs($owner)->get('/photos/'.$owner->reference)->assertOk();
+        // The header avatar shows the new photo on every page.
+        $this->actingAs($owner)->get('/my/dashboard')->assertOk()->assertSee('/photos/'.$owner->reference.'?v=', false);
         $this->actingAs($other)->get('/photos/'.$owner->reference)->assertNotFound();
 
         $this->actingAs($owner)->post('/account/profile/photo', ['photo' => UploadedFile::fake()->create('evil.php', 10, 'application/x-php')])->assertSessionHasErrors('photo');

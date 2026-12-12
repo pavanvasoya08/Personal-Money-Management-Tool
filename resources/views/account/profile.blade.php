@@ -7,7 +7,7 @@
             <x-section>
                 <div class="text-center py-2">
                     @if ($user->profile_photo_path)
-                        <img src="{{ route('profile-photo', $user->reference) }}" alt="Profile photo of {{ $user->full_name }}" class="rounded-circle object-fit-cover" width="96" height="96">
+                        <img src="{{ \App\View\AccountSummary::photoUrl($user) }}" alt="Profile photo of {{ $user->full_name }}" class="rounded-circle object-fit-cover" width="96" height="96">
                     @else
                         <x-avatar :name="$user->full_name" size="xl" />
                     @endif

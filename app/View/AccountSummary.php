@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 /**
  * The few non-financial account details the header shows for the signed-in user (name, email, account type,
- * unread notification count). Never another user's data.
+ * profile photo, unread notification count). Never another user's data.
  */
 final class AccountSummary
 {
@@ -29,10 +29,24 @@ final class AccountSummary
             'name' => $user->full_name,
             'email' => $user->email,
             'type_label' => $user->user_type?->label() ?? '',
+            'photo' => self::photoUrl($user),
             'unread_notifications' => Route::has('notifications.index') ? $user->unreadNotifications()->count() : 0,
             'notifications_url' => Route::has('notifications.index') ? route('notifications.index') : null,
             'links' => $links,
             'logout_url' => Route::has('logout') ? route('logout') : null,
         ];
+    }
+
+    /**
+     * The signed-in user's own profile photo (private route), or null. The stored path is part of the query, so a
+     * new photo is never hidden behind an older copy in the browser.
+     */
+    public static function photoUrl(User $user): ?string
+    {
+        if ($user->profile_photo_path === null || ! Route::has('profile-photo')) {
+            return null;
+        }
+
+        return route('profile-photo', ['reference' => $user->reference, 'v' => substr(sha1((string) $user->profile_photo_path), 0, 10)]);
     }
 }

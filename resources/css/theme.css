@@ -185,3 +185,6 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-select-option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
 .pmm-select-group { padding: .625rem .875rem .25rem; font-size: .75rem; font-weight: var(--pmm-fw-semibold); text-transform: uppercase; letter-spacing: .04em; color: var(--pmm-text-muted); }
 .pmm-select-empty { padding: .75rem .875rem; color: var(--pmm-text-muted); font-size: var(--pmm-fs-sm); }
+
+/* Avatar with a profile photo (header, account menu, user lists). */
+.pmm-avatar-img { display: block; object-fit: cover; padding: 0; background: var(--pmm-surface-muted); }

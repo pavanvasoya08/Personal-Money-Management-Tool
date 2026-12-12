@@ -2,13 +2,16 @@
 @props(['account'])
 <div class="dropdown">
     <button class="btn btn-plain d-flex align-items-center gap-2 px-1" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Account menu for {{ $account['name'] }}">
-        <x-avatar :name="$account['name']" />
+        <x-avatar :name="$account['name']" :photo="$account['photo'] ?? null" />
     </button>
     <ul class="dropdown-menu dropdown-menu-end" style="min-width:240px">
-        <li class="px-3 py-2">
-            <div class="fw-semibold">{{ $account['name'] }}</div>
-            <div class="fs-xs text-muted">{{ $account['email'] }}</div>
-            <div class="fs-xs text-muted">{{ $account['type_label'] }}</div>
+        <li class="px-3 py-2 d-flex align-items-center gap-2">
+            <x-avatar :name="$account['name']" :photo="$account['photo'] ?? null" />
+            <div class="min-w-0">
+                <div class="fw-semibold">{{ $account['name'] }}</div>
+                <div class="fs-xs text-muted text-truncate">{{ $account['email'] }}</div>
+                <div class="fs-xs text-muted">{{ $account['type_label'] }}</div>
+            </div>
         </li>
         @foreach ($account['links'] ?? [] as $link)
             @if ($loop->first)<li><hr class="dropdown-divider"></li>@endif
