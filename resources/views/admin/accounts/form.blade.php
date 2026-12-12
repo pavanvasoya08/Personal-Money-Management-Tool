@@ -25,6 +25,9 @@
                         <x-form.input name="mobile" type="tel" label="Mobile" :value="$account?->mobile" col="col-sm-6" placeholder="+91 98200 12345" />
                         @if ($regular && ! $account)
                             <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$roles->search('User') ?: null" placeholder="User" col="col-sm-6" />
+                        @elseif ($regular && $roles->isNotEmpty())
+                            <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$account->role_id" :placeholder="null" col="col-sm-6"
+                                help="Decides which modules they can use in their own workspace. Applies from their next page." />
                         @endif
                         <x-form.input name="date_of_birth" type="date" label="Date of birth" :value="$account?->date_of_birth?->format('Y-m-d')" col="col-sm-6" />
                         <x-form.select name="gender" label="Gender" :options="$genders" :value="$account?->gender" placeholder="Not specified" col="col-sm-6" />
