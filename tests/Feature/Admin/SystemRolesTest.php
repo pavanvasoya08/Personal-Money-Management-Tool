@@ -3,96 +3,44 @@
 namespace Tests\Feature\Admin;
 
 use App\Models\Role;
-use App\Services\Authorization\PermissionService;
-use Database\Seeders\Reference\RolePermissionSeeder;
 use Illuminate\Support\Facades\DB;
 use Tests\DatabaseTestCase;
 
 /**
- * Owner approval (12 Dec 2026): the Super Admin may change the workspace permissions of the Admin and User
- * system roles. The Super Admin role stays fixed; system roles keep their names and are never deleted.
+ * The three system roles are read-only for everyone, the Super Admin included (Matrix section C; owner
+ * confirmed 12 Dec 2026). Custom User roles stay editable.
  */
 class SystemRolesTest extends DatabaseTestCase
 {
-    /** Every own-scope key the role holds now, minus the given ones. @return list<string> */
-    private function keysWithout(string $slug, array $remove): array
+    private function permissionCount(string $slug): int
     {
-        return DB::table('role_permissions')->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
-            ->join('roles', 'roles.id', '=', 'role_permissions.role_id')->where('roles.slug', $slug)->where('permissions.scope', 'own')
-            ->whereNotIn('permissions.key', $remove)->pluck('permissions.key')->all();
+        return DB::table('role_permissions')->join('roles', 'roles.id', '=', 'role_permissions.role_id')->where('roles.slug', $slug)->count();
     }
 
-    private function roleHas(string $slug, string $key): bool
-    {
-        return DB::table('role_permissions')->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
-            ->join('roles', 'roles.id', '=', 'role_permissions.role_id')->where('roles.slug', $slug)->where('permissions.key', $key)->exists();
-    }
-
-    public function test_the_super_admin_changes_the_user_system_role(): void
+    public function test_nobody_can_change_or_delete_a_system_role(): void
     {
         $super = $this->makeUser('super_admin');
-        $user = $this->makeUser();
-        $this->assertTrue(app(PermissionService::class)->allows($user, 'transactions.delete'));
+        foreach (['regular-user', 'admin', 'super-admin'] as $slug) {
+            $before = $this->permissionCount($slug);
+            $role = Role::query()->where('slug', $slug)->sole();
 
-        $keys = $this->keysWithout('regular-user', ['transactions.delete', 'budgets.view', 'budgets.create', 'budgets.edit', 'budgets.delete', 'budgets.restore', 'budgets.perm_delete', 'budgets.export']);
-        $this->actingAs($super)->get('/admin/roles/regular-user')->assertOk()->assertSee('changes apply to every account');
-        $this->actingAs($super)->put('/admin/roles/regular-user', ['name' => 'Renamed', 'description' => 'Fixture description', 'permissions' => $keys])->assertRedirect();
+            $this->actingAs($super)->get('/admin/roles/'.$slug)->assertOk()->assertSee('its permissions are fixed');
+            $this->actingAs($super)->put('/admin/roles/'.$slug, ['name' => $role->name, 'permissions' => []])->assertSessionHasErrors('role');
+            $this->actingAs($super)->delete('/admin/roles/'.$slug)->assertSessionHasErrors('role');
 
-        $role = Role::query()->where('slug', 'regular-user')->sole();
-        $this->assertSame('Regular User', $role->name, 'A system role keeps its name.');
-        $this->assertFalse($this->roleHas('regular-user', 'transactions.delete'));
-        $this->assertFalse($this->roleHas('regular-user', 'budgets.view'));
-        $this->assertTrue($this->roleHas('regular-user', 'profile.view'), 'Self-service modules are always kept.');
-        $this->assertDatabaseHas('audit_logs', ['event' => 'role.updated', 'record_reference' => 'regular-user']);
-
-        app(PermissionService::class)->flush();
-        $this->assertFalse(app(PermissionService::class)->allows($user, 'transactions.delete'));
-        $this->assertTrue(app(PermissionService::class)->allows($user, 'transactions.view'));
-    }
-
-    public function test_the_admin_system_role_holds_workspace_permissions_only(): void
-    {
-        $super = $this->makeUser('super_admin');
-        $keys = $this->keysWithout('admin', ['notes.view', 'notes.create', 'notes.edit', 'notes.delete', 'notes.restore', 'notes.perm_delete', 'notes.export']);
-
-        $this->actingAs($super)->put('/admin/roles/admin', ['name' => 'Admin', 'permissions' => [...$keys, 'admin.users.view']])->assertSessionHasErrors('permissions');
-        $this->actingAs($super)->put('/admin/roles/admin', ['name' => 'Admin', 'permissions' => $keys])->assertRedirect();
-        $this->assertFalse($this->roleHas('admin', 'notes.view'));
-        $this->assertFalse($this->roleHas('admin', 'admin.users.view'));
-    }
-
-    public function test_the_super_admin_role_stays_fixed_and_system_roles_are_never_deleted(): void
-    {
-        $super = $this->makeUser('super_admin');
-        $before = DB::table('role_permissions')->where('role_id', $super->role_id)->count();
-
-        $this->actingAs($super)->put('/admin/roles/super-admin', ['name' => 'Super Admin', 'permissions' => []])->assertSessionHasErrors('role');
-        $this->actingAs($super)->delete('/admin/roles/regular-user')->assertSessionHasErrors('role');
-        $this->assertSame($before, DB::table('role_permissions')->where('role_id', $super->role_id)->count());
-        $this->assertDatabaseHas('roles', ['slug' => 'regular-user']);
-    }
-
-    public function test_an_admin_with_role_permissions_cannot_change_system_roles(): void
-    {
-        $super = $this->makeUser('super_admin');
-        $admin = $this->makeUser('admin');
-        foreach (DB::table('permissions')->whereIn('key', ['admin.roles.view', 'admin.roles.edit'])->pluck('id') as $id) {
-            DB::table('admin_permission_grants')->insert(['user_id' => $admin->id, 'permission_id' => $id, 'granted_by' => $super->id, 'granted_at' => now('UTC')]);
+            $this->assertSame($before, $this->permissionCount($slug), $slug);
         }
-
-        $this->actingAs($admin)->put('/admin/roles/regular-user', ['name' => 'Regular User', 'permissions' => []])->assertSessionHasErrors('role');
-        $this->assertTrue($this->roleHas('regular-user', 'transactions.delete'));
+        $this->actingAs($super)->get('/admin/roles')->assertOk()->assertDontSee('Edit permissions');
     }
 
-    public function test_seeding_again_keeps_the_super_admins_changes(): void
+    public function test_custom_roles_stay_editable_by_the_super_admin(): void
     {
         $super = $this->makeUser('super_admin');
-        $this->actingAs($super)->put('/admin/roles/regular-user', ['name' => 'Regular User', 'permissions' => $this->keysWithout('regular-user', ['notes.view', 'notes.create', 'notes.edit', 'notes.delete', 'notes.restore', 'notes.perm_delete', 'notes.export'])])->assertRedirect();
-        $this->assertFalse($this->roleHas('regular-user', 'notes.view'));
+        $this->actingAs($super)->post('/admin/roles', ['name' => 'Fixture tracker', 'permissions' => ['transactions.view', 'transactions.create']])->assertRedirect();
+        $role = Role::query()->where('name', 'Fixture tracker')->sole();
 
-        $this->seed(RolePermissionSeeder::class);
-
-        $this->assertFalse($this->roleHas('regular-user', 'notes.view'), 'A module the Super Admin switched off stays off.');
-        $this->assertTrue($this->roleHas('admin', 'notes.view'), 'Roles nobody changed are still completed by the seeder.');
+        $this->actingAs($super)->put('/admin/roles/'.$role->slug, ['name' => 'Fixture tracker', 'permissions' => ['transactions.view']])->assertRedirect();
+        $this->assertFalse($role->permissions()->where('permissions.key', 'transactions.create')->exists());
+        $this->actingAs($super)->get('/admin/roles')->assertOk()->assertSee('Edit permissions');
     }
 }

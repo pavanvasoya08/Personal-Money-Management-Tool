@@ -1,4 +1,4 @@
-{{-- Roles (I-1). The Super Admin can change the Admin and User system roles; custom roles switch personal modules off. --}}
+{{-- Roles (I-1). System roles are read-only; custom roles switch personal modules off. --}}
 <x-layouts.app title="Roles and permissions" workspace="admin">
     <x-page-header title="Roles and permissions" subtitle="Roles decide which modules a user can use in their own workspace. They never give access to anyone else's data.">
         @can('admin.roles.create')

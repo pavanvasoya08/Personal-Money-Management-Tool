@@ -1,16 +1,12 @@
 {{--
-    Create / edit a custom User role, or edit the Admin / User system role (Super Admin only). Personal
-    workspace keys only; self-service modules are always on; view is added for any action; dependencies are
-    added on save. The Super Admin role is shown read-only.
+    Create / edit a custom User role, or view a system role (read-only for everyone, the Super Admin included).
+    Personal workspace keys only; self-service modules are always on; view is added for any action;
+    dependencies are added on save.
 --}}
 @php $canEdit = ! $locked && ($role ? \Illuminate\Support\Facades\Gate::allows('admin.roles.edit') : \Illuminate\Support\Facades\Gate::allows('admin.roles.create')); @endphp
 <x-layouts.app :title="$role ? $role->displayName() : 'Create role'" workspace="admin">
     <x-page-header :title="$role ? $role->displayName() : 'Create role'" :breadcrumbs="[['label' => 'Roles and permissions', 'href' => route('admin.roles.index')], ['label' => $role?->displayName() ?? 'New']]"
-        :subtitle="$locked
-            ? ($role?->slug === 'super-admin' ? 'The Super Admin role always keeps every permission.' : 'System role: only the Super Admin can change it.')
-            : ($role?->is_system
-                ? 'System role: changes apply to every account that holds it, from their next page, and are audited.'
-                : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.')">
+        :subtitle="$locked ? 'System role: its permissions are fixed and cannot be changed. To limit what someone can do, create a custom role and assign it to them.' : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.'">
         @if ($role && ! $locked && ! $role->is_system)
             @can('admin.roles.delete')
                 <x-slot:actions><x-button variant="outline-danger" icon="bi-trash3" data-bs-toggle="modal" data-bs-target="#delete-role">Delete role</x-button></x-slot:actions>
