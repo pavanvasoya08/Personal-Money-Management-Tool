@@ -132,3 +132,17 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 }
 .nav-pills.pmm-bin-switch .nav-link { border-radius: var(--pmm-radius); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); padding: .5rem 1rem; }
 .nav-pills.pmm-bin-switch .nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
+
+/*
+ * View switch inside the list card (All … / Recycle Bin), on the left of the search and filters in one row.
+ * On narrow screens it sits on its own line above them.
+ */
+.pmm-table-top { display: flex; flex-wrap: wrap; align-items: center; }
+.pmm-table-top > .pmm-table-tabs { flex: 0 0 auto; padding: 1.25rem 0 1.25rem 1.25rem; }
+.pmm-table-top > .pmm-table-toolbar { flex: 1 1 420px; min-width: 0; }
+.pmm-table-top .pmm-bin-switch { flex-wrap: nowrap; gap: .25rem; margin: 0; }
+.pmm-table-top .pmm-bin-switch .nav-link { font-size: .9375rem; white-space: nowrap; display: inline-flex; align-items: center; min-height: var(--pmm-control-h); }
+.pmm-list-card > .pmm-card-header + .pmm-table-top > .pmm-table-tabs { padding-top: 1rem; }
+@media (max-width: 767.98px) {
+  .pmm-table-top > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; overflow-x: auto; }
+}

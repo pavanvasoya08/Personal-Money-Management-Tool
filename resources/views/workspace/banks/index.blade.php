@@ -6,9 +6,10 @@
         @endcan
     </x-page-header>
     @include('workspace.accounts._tabs')
-    @include('workspace._bin-switch', ['route' => 'workspace.banks.index', 'label' => 'All banks', 'module' => 'accounts'])
+    @include('workspace._bin-note')
 
     <x-table label="Banks" :empty="$banks->isEmpty()">
+        <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.banks.index', 'label' => 'All banks', 'module' => 'accounts'])</x-slot:tabs>
         <x-slot:toolbar><x-table.toolbar placeholder="Search bank, branch or reference…" :keep="['per_page', 'view']" /></x-slot:toolbar>
         <x-slot:head>
             <th scope="col">Bank</th><th scope="col">Reference</th><th scope="col">IFSC</th><th scope="col">Used by</th>

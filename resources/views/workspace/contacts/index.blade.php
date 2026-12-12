@@ -5,9 +5,10 @@
             <x-slot:actions><x-button :href="route('workspace.contacts.create')" icon="icon-plus">Add payee or payer</x-button></x-slot:actions>
         @endcan
     </x-page-header>
-    @include('workspace._bin-switch', ['route' => 'workspace.contacts.index', 'label' => 'All payees and payers', 'module' => 'contacts'])
+    @include('workspace._bin-note')
 
     <x-table label="Payees and payers" :empty="$contacts->isEmpty()">
+        <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.contacts.index', 'label' => 'All payees and payers', 'module' => 'contacts'])</x-slot:tabs>
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search name, phone, email or reference…" :keep="['per_page', 'view']">
                 <select name="type" class="form-select w-auto" aria-label="Type" data-auto-submit>

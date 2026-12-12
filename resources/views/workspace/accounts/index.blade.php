@@ -22,9 +22,10 @@
         </div>
     @endunless
 
-    @include('workspace._bin-switch', ['route' => 'workspace.accounts.index', 'label' => 'All accounts', 'module' => 'accounts'])
+    @include('workspace._bin-note')
 
     <x-table label="Accounts" :empty="$accounts->isEmpty()">
+        <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.accounts.index', 'label' => 'All accounts', 'module' => 'accounts'])</x-slot:tabs>
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search name or reference…" :keep="['sort', 'dir', 'per_page', 'view']">
                 <select name="type" class="form-select w-auto" aria-label="Type" data-auto-submit>

@@ -11,21 +11,20 @@
         @endcan
     </x-page-header>
 
-    @include('workspace._bin-switch', ['route' => 'workspace.reconciliations.index', 'label' => 'All reconciliations', 'module' => 'reconciliation'])
+    @include('workspace._bin-note')
 
     <x-table label="Reconciliations" :empty="$reconciliations->isEmpty()">
+        <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.reconciliations.index', 'label' => 'All reconciliations', 'module' => 'reconciliation'])</x-slot:tabs>
         <x-slot:toolbar>
-            <div class="d-flex flex-wrap gap-2 align-items-center">
-                <form method="GET" action="{{ route('workspace.reconciliations.index') }}" class="d-flex gap-2">
-                    @if ($bin)<input type="hidden" name="view" value="deleted">@endif
-                    <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
-                        <option value="">Status: All</option>
-                        <option value="in_progress" @selected($status === 'in_progress')>In progress</option>
-                        <option value="completed" @selected($status === 'completed')>Completed</option>
-                    </select>
-                    <noscript><button type="submit" class="btn btn-default">Apply</button></noscript>
-                </form>
-            </div>
+            <form method="GET" action="{{ route('workspace.reconciliations.index') }}" class="pmm-table-toolbar">
+                @if ($bin)<input type="hidden" name="view" value="deleted">@endif
+                <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
+                    <option value="">Status: All</option>
+                    <option value="in_progress" @selected($status === 'in_progress')>In progress</option>
+                    <option value="completed" @selected($status === 'completed')>Completed</option>
+                </select>
+                <noscript><button type="submit" class="btn btn-default">Apply</button></noscript>
+            </form>
         </x-slot:toolbar>
         <x-slot:head>
             <th scope="col">Account or card</th>
