@@ -13,6 +13,9 @@ use Illuminate\Support\Str;
 /** Fictional fixtures for database tests. Never real people, never real amounts. */
 trait CreatesFixtures
 {
+    /** Fictional password every fixture account gets (letters and numbers, 10+ characters). */
+    protected static string $fixturePassword = 'Fixture-pass-2026';
+
     protected function makeUser(string $type = 'regular', array $attributes = []): User
     {
         $slug = ['super_admin' => 'super-admin', 'admin' => 'admin', 'regular' => 'regular-user'][$type];
@@ -22,9 +25,15 @@ trait CreatesFixtures
             'user_type' => $type,
             'full_name' => 'Fixture '.Str::title(Str::random(5)),
             'email' => Str::lower(Str::random(12)).'@example.test',
-            'password' => Str::password(32),
+            'password' => self::$fixturePassword,
             'status' => 'active',
+            'email_verified_at' => now('UTC'),
         ])->save();
+
+        DB::table('user_settings')->insert([
+            'user_id' => $user->getKey(), 'timezone' => 'Asia/Kolkata', 'language' => 'en', 'date_format' => 'd M Y', 'fy_start_month' => 4,
+            'email_budget_alerts' => 1, 'email_goal_achieved' => 1, 'created_at' => now('UTC'), 'updated_at' => now('UTC'),
+        ]);
 
         return $user->refresh();
     }

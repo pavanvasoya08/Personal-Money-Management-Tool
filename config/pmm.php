@@ -51,6 +51,17 @@ return [
         'subscription' => App\Models\Subscription::class,
     ],
 
+    // Authentication details that are not Application Settings.
+    'auth' => [
+        // Self-service email / mobile change confirmation links (D-01).
+        'contact_change_hours' => 24,
+        // Profile photos: private disk, images only.
+        'photo_max_kb' => 2048,
+    ],
+
+    // Local testing through a tunnel (VS Code port forwarding): when set, every generated URL uses APP_URL.
+    'trusted_proxies' => env('TRUSTED_PROXIES'),
+
     // Local-only component gallery (fictional data) for visual review of the Blade components.
     'component_gallery' => env('PMM_COMPONENT_GALLERY', false),
 

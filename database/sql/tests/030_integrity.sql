@@ -170,8 +170,8 @@ CALL t_expect_ok('notifications', 'Notification dispatch row with only approved 
 
 -- Project Owner confirmations of 9 Dec 2026 (Phase 4) ---------------------------------------------------------
 SELECT GROUP_CONCAT(CONCAT(`key`, '=', `value`) ORDER BY `key`) INTO @v FROM application_settings;
-CALL t_assert('confirmations', 'Seeded settings: default timezone Asia/Kolkata, FY April, OTP 6/10/5/3/15',
-  @v = 'default_timezone="Asia/Kolkata",financial_year.default_start_month=4,otp.code_length=6,otp.max_attempts=5,otp.resend_limit=3,otp.resend_window_minutes=15,otp.validity_minutes=10', @v);
+CALL t_assert('confirmations', 'Seeded settings: default timezone Asia/Kolkata, FY April, OTP 6/10/5/3/15, password 10 chars, lock 5 / 15 min, session 120 min, remember 30 days',
+  @v = 'default_timezone="Asia/Kolkata",financial_year.default_start_month=4,otp.code_length=6,otp.max_attempts=5,otp.resend_limit=3,otp.resend_window_minutes=15,otp.validity_minutes=10,password.lock_after=5,password.lock_minutes=15,password.min_length=10,session.lifetime_minutes=120,session.remember_days=30', @v);
 SELECT COUNT(*) INTO @n FROM permissions WHERE `key` IN ('profile.edit', 'transactions.perm_delete');
 CALL t_assert('confirmations', 'Approved catalogue keys profile.edit and transactions.perm_delete exist (184 keys)', @n = 2 AND (SELECT COUNT(*) FROM permissions) = 184, NULL);
 

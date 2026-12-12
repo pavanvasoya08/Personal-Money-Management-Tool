@@ -10,6 +10,9 @@ abstract class TestCase extends BaseTestCase
     {
         parent::setUp();
 
+        // Settings are cached per process; every test starts from the database values.
+        \App\Support\AppSettings::flush();
+
         // Tests never depend on built front-end assets.
         $this->withoutVite();
     }

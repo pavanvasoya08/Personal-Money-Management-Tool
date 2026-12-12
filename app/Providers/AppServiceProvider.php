@@ -4,8 +4,21 @@ namespace App\Providers;
 
 use App\Http\Middleware\EnsureAdministrationWorkspace;
 use App\Http\Middleware\EnsurePermission;
+use App\Listeners\RecordLogout;
+use App\Listeners\RecordNotificationDispatch;
 use App\Logging\RedactSensitiveContext;
 use App\Models\User;
+use App\Policies\UserAccountPolicy;
+use App\Support\AppSettings;
+use Illuminate\Auth\Events\Logout;
+use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Http\Request;
+use Illuminate\Notifications\Events\NotificationFailed;
+use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\URL;
+use Illuminate\Validation\Rules\Password;
 use App\Services\Authorization\PermissionService;
 use App\Services\References\ReferenceAllocator;
 use App\Support\DisposableDatabase;
@@ -60,6 +73,43 @@ class AppServiceProvider extends ServiceProvider
 
             return $permissions->isCatalogueKey($ability) ? $permissions->allows($user, $ability) : null;
         });
+
+        // Behind a tunnel the forwarded request still says localhost:8000; build every URL and redirect from
+        // APP_URL (the tunnel address) instead. Only when TRUSTED_PROXIES is set (local testing).
+        if (filled(config('pmm.trusted_proxies')) && filled(config('app.url'))) {
+            URL::forceRootUrl(rtrim((string) config('app.url'), '/'));
+            if (str_starts_with((string) config('app.url'), 'https://')) {
+                URL::forceScheme('https');
+            }
+        }
+
+        // Session timeout and "Keep me signed in" duration come from Application Settings (session.lifetime_minutes,
+        // session.remember_days), so the Super Admin can change them without editing .env. Applied before the
+        // session and guard start; SESSION_LIFETIME and Laravel's default are only fallbacks.
+        if (! $this->app->runningInConsole()) {
+            try {
+                config([
+                    'session.lifetime' => max(5, AppSettings::int('session.lifetime_minutes')),
+                    // "Keep me signed in" cookie lifetime (SessionGuard reads it in minutes).
+                    'auth.guards.web.remember' => max(1, AppSettings::int('session.remember_days')) * 1440,
+                ]);
+            } catch (\Throwable) {
+                // Database not reachable yet (e.g. before the first migration): keep SESSION_LIFETIME.
+            }
+        }
+
+        // Administrative abilities on accounts (who may act on whom). Never financial access.
+        Gate::policy(User::class, UserAccountPolicy::class);
+
+        // New passwords: at least password.min_length characters (10), letters and numbers.
+        Password::defaults(fn () => Password::min(max(8, AppSettings::int('password.min_length')))->letters()->numbers());
+
+        Event::listen(Logout::class, RecordLogout::class);
+        Event::listen([NotificationSent::class, NotificationFailed::class], RecordNotificationDispatch::class);
+
+        // Code entry and resend, password-confirmed security actions and other sensitive forms.
+        RateLimiter::for('pmm-otp', fn (Request $request) => Limit::perMinute(10)->by($request->session()->getId().'|'.$request->ip()));
+        RateLimiter::for('pmm-sensitive', fn (Request $request) => Limit::perMinute(10)->by(($request->user()?->getKey() ?? 'guest').'|'.$request->ip()));
 
         // migrate:fresh / refresh / reset and db:wipe (and RefreshDatabase) only on a marked disposable database.
         if ($this->app->runningInConsole()) {

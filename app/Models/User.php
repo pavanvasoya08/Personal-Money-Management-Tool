@@ -5,6 +5,7 @@ namespace App\Models;
 use App\Enums\UserType;
 use App\Exceptions\OwnershipViolation;
 use App\Models\Concerns\BelongsToOwner;
+use App\Notifications\Security\ResetPasswordLink;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -95,6 +96,28 @@ class User extends Authenticatable
     public function devices(): HasMany
     {
         return $this->hasMany(UserDevice::class, 'user_id');
+    }
+
+    /** Forgot-password and administrator-sent reset links use PMM's email (sent synchronously, dispatch recorded). */
+    public function sendPasswordResetNotification($token): void
+    {
+        $this->notifyNow(new ResetPasswordLink($token));
+    }
+
+    public function isLocked(): bool
+    {
+        return $this->locked_until !== null && $this->locked_until->isFuture();
+    }
+
+    /** An account created by the Super Admin is activated when its owner sets a password from the welcome link. */
+    public function isActivated(): bool
+    {
+        return $this->email_verified_at !== null;
+    }
+
+    public function usesTwoFactor(): bool
+    {
+        return $this->two_factor_enabled_at !== null;
     }
 
     public function isSuperAdmin(): bool

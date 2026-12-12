@@ -236,6 +236,11 @@ INSERT IGNORE INTO `application_settings` (`key`, `value`, `updated_by`, `update
   ('otp.resend_limit', '3', NULL, UTC_TIMESTAMP()),
   ('otp.resend_window_minutes', '15', NULL, UTC_TIMESTAMP()),
   ('financial_year.default_start_month', '4', NULL, UTC_TIMESTAMP()),
-  ('default_timezone', '"Asia/Kolkata"', NULL, UTC_TIMESTAMP());
+  ('default_timezone', '"Asia/Kolkata"', NULL, UTC_TIMESTAMP()),
+  ('password.min_length', '10', NULL, UTC_TIMESTAMP()),
+  ('password.lock_after', '5', NULL, UTC_TIMESTAMP()),
+  ('password.lock_minutes', '15', NULL, UTC_TIMESTAMP()),
+  ('session.lifetime_minutes', '120', NULL, UTC_TIMESTAMP()),
+  ('session.remember_days', '30', NULL, UTC_TIMESTAMP());
 
 COMMIT;

@@ -248,6 +248,14 @@ final class Catalogue
             'otp.resend_window_minutes' => '15',
             'financial_year.default_start_month' => '4',
             'default_timezone' => '"Asia/Kolkata"',
+            // Password and lockout policy (Phase 2 design; lockout values confirmed by the Project Owner, 12 Dec 2026).
+            'password.min_length' => '10',
+            'password.lock_after' => '5',
+            'password.lock_minutes' => '15',
+            // Session timeout in minutes of inactivity (Matrix: Application settings, session lifetime).
+            'session.lifetime_minutes' => '120',
+            // "Keep me signed in" duration in days (Project Owner, 12 Dec 2026).
+            'session.remember_days' => '30',
         ];
     }
 }
