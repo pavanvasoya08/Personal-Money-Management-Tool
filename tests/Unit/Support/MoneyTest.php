@@ -53,4 +53,31 @@ class MoneyTest extends TestCase
             }
         }
     }
+
+    public function test_exact_subtraction_negation_and_percentages(): void
+    {
+        $this->assertSame('104999.45', Money::subtract('150000.00', '45000.55'));
+        $this->assertSame('-150.10', Money::subtract('100', '250.10'));
+        $this->assertSame('0.00', Money::subtract('0.10', '0.1'));
+        $this->assertSame('250.50', Money::negate('-250.5'));
+        $this->assertSame('-250.50', Money::negate('250.50'));
+        $this->assertSame('0.00', Money::negate('0'));
+        $this->assertSame(30, Money::percentOf('45000.00', '150000.00'));
+        $this->assertSame(0, Money::percentOf('-5.00', '100.00'));
+        $this->assertSame(0, Money::percentOf('5.00', '0.00'));
+        $this->assertSame(133, Money::percentOf('200.00', '150.00'));
+    }
+
+    public function test_form_amounts_are_cleaned_but_never_converted_to_float(): void
+    {
+        $this->assertSame('123456.50', \App\Support\MoneyInput::clean(' ₹1,23,456.50 '));
+        $this->assertSame('-250', \App\Support\MoneyInput::clean('−250'));
+        $this->assertNull(\App\Support\MoneyInput::clean('  '));
+        $this->assertMatchesRegularExpression(\App\Support\MoneyInput::POSITIVE, '0.01');
+        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '0.00');
+        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '00');
+        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '1.234');
+        $this->assertDoesNotMatchRegularExpression(\App\Support\MoneyInput::POSITIVE, '12345678901234');
+        $this->assertMatchesRegularExpression(\App\Support\MoneyInput::SIGNED, '-9999999999999.99');
+    }
 }
