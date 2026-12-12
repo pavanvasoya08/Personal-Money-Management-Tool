@@ -65,6 +65,15 @@ return [
             'replace_placeholders' => true,
         ],
 
+        // LOCAL ONLY: the "inbox" for MAIL_MAILER=log. Emails (including sign-in codes and password links meant
+        // for the recipient) are written here instead of being sent, so they never reach laravel.log. Never use
+        // MAIL_MAILER=log outside local development.
+        'mail-preview' => [
+            'driver' => 'single',
+            'path' => storage_path('logs/mail-preview.log'),
+            'level' => 'debug',
+        ],
+
         'daily' => [
             'driver' => 'daily',
             'path' => storage_path('logs/laravel.log'),
