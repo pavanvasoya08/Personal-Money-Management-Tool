@@ -1,8 +1,10 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+| Scheduled jobs. Locally run `php artisan schedule:work`; the production scheduler is deferred (D-19).
+*/
+
+// Retention of Phase 5 security and notification records (D-02, U-4, N-7).
+Schedule::command('pmm:prune-security-records')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
