@@ -12,6 +12,8 @@ use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Services\Finance\PeriodTotals;
+use App\Services\Finance\PossibleDuplicate;
+use App\Services\Finance\ReconciliationStatus;
 use App\Services\Finance\TransactionManager;
 use App\Services\Finance\TransactionTypeRules;
 use App\Support\MoneyInput;
@@ -25,7 +27,10 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Income, expense and transfer transactions (TXN), permission transactions.*. */
+/**
+ * Income, expense, transfer and refund transactions (TXN), permission transactions.*: splits, refunds,
+ * duplicate warnings and correction history (Phase 7) are part of the same module and keys.
+ */
 class TransactionsController extends Controller
 {
     use HandlesFinanceRecords;
@@ -54,46 +59,87 @@ class TransactionsController extends Controller
         ] + $this->filterOptions($user));
     }
 
-    public function show(Request $request, string $reference): View
+    public function show(Request $request, TransactionManager $transactions, ReconciliationStatus $reconciled, string $reference): View
     {
         $transaction = $this->owned($request, Transaction::class, $reference);
-        $transaction->load(self::relations());
+        $transaction->load(self::relations() + [
+            'refundOf' => fn ($q) => $q->withTrashed(),
+            'refunds' => fn ($q) => $q->withTrashed()->orderBy('occurred_at'),
+        ]);
 
-        return view('workspace.transactions.show', ['transaction' => $transaction]);
+        return view('workspace.transactions.show', [
+            'transaction' => $transaction,
+            'refundState' => $transaction->type->value === 'expense' ? $transactions->refundState($transaction) : null,
+            'corrections' => DB::table('transaction_corrections')->where('user_id', $request->user()->getKey())
+                ->where('transaction_id', $transaction->getKey())->orderByDesc('created_at')->orderByDesc('id')->get(),
+            'reconciled' => $reconciled->of($request->user(), $transaction),
+        ]);
     }
 
-    public function create(Request $request): View
+    public function create(Request $request, TransactionManager $transactions): View
     {
         $user = $request->user();
         $tz = $this->tz($user);
+        $now = (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('Y-m-d\TH:i');
+
+        // A refund starts from the expense it refunds (TXN-… in ?refund_of).
+        if (is_string($request->query('refund_of'))) {
+            $original = $this->owned($request, Transaction::class, $request->query('refund_of'));
+            abort_unless($original->type->value === 'expense' && $original->status->value === 'completed', 404);
+            $original->load(self::relations());
+            $state = $transactions->refundState($original);
+
+            return view('workspace.transactions.form', [
+                'transaction' => null,
+                'original' => $original,
+                'refundState' => $state,
+                'values' => [
+                    'type' => 'refund', 'status' => 'completed', 'occurred_at' => max($now, UserTime::toLocal($original->occurred_at, $tz)->format('Y-m-d\TH:i')),
+                    'holding' => $this->holdingValue($original), 'amount' => $state['refundable'], 'contact_id' => $original->contact_id,
+                    'payment_method_id' => $original->payment_method_id, 'description' => 'Refund: '.($original->description ?: $original->reference),
+                    'split' => false, 'splits' => [],
+                ],
+            ] + $this->formOptions($user, null));
+        }
+
         $type = in_array($request->query('type'), TransactionTypeRules::PHASE_TYPES, true) ? (string) $request->query('type') : 'expense';
         $holding = is_string($request->query('holding')) ? $request->query('holding') : null;
 
         return view('workspace.transactions.form', [
             'transaction' => null,
+            'original' => null,
             'values' => [
-                'type' => $type, 'status' => 'completed', 'occurred_at' => (new DateTimeImmutable('now', new DateTimeZone($tz)))->format('Y-m-d\TH:i'),
+                'type' => $type, 'status' => 'completed', 'occurred_at' => $now,
                 'holding' => $type !== 'transfer' ? $holding : null, 'from' => $type === 'transfer' ? $holding : null,
+                'split' => false, 'splits' => [],
             ],
         ] + $this->formOptions($user, null));
     }
 
     public function store(Request $request, TransactionManager $transactions): RedirectResponse
     {
-        $this->cleanAmounts($request, ['amount']);
+        $this->cleanTransactionAmounts($request);
         $data = $request->validate($this->rules(), $this->messages());
 
-        return $this->attempt(fn () => $transactions->create($request->user(), $data), function (Transaction $transaction) use ($request) {
-            $title = ucfirst($transaction->type->value).' saved';
-            if ($request->input('after') === 'another') {
-                return $this->done('workspace.transactions.create', ['type' => $transaction->type->value], $title, $transaction->reference.' was saved. Add the next one.');
-            }
+        try {
+            return $this->attempt(fn () => $transactions->create($request->user(), $data), function (Transaction $transaction) use ($request) {
+                $title = ucfirst($transaction->type->value).' saved';
+                if ($transaction->type->value === 'refund') {
+                    return $this->done('workspace.transactions.show', $transaction->reference, $title, $transaction->reference.' was saved against the expense.');
+                }
+                if ($request->input('after') === 'another') {
+                    return $this->done('workspace.transactions.create', ['type' => $transaction->type->value], $title, $transaction->reference.' was saved. Add the next one.');
+                }
 
-            return $this->done('workspace.transactions.show', $transaction->reference, $title, $transaction->reference.' was saved.');
-        });
+                return $this->done('workspace.transactions.show', $transaction->reference, $title, $transaction->reference.' was saved.');
+            });
+        } catch (PossibleDuplicate $e) {
+            // A warning, never a block: the form shows the matches and offers "Save anyway".
+            return back()->withInput()->with('duplicates', $e->matches);
+        }
     }
 
-    public function edit(Request $request, string $reference): View
+    public function edit(Request $request, TransactionManager $transactions, ReconciliationStatus $reconciled, string $reference): View
     {
         $user = $request->user();
         $transaction = $this->owned($request, Transaction::class, $reference, 'update');
@@ -101,25 +147,33 @@ class TransactionsController extends Controller
             'type' => $transaction->type->value, 'status' => $transaction->status->value,
             'occurred_at' => UserTime::toLocal($transaction->occurred_at, $this->tz($user))->format('Y-m-d\TH:i'),
             'holding' => null, 'from' => null, 'to' => null,
+            'split' => (bool) $transaction->is_split,
+            'splits' => $transaction->is_split ? DB::table('transaction_splits')->where('user_id', $user->getKey())->where('transaction_id', $transaction->getKey())
+                ->orderBy('created_at')->orderBy('id')->get(['category_id', 'amount', 'note'])->map(fn ($s) => (array) $s)->all() : [],
         ];
         if ($transaction->type->value === 'transfer') {
             $values['from'] = 'account:'.$transaction->source_account_id;
             $values['to'] = $transaction->destination_account_id ? 'account:'.$transaction->destination_account_id : 'card:'.$transaction->destination_card_id;
         } else {
-            $values['holding'] = match (true) {
-                (bool) $transaction->debit_card_id => 'card:'.$transaction->debit_card_id,
-                (bool) $transaction->source_card_id => 'card:'.$transaction->source_card_id,
-                default => 'account:'.$transaction->source_account_id,
-            };
+            $values['holding'] = $this->holdingValue($transaction);
+        }
+        $original = null;
+        $refundState = null;
+        if ($transaction->type->value === 'refund') {
+            $original = Transaction::withTrashed()->ownedBy($user)->with(self::relations())->findOrFail($transaction->refund_of_transaction_id);
+            $refundState = $transactions->refundState($original);
         }
 
-        return view('workspace.transactions.form', ['transaction' => $transaction, 'values' => $values] + $this->formOptions($user, $transaction));
+        return view('workspace.transactions.form', [
+            'transaction' => $transaction, 'values' => $values, 'original' => $original, 'refundState' => $refundState,
+            'reconciled' => $reconciled->of($user, $transaction),
+        ] + $this->formOptions($user, $transaction));
     }
 
     public function update(Request $request, TransactionManager $transactions, string $reference): RedirectResponse
     {
         $transaction = $this->owned($request, Transaction::class, $reference, 'update');
-        $this->cleanAmounts($request, ['amount']);
+        $this->cleanTransactionAmounts($request);
         $data = $request->validate($this->rules(), $this->messages());
 
         return $this->attempt(fn () => $transactions->update($request->user(), $transaction, $data),
@@ -154,7 +208,7 @@ class TransactionsController extends Controller
     public static function relations(): array
     {
         return [
-            'category.parent', 'paymentMethod',
+            'category.parent', 'paymentMethod', 'splits.category.parent',
             'contact' => fn ($q) => $q->withTrashed(),
             'sourceAccount' => fn ($q) => $q->withTrashed(), 'destinationAccount' => fn ($q) => $q->withTrashed(),
             'sourceCard' => fn ($q) => $q->withTrashed(), 'debitCard' => fn ($q) => $q->withTrashed(), 'destinationCard' => fn ($q) => $q->withTrashed(),
@@ -171,7 +225,7 @@ class TransactionsController extends Controller
 
         $filters = [
             'q' => is_string($request->query('q')) && trim($request->query('q')) !== '' ? trim($request->query('q')) : null,
-            'type' => in_array($request->query('type'), TransactionTypeRules::PHASE_TYPES, true) ? $request->query('type') : null,
+            'type' => in_array($request->query('type'), TransactionTypeRules::LIST_TYPES, true) ? $request->query('type') : null,
             'status' => array_key_exists((string) $request->query('status'), TransactionTypeRules::STATUSES) ? $request->query('status') : null,
             'holding' => is_string($request->query('holding')) && preg_match('/^(account|card):[0-9A-Za-z]{26}$/', $request->query('holding')) ? $request->query('holding') : null,
             'category' => $id('category'),
@@ -193,9 +247,12 @@ class TransactionsController extends Controller
                     ? $q->where(fn ($w) => $w->where('source_account_id', $holdingId)->orWhere('destination_account_id', $holdingId))
                     : $q->where(fn ($w) => $w->where('source_card_id', $holdingId)->orWhere('destination_card_id', $holdingId)->orWhere('debit_card_id', $holdingId));
             })
-            // A main category also matches its subcategories.
-            ->when($filters['category'], fn ($q, $category) => $q->where(fn ($w) => $w->where('category_id', $category)
-                ->orWhereIn('category_id', Category::withTrashed()->ownedBy($user)->where('parent_id', $category)->select('id'))))
+            // A main category also matches its subcategories, and a split matches through its parts.
+            ->when($filters['category'], function ($q, $category) use ($user): void {
+                $ids = Category::withTrashed()->ownedBy($user)->where('parent_id', $category)->pluck('id')->push($category)->all();
+                $q->where(fn ($w) => $w->whereIn('category_id', $ids)
+                    ->orWhereIn('id', DB::table('transaction_splits')->where('user_id', $user->getKey())->whereIn('category_id', $ids)->select('transaction_id')));
+            })
             ->when($filters['contact'], fn ($q, $contact) => $q->where('contact_id', $contact))
             ->when($filters['method'], fn ($q, $method) => $q->where('payment_method_id', $method))
             ->when($filters['from'], fn ($q, $from) => $q->where('occurred_at', '>=', UserTime::localDayStartUtc($from, $tz)->format('Y-m-d H:i:s')))
@@ -281,6 +338,27 @@ class TransactionsController extends Controller
         return $options;
     }
 
+    /** The form value of an income, expense or refund's account or card (a debit card spend shows the card). */
+    private function holdingValue(Transaction $transaction): string
+    {
+        return match (true) {
+            (bool) $transaction->debit_card_id => 'card:'.$transaction->debit_card_id,
+            (bool) $transaction->source_card_id => 'card:'.$transaction->source_card_id,
+            default => 'account:'.$transaction->source_account_id,
+        };
+    }
+
+    /** Strip ₹, grouping commas and spaces from the amount and each split amount. */
+    private function cleanTransactionAmounts(Request $request): void
+    {
+        $this->cleanAmounts($request, ['amount']);
+        if (is_array($request->input('splits'))) {
+            $request->merge(['splits' => array_map(fn ($row) => is_array($row)
+                ? ['amount' => MoneyInput::clean($row['amount'] ?? null)] + $row
+                : $row, $request->input('splits'))]);
+        }
+    }
+
     private function tz(User $user): string
     {
         return (string) (DB::table('user_settings')->where('user_id', $user->getKey())->value('timezone') ?: config('pmm.default_user_timezone'));
@@ -290,14 +368,21 @@ class TransactionsController extends Controller
     private function rules(): array
     {
         return [
-            'type' => ['required', Rule::in(TransactionTypeRules::PHASE_TYPES)],
+            'type' => ['required', Rule::in([...TransactionTypeRules::PHASE_TYPES, 'refund'])],
+            'refund_of' => ['nullable', 'required_if:type,refund', 'string', 'max:20'],
+            'split' => ['nullable', 'boolean'],
+            'splits' => ['nullable', 'array', 'max:40'],
+            'splits.*.category_id' => ['nullable', 'string', 'max:26'],
+            'splits.*.amount' => ['nullable', 'string', 'max:20'],
+            'splits.*.note' => ['nullable', 'string', 'max:255'],
+            'confirm_duplicate' => ['nullable', 'boolean'],
             'status' => ['required', Rule::in(array_keys(TransactionTypeRules::STATUSES))],
             'occurred_at' => ['required', 'date_format:Y-m-d\TH:i', 'after_or_equal:1900-01-01', 'before_or_equal:2999-12-31'],
             'amount' => ['required', 'regex:'.MoneyInput::POSITIVE],
             'holding' => ['nullable', 'required_unless:type,transfer', 'string', 'max:40'],
             'from' => ['nullable', 'required_if:type,transfer', 'string', 'max:40'],
             'to' => ['nullable', 'required_if:type,transfer', 'string', 'max:40'],
-            'category_id' => ['nullable', 'required_unless:type,transfer', 'string', 'size:26'],
+            'category_id' => ['nullable', Rule::requiredIf(fn () => in_array(request('type'), ['income', 'expense'], true) && ! request()->boolean('split')), 'string', 'size:26'],
             'contact_id' => ['nullable', 'string', 'size:26'],
             'payment_method_id' => ['nullable', 'string', 'size:26'],
             'description' => ['nullable', 'string', 'max:255'],
@@ -316,7 +401,8 @@ class TransactionsController extends Controller
             'holding.required_unless' => 'Choose the account or card.',
             'from.required_if' => 'Choose the account the money leaves.',
             'to.required_if' => 'Choose where the money goes.',
-            'category_id.required_unless' => 'Choose a category.',
+            'category_id.required' => 'Choose a category, or split the amount across categories.',
+            'refund_of.required_if' => 'A refund is recorded from the expense it refunds.',
         ];
     }
 }

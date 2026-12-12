@@ -6,6 +6,7 @@
             @if ($account->status === 'active')
                 @can('transactions.create')<x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'account:'.$account->id])" icon="icon-plus">Add transaction</x-button>@endcan
             @endif
+            @can('reconciliation.create')<x-button :href="route('workspace.reconciliations.create', ['holding' => 'account:'.$account->id])" variant="default" icon="icon-square-check">Reconcile</x-button>@endcan
             @can('accounts.edit')<x-button :href="route('workspace.accounts.edit', $account->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
         </x-slot:actions>
     </x-page-header>

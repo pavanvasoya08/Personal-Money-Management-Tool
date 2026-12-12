@@ -73,7 +73,9 @@ class TransactionRulesTest extends DatabaseTestCase
             $this->actingAs($user)->post('/my/transactions', $this->form(['amount' => $bad, 'holding' => 'account:'.$a->id, 'category_id' => $food->id]))->assertSessionHasErrors('amount');
         }
         $this->actingAs($user)->post('/my/transactions', $this->form(['holding' => 'account:'.$a->id]))->assertSessionHasErrors('category_id');
-        $this->actingAs($user)->post('/my/transactions', $this->form(['type' => 'refund', 'holding' => 'account:'.$a->id, 'category_id' => $food->id]))->assertSessionHasErrors('type');
+        // A refund is recorded from the expense it refunds; without one it is refused.
+        $this->actingAs($user)->post('/my/transactions', $this->form(['type' => 'refund', 'holding' => 'account:'.$a->id, 'category_id' => $food->id]))->assertSessionHasErrors('refund_of');
+        $this->actingAs($user)->post('/my/transactions', $this->form(['type' => 'obligation_out', 'holding' => 'account:'.$a->id, 'category_id' => $food->id]))->assertSessionHasErrors('type');
         $this->actingAs($user)->post('/my/transactions', $this->form(['type' => 'transfer']))->assertSessionHasErrors(['from', 'to']);
         $this->assertSame(0, Transaction::query()->ownedBy($user)->count());
     }

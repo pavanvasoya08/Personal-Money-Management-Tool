@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 /**
  * Nightly retention for the records Phase 5 owns (D-02, U-4, N-7):
  *   one-time codes and email/mobile change requests  30 days after completion, invalidation or expiry
- *   login history 2 years · activity history 5 years · audit history 8 years
+ *   login history 2 years · activity history 5 years · audit history and transaction correction history 8 years
  *   notification dispatch records 1 year · read Dashboard Notifications 90 days (unread ones are kept)
  * Active verification requests are never deleted early (retention_from is their future expiry). Deleting
  * temporary records never removes the related login, activity or audit events.
@@ -31,6 +31,7 @@ class PruneSecurityRecords extends Command
             'login_histories' => ['created_at', $now->copy()->subYears(2)],
             'activity_logs' => ['created_at', $now->copy()->subYears(5)],
             'audit_logs' => ['created_at', $now->copy()->subYears(8)],
+            'transaction_corrections' => ['created_at', $now->copy()->subYears(8)],
             'notification_dispatches' => ['created_at', $now->copy()->subYear()],
         ];
 

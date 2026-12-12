@@ -3,7 +3,7 @@
     user's timezone; transfers never count as either. The list is filtered and sorted on the server.
 --}}
 <x-layouts.app title="Transactions">
-    <x-page-header title="Transactions" subtitle="Income, expenses and transfers. Only completed entries change balances and totals.">
+    <x-page-header title="Transactions" subtitle="Income, expenses, transfers and refunds. Only completed entries change balances and totals.">
         @can('transactions.create')
             <x-slot:actions>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
@@ -16,7 +16,7 @@
     @unless ($bin)
         <div class="row g-3 mb-3">
             <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' : 'Net of refunds' }}</x-slot:foot></x-stat-card></div>
             <div class="col-6 col-xl-3"><x-stat-card label="Net this month" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
             <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>This month, not counted yet</x-slot:foot></x-stat-card></div>
         </div>
@@ -29,14 +29,15 @@
             <x-table.toolbar placeholder="Search description, notes or reference…" :keep="['sort', 'dir', 'per_page', 'view', 'holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max']">
                 <select name="type" class="form-select w-auto" aria-label="Type" data-auto-submit>
                     <option value="">Type: All</option>
-                    @foreach (\App\Services\Finance\TransactionTypeRules::PHASE_TYPES as $type)
+                    @foreach (\App\Services\Finance\TransactionTypeRules::LIST_TYPES as $type)
                         <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ ucfirst($type) }}</option>
                     @endforeach
                 </select>
                 <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
                     <option value="">Status: All</option>
-                    <option value="completed" @selected($filters['status'] === 'completed')>Completed</option>
-                    <option value="pending" @selected($filters['status'] === 'pending')>Pending</option>
+                    @foreach (array_keys(\App\Services\Finance\TransactionTypeRules::STATUSES) as $status)
+                        <option value="{{ $status }}" @selected($filters['status'] === $status)>{{ ucfirst($status) }}</option>
+                    @endforeach
                 </select>
                 <button type="button" class="btn btn-default" data-bs-toggle="offcanvas" data-bs-target="#txn-filters">
                     <i class="icon-sliders-horizontal" aria-hidden="true"></i><span>More filters</span>

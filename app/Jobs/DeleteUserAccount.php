@@ -19,8 +19,8 @@ use Illuminate\Support\Facades\Storage;
  *
  * Phase 5 scope: the account, its settings, devices, sessions, pending verifications, grants, notifications,
  * dispatch records and profile photo are removed; history rows are redacted by pmm_redact_user_history and
- * kept for their retention periods (event, user reference, time). Phase 6 records (accounts, banks, cards,
- * payees and payers, categories, transactions) are deleted with the account. For modules whose clean-up is
+ * kept for their retention periods (event, user reference, time). Phase 6 and 7 records (accounts, banks,
+ * cards, payees and payers, categories, transactions, split rows, reconciliations) are deleted with the account. For modules whose clean-up is
  * not built yet, while the account still owns any of their records the job stops without deleting anything
  * and records user.deletion_blocked, so no financial data is ever orphaned or exposed. Each later phase moves
  * its tables from self::WORKSPACE_TABLES to the clean-up before the account row is removed.
@@ -36,18 +36,20 @@ class DeleteUserAccount implements ShouldQueue
      * them, deletion stops (Schema, class A/B/C financial and personal records).
      */
     public const WORKSPACE_TABLES = [
-        'tags', 'taggables', 'transaction_splits',
+        'tags', 'taggables',
         'loans', 'emis', 'emi_installments', 'subscriptions', 'subscription_charges', 'recurring_rules', 'recurring_occurrences',
-        'obligation_payments', 'budgets', 'budget_lines', 'budget_period_results', 'goals', 'goal_contributions', 'reconciliations',
-        'reconciliation_items', 'financial_snapshots', 'what_if_scenarios', 'note_categories', 'notes', 'note_links', 'attachments',
+        'obligation_payments', 'budgets', 'budget_lines', 'budget_period_results', 'goals', 'goal_contributions',
+        'financial_snapshots', 'what_if_scenarios', 'note_categories', 'notes', 'note_links', 'attachments',
         'reminders', 'exports',
     ];
 
     /**
-     * Phase 6 records removed with the account, in foreign-key order (children first): transactions, then cards
-     * (debit cards point at accounts), accounts, banks, payees and payers, then subcategories before categories.
+     * Phase 6 and 7 records removed with the account, in foreign-key order (children first): reconciliations
+     * (their ticked items cascade), split rows, transactions (refunds before the expenses they point to), then
+     * cards (debit cards point at accounts), accounts, banks, payees and payers, then subcategories before
+     * categories. Correction history is kept and redacted with the other history rows.
      */
-    public const PURGED_TABLES = ['transactions', 'cards', 'accounts', 'bank_institutions', 'contacts', 'categories'];
+    public const PURGED_TABLES = ['reconciliation_items', 'reconciliations', 'transaction_splits', 'transactions', 'cards', 'accounts', 'bank_institutions', 'contacts', 'categories'];
 
     public function __construct(public readonly string $userId, public readonly ?string $actorId) {}
 
@@ -86,6 +88,9 @@ class DeleteUserAccount implements ShouldQueue
             foreach (self::PURGED_TABLES as $table) {
                 if ($table === 'categories') {
                     DB::table('categories')->where('user_id', $id)->whereNotNull('parent_id')->delete();
+                }
+                if ($table === 'transactions') {
+                    DB::table('transactions')->where('user_id', $id)->whereNotNull('refund_of_transaction_id')->delete();
                 }
                 DB::table($table)->where('user_id', $id)->delete();
             }
