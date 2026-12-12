@@ -12,6 +12,7 @@ body {
 a { color: var(--pmm-primary); text-decoration: none; }
 a:hover { color: var(--pmm-primary-hover); }
 :focus-visible { outline: none; box-shadow: var(--pmm-focus-ring) !important; border-radius: var(--pmm-radius-sm); }
+.visually-hidden { display: none !important; }
 .visually-hidden-focusable:focus { position: fixed !important; top: .5rem; left: .5rem; z-index: 2000; background: var(--pmm-surface); padding: .5rem 1rem; }
 .text-muted, .pmm-muted { color: var(--pmm-text-muted) !important; }
 .fw-medium { font-weight: var(--pmm-fw-medium) !important; }
@@ -164,7 +165,7 @@ a:hover { color: var(--pmm-primary-hover); }
 .pmm-required { color: var(--pmm-danger-text); margin-left: .125rem; }
 .form-control, .form-select {
   min-height: var(--pmm-control-h); font-size: var(--pmm-fs-base); color: var(--pmm-text);
-  background-color: var(--pmm-surface-muted); border: 1px solid transparent; border-radius: var(--pmm-radius);
+  background-color: var(--pmm-app-bg); border: 1px solid transparent; border-radius: var(--pmm-radius);
   transition: border-color var(--pmm-transition-fast), box-shadow var(--pmm-transition-fast), background-color var(--pmm-transition-fast);
 }
 .form-control::placeholder { color: var(--pmm-placeholder); }

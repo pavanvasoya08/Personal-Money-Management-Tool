@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Http\Controllers\Admin\SettingsController;
 use App\Support\AppSettings;
 use Illuminate\Support\Facades\DB;
 use Tests\DatabaseTestCase;
@@ -11,7 +12,7 @@ class SettingsTest extends DatabaseTestCase
     private function payload(array $overrides = []): array
     {
         $values = [];
-        foreach (array_keys(\App\Http\Controllers\Admin\SettingsController::EDITABLE) as $key) {
+        foreach (array_keys(SettingsController::EDITABLE) as $key) {
             $values[str_replace('.', '__', $key)] = AppSettings::get($key);
         }
 

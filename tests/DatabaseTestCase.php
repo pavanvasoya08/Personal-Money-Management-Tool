@@ -15,10 +15,10 @@ use RuntimeException;
  */
 abstract class DatabaseTestCase extends TestCase
 {
+    use CreatesFixtures;
     use RefreshDatabase {
         refreshTestDatabase as protected baseRefreshTestDatabase;
     }
-    use CreatesFixtures;
 
     /** Seed the system reference data (DatabaseSeeder) after migrating. */
     protected bool $seed = true;

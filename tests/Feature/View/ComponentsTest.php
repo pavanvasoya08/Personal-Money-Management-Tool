@@ -26,7 +26,7 @@ class ComponentsTest extends TestCase
 
     public function test_status_and_type_badges_never_rely_on_colour_alone(): void
     {
-        $this->blade('<x-txn-type-badge type="expense" />')->assertSee('Expense')->assertSee('bi-', false);
+        $this->blade('<x-txn-type-badge type="expense" />')->assertSee('Expense')->assertSee('icon-', false);
         $this->blade('<x-status-badge status="overdue" />')->assertSee('Overdue');
     }
 

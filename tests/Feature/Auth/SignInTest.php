@@ -121,6 +121,8 @@ class SignInTest extends DatabaseTestCase
         $this->actingAs($user)->get('/my/dashboard')->assertOk();
 
         DB::table('users')->where('id', $user->id)->update(['status' => 'inactive']);
+        // A real request loads the account fresh from the database; the test's signed-in instance must too.
+        $user->refresh();
 
         $this->get('/my/dashboard')->assertRedirect(route('login'));
         $this->assertGuest();

@@ -30,7 +30,7 @@
   --pmm-fs-base: 0.875rem;   /* 14px  body */
   --pmm-fs-md: 1rem;         /* 16px  section headings */
   --pmm-fs-lg: 1.125rem;     /* 18px  card titles */
-  --pmm-fs-xl: 1.375rem;     /* 22px  page headings */
+  --pmm-fs-xl: 1.5rem;       /* 24px  page headings */
   --pmm-fs-metric: 1.5rem;   /* 24px  dashboard metrics */
   --pmm-fs-display: 1.75rem; /* 28px  auth headings */
   --pmm-fw-regular: 400;
@@ -41,11 +41,11 @@
   --pmm-lh-base: 1.5;
 
   /* Brand and semantic colours */
-  --pmm-primary: #2563eb;
-  --pmm-primary-hover: #1d4ed8;
-  --pmm-primary-active: #1e40af;
-  --pmm-primary-subtle: #eff6ff;
-  --pmm-primary-border: #bfdbfe;
+  --pmm-primary: #2a85ff;
+  --pmm-primary-hover: #1f74e8;
+  --pmm-primary-active: #1a63c7;
+  --pmm-primary-subtle: #eaf3ff;
+  --pmm-primary-border: #bcd9ff;
   --pmm-secondary: #64748b;
   --pmm-secondary-subtle: #f1f5f9;
   --pmm-success: #059669;
@@ -62,7 +62,7 @@
   --pmm-info-subtle: #f0f9ff;
 
   /* Surfaces and text */
-  --pmm-app-bg: #f5f6f8;
+  --pmm-app-bg: #f5f5f5;
   --pmm-sidebar-bg: #ffffff;
   --pmm-header-bg: #ffffff;
   --pmm-surface: #ffffff;
@@ -72,14 +72,15 @@
   --pmm-text-secondary: #374151;
   --pmm-text-muted: #6b7280;
   --pmm-text-inverse: #ffffff;
+  --pmm-icon-stroke: 1.5;   /* Lucide icon line thickness (default Lucide is 2; try 1.25 to 2) */
   --pmm-border: #e5e7eb;
   --pmm-border-strong: #d1d5db;
 
   /* Interaction states */
   --pmm-hover-bg: #f3f4f6;
-  --pmm-active-bg: #eff6ff;
-  --pmm-active-text: #1d4ed8;
-  --pmm-focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.28);
+  --pmm-active-bg: #eaf3ff;
+  --pmm-active-text: #2a85ff;
+  --pmm-focus-ring: 0 0 0 3px rgba(42, 133, 255, 0.25);
   --pmm-disabled-bg: #f3f4f6;
   --pmm-disabled-text: #9ca3af;
   --pmm-scrim: rgba(17, 24, 39, 0.45);
@@ -103,7 +104,7 @@
   --pmm-due-soon: #b45309;
 
   /* Chart palette */
-  --pmm-chart-1: #2563eb;
+  --pmm-chart-1: #2a85ff;
   --pmm-chart-2: #10b981;
   --pmm-chart-3: #f59e0b;
   --pmm-chart-4: #ef4444;
@@ -121,24 +122,24 @@
   --pmm-space-5: 1.25rem;
   --pmm-space-6: 1.5rem;
   --pmm-space-8: 2rem;
-  --pmm-page-pad-x: 1.5rem;
+  --pmm-page-pad-x: 2rem;
   --pmm-page-pad-y: 1.5rem;
 
   /* Shape and depth */
-  --pmm-radius-sm: 6px;
-  --pmm-radius: 8px;
-  --pmm-radius-lg: 12px;
+  --pmm-radius-sm: 8px;
+  --pmm-radius: 12px;
+  --pmm-radius-lg: 16px;
   --pmm-radius-pill: 999px;
   --pmm-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
   --pmm-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);
   --pmm-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14);
 
   /* Component sizes */
-  --pmm-control-h: 2.5rem;     /* 40px */
-  --pmm-control-h-sm: 2rem;    /* 32px */
-  --pmm-control-h-lg: 3rem;    /* 48px */
+  --pmm-control-h: 3rem;       /* 48px, as in the reference UI */
+  --pmm-control-h-sm: 2.25rem; /* 36px */
+  --pmm-control-h-lg: 3.25rem; /* 52px */
   --pmm-touch-target: 2.75rem; /* 44px on touch screens */
-  --pmm-sidebar-w: 264px;
+  --pmm-sidebar-w: 290px;
   --pmm-sidebar-w-collapsed: 76px;
   --pmm-header-h: 64px;
 
@@ -167,15 +168,15 @@
   --bs-border-radius-lg: var(--pmm-radius-lg);
   --bs-border-radius-sm: var(--pmm-radius-sm);
   --bs-primary: var(--pmm-primary);
-  --bs-primary-rgb: 37, 99, 235;
+  --bs-primary-rgb: 42, 133, 255;
   --bs-success: var(--pmm-success);
   --bs-danger: var(--pmm-danger);
   --bs-warning: var(--pmm-warning);
   --bs-info: var(--pmm-info);
   --bs-link-color: var(--pmm-primary);
-  --bs-link-color-rgb: 37, 99, 235;
+  --bs-link-color-rgb: 42, 133, 255;
   --bs-link-hover-color: var(--pmm-primary-hover);
-  --bs-focus-ring-color: rgba(37, 99, 235, 0.28);
+  --bs-focus-ring-color: rgba(42, 133, 255, 0.25);
   --bs-emphasis-color: var(--pmm-text);
 }
 

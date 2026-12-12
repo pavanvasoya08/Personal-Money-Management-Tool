@@ -15,7 +15,7 @@
                 <td data-label="Result"><x-status-badge :status="$row->result === 'success' ? 'completed' : 'failed'" :label="ucfirst($row->result)" /></td>
             </tr>
         @endforeach
-        <x-slot:emptyState><x-state kind="empty" icon="bi-activity" title="No activity yet">Changes you make to your account appear here.</x-state></x-slot:emptyState>
+        <x-slot:emptyState><x-state kind="empty" icon="icon-activity" title="No activity yet">Changes you make to your account appear here.</x-state></x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$rows" /></x-slot:footer>
     </x-table>
 </x-layouts.app>

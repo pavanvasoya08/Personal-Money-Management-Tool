@@ -33,7 +33,7 @@ export function initForms(root) {
             input.type = show ? 'text' : 'password';
             toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
             toggle.setAttribute('aria-pressed', String(show));
-            toggle.querySelector('i')?.classList.replace(show ? 'bi-eye' : 'bi-eye-slash', show ? 'bi-eye-slash' : 'bi-eye');
+            toggle.querySelector('i')?.classList.replace(show ? 'icon-eye' : 'icon-eye-off', show ? 'icon-eye-off' : 'icon-eye');
             return;
         }
 

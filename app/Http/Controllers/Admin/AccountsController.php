@@ -39,7 +39,7 @@ class AccountsController extends Controller
         $dir = $request->query('dir') === 'desc' ? 'desc' : 'asc';
         $perPage = in_array((int) $request->query('per_page'), [10, 25, 50, 100], true) ? (int) $request->query('per_page') : 25;
 
-        $query = User::query()->with('role:id,name')->where('user_type', $type)
+        $query = User::query()->with('role:id,name,slug')->where('user_type', $type)
             ->when($request->filled('q'), function ($q) use ($request, $canProfile): void {
                 $term = '%'.str_replace(['%', '_'], ['\%', '\_'], (string) $request->query('q')).'%';
                 $q->where(fn ($w) => $w->where('full_name', 'like', $term)->orWhere('reference', 'like', $term)->when($canProfile, fn ($x) => $x->orWhere('email', 'like', $term)));
@@ -55,7 +55,7 @@ class AccountsController extends Controller
         return view('admin.accounts.index', [
             'type' => $type,
             'accounts' => $query->paginate($perPage)->withQueryString(),
-            'roles' => $isRegular ? Role::query()->where('user_type', 'regular')->orderBy('name')->pluck('name', 'id') : collect(),
+            'roles' => $isRegular ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]) : collect(),
             'canProfile' => $canProfile,
             'canStatus' => $canStatus,
             'canCreate' => Gate::allows($isRegular ? 'admin.users.create' : 'admin.admins.create'),
@@ -69,14 +69,21 @@ class AccountsController extends Controller
         return view('admin.accounts.form', [
             'type' => $type,
             'account' => null,
-            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->pluck('name', 'id'),
+            // Choosing a role at creation needs the role-assignment permission too; otherwise the default User role.
+            'roles' => Gate::allows('admin.users.assign_role')
+                ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()])
+                : collect(),
             'genders' => ProfileRules::GENDERS,
         ]);
     }
 
     public function store(AccountRequest $request, AccountProvisioner $provisioner, string $type): RedirectResponse
     {
-        $user = $provisioner->create($request->user(), $type === 'admin' ? UserType::Admin : UserType::Regular, $request->validated(), sendWelcome: false);
+        $details = $request->validated();
+        if (! Gate::allows('admin.users.assign_role')) {
+            unset($details['role_id']);
+        }
+        $user = $provisioner->create($request->user(), $type === 'admin' ? UserType::Admin : UserType::Regular, $details, sendWelcome: false);
         $sent = $request->boolean('send_welcome', true) ? $provisioner->sendWelcome($user) : null;
 
         return redirect()->route($type === 'admin' ? 'admin.admins.show' : 'admin.users.show', $user->reference)->with('toasts', [[
@@ -105,14 +112,14 @@ class AccountsController extends Controller
 
         return view('admin.accounts.show', [
             'type' => $type,
-            'user' => $user->load('role:id,name'),
+            'user' => $user->load('role:id,name,slug'),
             'actor' => $actor,
             'canStatus' => Gate::allows('viewStatus', $user),
             'activeSessions' => Gate::allows('viewStatus', $user) ? DB::table('sessions')->where('user_id', $user->getKey())->count() : null,
             'grants' => $type === 'admin' ? app(AdminGrantManager::class)->granted($user) : [],
             'logins' => $logins,
             'activity' => $activity,
-            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->pluck('name', 'id'),
+            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]),
             'timezone' => $actor->settings?->timezone ?? config('pmm.default_user_timezone'),
         ]);
     }
@@ -122,7 +129,12 @@ class AccountsController extends Controller
         $user = $this->account($account, $type);
         $this->authorize('update', $user);
 
-        return view('admin.accounts.form', ['type' => $type, 'account' => $user, 'roles' => collect(), 'genders' => ProfileRules::GENDERS]);
+        // A User's role can be changed here too, when the actor may assign roles (admin.users.assign_role).
+        $roles = $type === 'regular' && Gate::allows('assignRole', $user)
+            ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()])
+            : collect();
+
+        return view('admin.accounts.form', ['type' => $type, 'account' => $user, 'roles' => $roles, 'genders' => ProfileRules::GENDERS]);
     }
 
     public function update(AccountRequest $request, AccountAdministration $admin, string $account, string $type): RedirectResponse
@@ -130,7 +142,14 @@ class AccountsController extends Controller
         $user = $this->account($account, $type);
         $this->authorize('update', $user);
 
-        $changed = $admin->updateProfile($request->user(), $user, $request->safe()->except(['send_welcome']));
+        $changed = $admin->updateProfile($request->user(), $user, $request->safe()->except(['send_welcome', 'role_id']));
+
+        $roleId = $request->validated('role_id');
+        if ($type === 'regular' && filled($roleId) && $roleId !== $user->role_id) {
+            $this->authorize('assignRole', $user);
+            $admin->assignRole($request->user(), $user, Role::query()->findOrFail($roleId));
+            $changed[] = 'role';
+        }
 
         return redirect()->route($type === 'admin' ? 'admin.admins.show' : 'admin.users.show', $user->reference)->with('toasts', [[
             'title' => $changed === [] ? 'Nothing to save' : 'Profile updated',

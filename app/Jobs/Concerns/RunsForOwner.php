@@ -4,6 +4,7 @@ namespace App\Jobs\Concerns;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 /**
  * Ownership context for background jobs (snapshots, exports, reminders — later phases). A job runs for
@@ -27,7 +28,7 @@ trait RunsForOwner
     }
 
     /**
-     * @param  class-string<\Illuminate\Database\Eloquent\Model>  $model
+     * @param  class-string<Model>  $model
      */
     protected function ownerQuery(string $model): Builder
     {

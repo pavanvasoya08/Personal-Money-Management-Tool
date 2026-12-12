@@ -1,5 +1,15 @@
 <?php
 
+use App\Models\Account;
+use App\Models\Card;
+use App\Models\Emi;
+use App\Models\Goal;
+use App\Models\Loan;
+use App\Models\Note;
+use App\Models\Subscription;
+use App\Models\Transaction;
+use App\Models\User;
+
 /*
 | Personal Money Management — application defaults (MRD v1.5, Addendum A1, Project Owner confirmations).
 | These are presentation and setup defaults only; the authoritative per-user values live in user_settings
@@ -25,10 +35,10 @@ return [
 
     // Browser UI colour for the PWA manifest and <meta name="theme-color">; mirrors --pmm-primary in
     // resources/css/tokens.css (the only place colours are defined for the interface itself).
-    'theme_color' => '#2563eb',
+    'theme_color' => '#2a85ff',
 
     'date_format' => 'd M Y',
-    'time_format' => 'H:i',
+    'time_format' => 'h:i A',
 
     // Database connection used for the approved MariaDB schema.
     'database' => [
@@ -40,15 +50,15 @@ return [
 
     // Morph aliases stored in taggables, note_links and attachments (Schema Document) and notifications.
     'morph_map' => [
-        'user' => App\Models\User::class,
-        'transaction' => App\Models\Transaction::class,
-        'note' => App\Models\Note::class,
-        'goal' => App\Models\Goal::class,
-        'loan' => App\Models\Loan::class,
-        'emi' => App\Models\Emi::class,
-        'account' => App\Models\Account::class,
-        'card' => App\Models\Card::class,
-        'subscription' => App\Models\Subscription::class,
+        'user' => User::class,
+        'transaction' => Transaction::class,
+        'note' => Note::class,
+        'goal' => Goal::class,
+        'loan' => Loan::class,
+        'emi' => Emi::class,
+        'account' => Account::class,
+        'card' => Card::class,
+        'subscription' => Subscription::class,
     ],
 
     // Authentication details that are not Application Settings.

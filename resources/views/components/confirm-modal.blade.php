@@ -17,7 +17,7 @@
     'note' => null,
 ])
 @php
-    $icon ??= $tone === 'danger' ? 'bi-trash3' : ($tone === 'warning' ? 'bi-exclamation-triangle' : 'bi-question-circle');
+    $icon ??= $tone === 'danger' ? 'icon-trash-2' : ($tone === 'warning' ? 'icon-triangle-alert' : 'icon-circle-help');
     $iconTone = ['danger' => 'expense', 'warning' => 'warning'][$tone] ?? 'primary';
 @endphp
 <div class="modal fade" id="{{ $id }}" tabindex="-1" aria-labelledby="{{ $id }}-title" aria-describedby="{{ $id }}-desc" aria-hidden="true">
@@ -26,7 +26,7 @@
             @csrf
             @if (strtoupper($method) !== 'POST') @method($method) @endif
             <div class="modal-body p-4">
-                <div class="pmm-risk-icon tone-{{ $iconTone }}"><i class="bi {{ $icon }}" aria-hidden="true"></i></div>
+                <div class="pmm-risk-icon tone-{{ $iconTone }}"><i class="{{ $icon }}" aria-hidden="true"></i></div>
                 <h2 class="modal-title mb-1" id="{{ $id }}-title">{{ $title }}</h2>
                 <p class="text-muted mb-3" id="{{ $id }}-desc">{{ $slot }}</p>
                 @if ($note)

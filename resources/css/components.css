@@ -12,6 +12,7 @@ body {
 a { color: var(--pmm-primary); text-decoration: none; }
 a:hover { color: var(--pmm-primary-hover); }
 :focus-visible { outline: none; box-shadow: var(--pmm-focus-ring) !important; border-radius: var(--pmm-radius-sm); }
+.visually-hidden { display: none !important; }
 .visually-hidden-focusable:focus { position: fixed !important; top: .5rem; left: .5rem; z-index: 2000; background: var(--pmm-surface); padding: .5rem 1rem; }
 .text-muted, .pmm-muted { color: var(--pmm-text-muted) !important; }
 .fw-medium { font-weight: var(--pmm-fw-medium) !important; }
@@ -164,7 +165,7 @@ a:hover { color: var(--pmm-primary-hover); }
 .pmm-required { color: var(--pmm-danger-text); margin-left: .125rem; }
 .form-control, .form-select {
   min-height: var(--pmm-control-h); font-size: var(--pmm-fs-base); color: var(--pmm-text);
-  background-color: var(--pmm-surface-muted); border: 1px solid transparent; border-radius: var(--pmm-radius);
+  background-color: var(--pmm-app-bg); border: 1px solid transparent; border-radius: var(--pmm-radius);
   transition: border-color var(--pmm-transition-fast), box-shadow var(--pmm-transition-fast), background-color var(--pmm-transition-fast);
 }
 .form-control::placeholder { color: var(--pmm-placeholder); }
@@ -384,3 +385,53 @@ th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { 
 .js .pmm-otp [data-otp-digit] { display: block; }
 .js .pmm-otp .pmm-otp-fallback { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); border: 0; }
 .pmm-otp { position: relative; }
+
+/* ---- Phase 6: financial records ------------------------------------------------------------------------- */
+.pmm-meta dt { font-size: var(--pmm-fs-sm); color: var(--pmm-text-muted); font-weight: var(--pmm-fw-medium); }
+.pmm-meta dd { margin-bottom: .75rem; overflow-wrap: anywhere; }
+.pmm-meta.row dd { margin-bottom: .5rem; }
+.pmm-bin-switch .nav-link { padding: .375rem .875rem; font-size: var(--pmm-fs-sm); }
+.pmm-holding-card { display: flex; flex-direction: column; gap: .75rem; height: 100%; }
+.pmm-holding-card .pmm-holding-head { display: flex; align-items: flex-start; justify-content: space-between; gap: .5rem; }
+.pmm-holding-card .pmm-holding-name { font-weight: var(--pmm-fw-semibold); }
+.pmm-holding-card .pmm-holding-figure { font-size: var(--pmm-fs-metric); font-weight: var(--pmm-fw-bold); line-height: 1.2; font-variant-numeric: tabular-nums; }
+.pmm-category-dot { display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; flex-shrink: 0; }
+.pmm-category-child { padding-left: 2.25rem !important; }
+[data-show-for][hidden] { display: none !important; }
+
+/* Row actions: icon buttons with tooltips instead of a "more" menu. */
+.pmm-row-actions { display: inline-flex; align-items: center; justify-content: flex-end; gap: .125rem; }
+.pmm-row-action { color: var(--pmm-text-muted); }
+.pmm-row-action:hover, .pmm-row-action:focus-visible { color: var(--pmm-primary, #2563eb); background: var(--pmm-surface-sunken); }
+.pmm-row-action.text-danger:hover { color: var(--bs-danger) !important; }
+
+/* Role permission matrix: one aligned column per action. */
+.pmm-perm-wrap { max-height: 62vh; overflow: auto; }
+.pmm-perm-table { min-width: 860px; }
+.pmm-perm-table thead th { position: sticky; top: 0; z-index: 2; background: var(--pmm-surface, #fff); box-shadow: inset 0 -1px 0 var(--pmm-border, #e5e7eb); white-space: nowrap; }
+.pmm-perm-table .pmm-perm-module { position: sticky; left: 0; z-index: 1; background: var(--pmm-surface, #fff); min-width: 170px; font-weight: var(--pmm-fw-medium); text-align: left; }
+.pmm-perm-table thead .pmm-perm-module { z-index: 3; }
+.pmm-perm-table .pmm-perm-cell { text-align: center; width: 1%; padding-left: .75rem; padding-right: .75rem; }
+.pmm-perm-table tbody tr:hover > * { background: var(--pmm-surface-sunken); }
+.pmm-perm-table .form-check-input { margin: 0; width: 1.05rem; height: 1.05rem; cursor: pointer; float: none; }
+.pmm-perm-table td:nth-child(2), .pmm-perm-table th:nth-child(2) { border-right: 1px solid var(--pmm-border, #e5e7eb); }
+.pmm-perm-colbtn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; cursor: pointer; }
+.pmm-perm-colbtn:hover, .pmm-perm-colbtn:focus-visible { color: var(--pmm-primary, #2563eb); text-decoration: underline; }
+.pmm-perm-na { color: var(--pmm-text-muted); opacity: .55; }
+.pmm-perm-other { text-align: left !important; white-space: nowrap; }
+.pmm-perm-chip { display: inline-flex; align-items: center; gap: .375rem; font-size: var(--pmm-fs-sm); cursor: pointer; }
+.pmm-perm-legend { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; padding: .75rem 1.25rem; font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); border-top: 1px solid var(--pmm-border, #e5e7eb); }
+
+/*
+ * Lucide icons. resources/js/modules/icons.js puts the SVG inside each <i class="icon-…"> so the stroke can be
+ * set here; the icon font glyph is only a fallback without JavaScript.
+ */
+[class^="icon-"]::before, [class*=" icon-"]::before { display: inline-block; line-height: 1; vertical-align: -.125em; }
+.js [class^="icon-"]:not(.pmm-icon-svg)::before, .js [class*=" icon-"]:not(.pmm-icon-svg)::before { visibility: hidden; }
+.pmm-icons-font [class^="icon-"]::before, .pmm-icons-font [class*=" icon-"]::before { visibility: visible; }
+.pmm-icon-svg::before { content: none !important; }
+.pmm-icon-svg { display: inline-flex; align-items: center; justify-content: center; line-height: 1; vertical-align: -.125em; }
+.pmm-svg-icon {
+  width: 1em; height: 1em; flex-shrink: 0; display: block; overflow: visible;
+  fill: none; stroke: currentColor; stroke-width: var(--pmm-icon-stroke); stroke-linecap: round; stroke-linejoin: round;
+}

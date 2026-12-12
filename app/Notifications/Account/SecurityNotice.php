@@ -27,8 +27,8 @@ class SecurityNotice extends PmmMailNotification implements ShouldQueue
         'account_reactivated' => ['Your account was reactivated', ['You can sign in to your account again.']],
         'email_changed' => ['Your sign-in email was changed', ['The sign-in email for your account was changed to :masked.', 'If you did not make this change, contact your administrator.']],
         'mobile_changed' => ['Your mobile number was changed', ['The mobile number on your account was changed to :masked.']],
-        'contact_email_changed' => ['Your sign-in email was changed by the Super Admin', ['The Super Admin changed the sign-in email of your account on :when. The new address is :masked.', 'This is for your information only; no action is needed. Contact the Super Admin if you have questions.']],
-        'contact_mobile_changed' => ['Your mobile number was changed by the Super Admin', ['The Super Admin changed the mobile number on your account on :when. The new number is :masked.', 'This is for your information only; no action is needed.']],
+        'contact_email_changed' => ['Your sign-in email was changed by an administrator', ['An administrator changed the sign-in email of your account on :when. The new address is :masked.', 'This is for your information only; no action is needed. Contact your administrator if you have questions.']],
+        'contact_mobile_changed' => ['Your mobile number was changed by an administrator', ['An administrator changed the mobile number on your account on :when. The new number is :masked.', 'This is for your information only; no action is needed.']],
     ];
 
     /**

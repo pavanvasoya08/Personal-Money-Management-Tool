@@ -15,15 +15,15 @@
         'home' => '#', 'search' => '#', 'help' => '#',
         'switcher' => ['personal' => '#', 'admin' => '#'],
         'sections' => [
-            ['label' => 'Overview', 'items' => [['label' => 'Dashboard', 'icon' => 'bi-grid-1x2', 'href' => '#', 'active' => false]]],
+            ['label' => 'Overview', 'items' => [['label' => 'Dashboard', 'icon' => 'icon-layout-dashboard', 'href' => '#', 'active' => false]]],
             ['label' => 'Money', 'items' => [
-                ['label' => 'Transactions', 'icon' => 'bi-arrow-left-right', 'href' => '#', 'active' => true],
-                ['label' => 'Accounts', 'icon' => 'bi-bank', 'href' => '#', 'active' => false],
+                ['label' => 'Transactions', 'icon' => 'icon-arrow-left-right', 'href' => '#', 'active' => true],
+                ['label' => 'Accounts', 'icon' => 'icon-landmark', 'href' => '#', 'active' => false],
             ]],
-            ['label' => 'Obligations', 'items' => [['label' => 'Payment reminders', 'icon' => 'bi-bell', 'href' => '#', 'active' => false, 'badge' => 2]]],
+            ['label' => 'Obligations', 'items' => [['label' => 'Payment reminders', 'icon' => 'icon-bell', 'href' => '#', 'active' => false, 'badge' => 2]]],
         ],
     ];
-    $account = ['name' => 'Rohan Sharma', 'email' => 'rohan@example.test', 'type_label' => 'Regular User', 'unread_notifications' => 3, 'notifications_url' => '#', 'links' => [['label' => 'My profile', 'icon' => 'bi-person', 'href' => '#']], 'logout_url' => null];
+    $account = ['name' => 'Rohan Sharma', 'email' => 'rohan@example.test', 'type_label' => 'Regular User', 'unread_notifications' => 3, 'notifications_url' => '#', 'links' => [['label' => 'My profile', 'icon' => 'icon-user', 'href' => '#']], 'logout_url' => null];
     $paginator = new \Illuminate\Pagination\LengthAwarePaginator(array_slice($sample, 0, 5), 23, 5, (int) request('page', 1), ['path' => url()->current(), 'query' => request()->query()]);
     $chart = ['type' => 'bar', 'data' => ['labels' => ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], 'datasets' => [
         ['label' => 'Income', 'data' => [112500, 118200, 112500, 121000, 117950, 112500]],
@@ -38,18 +38,18 @@
     <x-page-header title="Component gallery" subtitle="Every reusable Blade component, rendered with fictional data." :breadcrumbs="[['label' => 'Development', 'href' => '#'], ['label' => 'Components']]">
         <x-slot:actions>
             <x-period-select />
-            <x-button variant="default" icon="bi-download">Export</x-button>
-            <x-button icon="bi-plus-lg">Add transaction</x-button>
+            <x-button variant="default" icon="icon-download">Export</x-button>
+            <x-button icon="icon-plus">Add transaction</x-button>
         </x-slot:actions>
     </x-page-header>
 
-    <x-alert tone="info" icon="bi-snow2"><strong>November 2026 is now frozen.</strong> <x-data-mode mode="frozen" detail="Generated 5 Dec 2026, 02:00" /></x-alert>
+    <x-alert tone="info" icon="icon-snowflake"><strong>November 2026 is now frozen.</strong> <x-data-mode mode="frozen" detail="Generated 5 Dec 2026, 02:00" /></x-alert>
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" icon="bi-arrow-down-left" tone="income"><x-money amount="112500.00" type="income" /><x-slot:foot>Completed in December</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" icon="bi-arrow-up-right" tone="expense"><x-money amount="35790.60" type="expense" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Net savings" icon="bi-piggy-bank"><x-money amount="76709.40" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Overdrawn account" icon="bi-bank" tone="muted"><x-money amount="-2450.00" /><x-slot:foot><x-data-mode mode="live" /></x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" icon="icon-arrow-down-left" tone="income"><x-money amount="112500.00" type="income" /><x-slot:foot>Completed in December</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-arrow-up-right" tone="expense"><x-money amount="35790.60" type="expense" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Net savings" icon="icon-piggy-bank"><x-money amount="76709.40" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Overdrawn account" icon="icon-landmark" tone="muted"><x-money amount="-2450.00" /><x-slot:foot><x-data-mode mode="live" /></x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3 mb-3">
@@ -75,12 +75,12 @@
                 <select name="type" class="form-select w-auto" aria-label="Type" data-auto-submit>
                     <option value="">Type: All</option><option value="income">Income</option><option value="expense">Expense</option>
                 </select>
-                <x-button variant="default" icon="bi-sliders" data-bs-toggle="offcanvas" data-bs-target="#gallery-filters" aria-controls="gallery-filters">More filters</x-button>
+                <x-button variant="default" icon="icon-sliders-horizontal" data-bs-toggle="offcanvas" data-bs-target="#gallery-filters" aria-controls="gallery-filters">More filters</x-button>
             </x-table.toolbar>
         </x-slot:toolbar>
         <x-slot:bulk>
-            <x-button size="sm" variant="default" icon="bi-download">Export selected</x-button>
-            <x-button size="sm" variant="outline-danger" icon="bi-trash3" data-bs-toggle="modal" data-bs-target="#gallery-delete">Move to Recycle Bin</x-button>
+            <x-button size="sm" variant="default" icon="icon-download">Export selected</x-button>
+            <x-button size="sm" variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#gallery-delete">Move to Recycle Bin</x-button>
         </x-slot:bulk>
         <x-slot:head>
             <x-table.sort column="date">Date</x-table.sort>
@@ -100,10 +100,10 @@
                 <td data-label="Amount" class="text-end"><x-money :amount="$row['amount']" :type="$row['type']" /></td>
                 <td class="col-actions">
                     <x-dropdown-actions>
-                        <x-dropdown-item href="#" icon="bi-eye">View details</x-dropdown-item>
-                        <x-dropdown-item href="#" icon="bi-pencil">Edit</x-dropdown-item>
+                        <x-dropdown-item href="#" icon="icon-eye">View details</x-dropdown-item>
+                        <x-dropdown-item href="#" icon="icon-pencil">Edit</x-dropdown-item>
                         <x-dropdown-item divider />
-                        <x-dropdown-item modal="gallery-delete" icon="bi-trash3" :danger="true">Move to Recycle Bin</x-dropdown-item>
+                        <x-dropdown-item modal="gallery-delete" icon="icon-trash-2" :danger="true">Move to Recycle Bin</x-dropdown-item>
                     </x-dropdown-actions>
                 </td>
             </tr>
@@ -112,7 +112,7 @@
     </x-table>
 
     <div class="row g-3 mb-3">
-        <div class="col-lg-4"><x-section title="Empty state"><x-state kind="empty">Records you add will appear here.<x-slot:action><x-button size="sm" icon="bi-plus-lg">Add record</x-button></x-slot:action></x-state></x-section></div>
+        <div class="col-lg-4"><x-section title="Empty state"><x-state kind="empty">Records you add will appear here.<x-slot:action><x-button size="sm" icon="icon-plus">Add record</x-button></x-slot:action></x-state></x-section></div>
         <div class="col-lg-4"><x-section title="No results"><x-state kind="no-results">No records match your search or filters.</x-state></x-section></div>
         <div class="col-lg-4"><x-section title="Loading" body-class="p-0"><x-skeleton :rows="3" /></x-section></div>
     </div>
@@ -147,17 +147,17 @@
                         <x-button>Primary</x-button>
                         <x-button variant="default">Secondary</x-button>
                         <x-button variant="outline-primary">Outline</x-button>
-                        <x-button variant="success" icon="bi-check2">Success</x-button>
-                        <x-button variant="danger" icon="bi-trash3">Danger</x-button>
+                        <x-button variant="success" icon="icon-check">Success</x-button>
+                        <x-button variant="danger" icon="icon-trash-2">Danger</x-button>
                         <x-button :loading="true">Saving</x-button>
                         <x-button :disabled="true">Disabled</x-button>
-                        <x-icon-button icon="bi-pencil" label="Edit record" variant="default" />
+                        <x-icon-button icon="icon-pencil" label="Edit record" variant="default" />
                         <x-button-group label="View"><x-button variant="default" size="sm">Month</x-button><x-button variant="default" size="sm">List</x-button></x-button-group>
-                        <x-dropdown-actions text="More actions"><x-dropdown-item href="#" icon="bi-files">Duplicate</x-dropdown-item></x-dropdown-actions>
+                        <x-dropdown-actions text="More actions"><x-dropdown-item href="#" icon="icon-files">Duplicate</x-dropdown-item></x-dropdown-actions>
                     </div>
                     <div class="d-flex flex-wrap gap-2 mb-3">
                         <x-badge tone="primary">Primary</x-badge><x-status-badge status="overdue" /><x-status-badge status="upcoming" />
-                        <x-tooltip text="Recorded by the server when saved"><x-badge icon="bi-info-circle">system time</x-badge></x-tooltip>
+                        <x-tooltip text="Recorded by the server when saved"><x-badge icon="icon-info">system time</x-badge></x-tooltip>
                         <x-spinner size="sm" />
                     </div>
                     <x-alert tone="warning"><strong>Possible duplicate.</strong> A transaction with the same amount exists. You can still save.</x-alert>
@@ -170,9 +170,9 @@
             </div>
         </div>
         <x-form.actions>
-            <x-slot:start><x-button variant="outline-danger" icon="bi-trash3">Move to Recycle Bin</x-button></x-slot:start>
+            <x-slot:start><x-button variant="outline-danger" icon="icon-trash-2">Move to Recycle Bin</x-button></x-slot:start>
             <x-button variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">Save</x-button>
+            <x-button type="submit" icon="icon-check">Save</x-button>
         </x-form.actions>
     </form>
 
@@ -182,7 +182,7 @@
             <x-slot:footer><x-button variant="default" data-bs-dismiss="modal">Cancel</x-button><x-button>Add</x-button></x-slot:footer>
         </x-modal>
         <x-confirm-modal id="gallery-delete" title="Move to the Recycle Bin?" action="#" method="DELETE" tone="danger" confirm-label="Move to Recycle Bin">You can restore it from the Recycle Bin for 60 days.</x-confirm-modal>
-        <x-confirm-modal id="gallery-purge" title="Delete permanently?" action="#" method="DELETE" tone="danger" icon="bi-x-octagon" phrase="DELETE" confirm-label="Delete permanently" note="This cannot be undone.">The selected items will be removed for good.</x-confirm-modal>
+        <x-confirm-modal id="gallery-purge" title="Delete permanently?" action="#" method="DELETE" tone="danger" icon="icon-octagon-x" phrase="DELETE" confirm-label="Delete permanently" note="This cannot be undone.">The selected items will be removed for good.</x-confirm-modal>
         <x-drawer id="gallery-filters" title="Filters">
             <x-form.input name="from" type="date" label="From date" />
             <x-form.input name="to" type="date" label="To date" />

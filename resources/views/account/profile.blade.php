@@ -14,13 +14,13 @@
                     <div class="fw-semibold fs-md mt-3">{{ $user->full_name }}</div>
                     <div class="text-muted fs-sm">{{ $user->email }}</div>
                     <div class="mt-2 d-flex justify-content-center gap-2 flex-wrap">
-                        <x-badge :tone="$user->isRegularUser() ? 'neutral' : 'primary'" icon="bi-person-badge">{{ $user->user_type->label() }}</x-badge>
+                        <x-badge :tone="$user->isRegularUser() ? 'neutral' : 'primary'" icon="icon-id-card">{{ $user->user_type->label() }}</x-badge>
                         <span class="ref">{{ $user->reference }}</span>
                     </div>
                 </div>
                 <form method="POST" action="{{ route('settings.photo.update') }}" enctype="multipart/form-data" class="mt-3">
                     @csrf
-                    <label class="btn btn-default btn-sm w-100 mb-2" for="photo"><i class="bi bi-camera" aria-hidden="true"></i>{{ $user->profile_photo_path ? 'Change photo' : 'Add photo' }}</label>
+                    <label class="btn btn-default btn-sm w-100 mb-2" for="photo"><i class="icon-camera" aria-hidden="true"></i>{{ $user->profile_photo_path ? 'Change photo' : 'Add photo' }}</label>
                     <input type="file" id="photo" name="photo" accept="image/jpeg,image/png,image/webp" class="visually-hidden" aria-describedby="photo-help" data-submit-on-change>
                     <p id="photo-help" class="fs-xs text-muted mb-0 text-center">JPG, PNG or WebP, up to {{ intdiv((int) config('pmm.auth.photo_max_kb'), 1024) }} MB. Only you and permitted administrators see it.</p>
                     <x-form.error name="photo" />
@@ -48,7 +48,7 @@
                     </div>
                     <x-slot:footer>
                         <div class="d-flex justify-content-end">
-                            <x-button type="submit" icon="bi-check2">Save changes</x-button>
+                            <x-button type="submit" icon="icon-check">Save changes</x-button>
                         </div>
                     </x-slot:footer>
                 </x-section>
@@ -62,14 +62,14 @@
                             <x-alert tone="info">Waiting for confirmation from {{ \App\Support\Mask::email($pendingEmail) }}.</x-alert>
                         @endif
                         @php $emailErrors = $errors->getBag('email'); @endphp
-                        <x-button variant="default" icon="bi-pencil" data-bs-toggle="collapse" data-bs-target="#change-email" aria-expanded="{{ $emailErrors->any() ? 'true' : 'false' }}" aria-controls="change-email">Change email</x-button>
+                        <x-button variant="default" icon="icon-pencil" data-bs-toggle="collapse" data-bs-target="#change-email" aria-expanded="{{ $emailErrors->any() ? 'true' : 'false' }}" aria-controls="change-email">Change email</x-button>
                         <div @class(['collapse', 'show' => $emailErrors->any()]) id="change-email">
                             <form method="POST" action="{{ route('settings.email.request') }}" novalidate autocomplete="off" class="mt-3">
                                 @csrf
                                 <x-form.input name="new_email" type="email" label="New email address" :required="true" autocomplete="off" />
                                 <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="email-current-password" />
                                 @foreach ($emailErrors->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
-                                <x-button type="submit" icon="bi-envelope">Send confirmation link</x-button>
+                                <x-button type="submit" icon="icon-mail">Send confirmation link</x-button>
                             </form>
                         </div>
                     </x-section>
@@ -81,20 +81,20 @@
                             <x-alert tone="info">Waiting for confirmation of {{ \App\Support\Mask::mobile($pendingMobile) }} from your email.</x-alert>
                         @endif
                         @php $mobileErrors = $errors->getBag('mobile'); @endphp
-                        <x-button variant="default" icon="bi-pencil" data-bs-toggle="collapse" data-bs-target="#change-mobile" aria-expanded="{{ $mobileErrors->any() ? 'true' : 'false' }}" aria-controls="change-mobile">{{ $user->mobile ? 'Change mobile number' : 'Add mobile number' }}</x-button>
+                        <x-button variant="default" icon="icon-pencil" data-bs-toggle="collapse" data-bs-target="#change-mobile" aria-expanded="{{ $mobileErrors->any() ? 'true' : 'false' }}" aria-controls="change-mobile">{{ $user->mobile ? 'Change mobile number' : 'Add mobile number' }}</x-button>
                         <div @class(['collapse', 'show' => $mobileErrors->any()]) id="change-mobile">
                             <form method="POST" action="{{ route('settings.mobile.request') }}" novalidate autocomplete="off" class="mt-3">
                                 @csrf
                                 <x-form.input name="new_mobile" type="tel" label="New mobile number" :required="true" placeholder="+91 98200 12345" autocomplete="off" inputmode="tel" />
                                 <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="mobile-current-password" />
                                 @foreach ($mobileErrors->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
-                                <x-button type="submit" icon="bi-phone">Send confirmation link</x-button>
+                                <x-button type="submit" icon="icon-smartphone">Send confirmation link</x-button>
                             </form>
                         </div>
                     </x-section>
                 </div>
             </div>
-            <p class="fs-xs text-muted mt-3 mb-0"><i class="bi bi-lock me-1" aria-hidden="true"></i>Your role, permissions, account type and status are managed by the Super Admin. Currency is Indian Rupee (₹) only.</p>
+            <p class="fs-xs text-muted mt-3 mb-0"><i class="icon-lock me-1" aria-hidden="true"></i>Your role, permissions, account type and status are managed by the Super Admin. Currency is Indian Rupee (₹) only.</p>
         </div>
     </div>
 </x-layouts.app>

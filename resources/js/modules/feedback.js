@@ -5,10 +5,10 @@
 import { Toast, Tooltip } from 'bootstrap';
 
 const ICONS = {
-    success: 'bi-check-circle-fill text-success',
-    danger: 'bi-x-octagon-fill text-danger',
-    warning: 'bi-exclamation-triangle-fill text-warning',
-    info: 'bi-info-circle-fill text-info',
+    success: 'icon-circle-check text-success',
+    danger: 'icon-octagon-x text-danger',
+    warning: 'icon-triangle-alert text-warning',
+    info: 'icon-info text-info',
 };
 
 function buildToast({ title, message = '', tone = 'success' }) {
@@ -20,7 +20,7 @@ function buildToast({ title, message = '', tone = 'success' }) {
     const body = document.createElement('div');
     body.className = 'toast-body d-flex gap-2 align-items-start';
     const icon = document.createElement('i');
-    icon.className = `bi ${ICONS[tone] ?? ICONS.info} fs-5`;
+    icon.className = `${ICONS[tone] ?? ICONS.info} fs-5`;
     icon.setAttribute('aria-hidden', 'true');
     const text = document.createElement('div');
     text.className = 'flex-grow-1';

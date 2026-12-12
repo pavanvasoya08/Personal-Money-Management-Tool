@@ -39,12 +39,12 @@ enum TransactionType: string
     public function icon(): string
     {
         return match ($this) {
-            self::Income => 'bi-arrow-down-left',
-            self::Expense => 'bi-arrow-up-right',
-            self::Transfer => 'bi-arrow-left-right',
-            self::Refund => 'bi-arrow-counterclockwise',
-            self::ObligationOut => 'bi-box-arrow-up-right',
-            self::ObligationIn => 'bi-box-arrow-in-down-left',
+            self::Income => 'icon-arrow-down-left',
+            self::Expense => 'icon-arrow-up-right',
+            self::Transfer => 'icon-arrow-left-right',
+            self::Refund => 'icon-rotate-ccw',
+            self::ObligationOut => 'icon-external-link',
+            self::ObligationIn => 'icon-log-in',
         };
     }
 }

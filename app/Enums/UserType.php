@@ -14,7 +14,7 @@ enum UserType: string
         return match ($this) {
             self::SuperAdmin => 'Super Admin',
             self::Admin => 'Admin',
-            self::Regular => 'Regular User',
+            self::Regular => 'User',
         };
     }
 

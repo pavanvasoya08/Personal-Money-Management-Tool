@@ -53,4 +53,10 @@ class Role extends Model
     {
         return $this->hasMany(User::class, 'role_id');
     }
+
+    /** The name shown in the interface: the system Regular User role is called "User". */
+    public function displayName(): string
+    {
+        return $this->slug === 'regular-user' ? 'User' : (string) $this->name;
+    }
 }

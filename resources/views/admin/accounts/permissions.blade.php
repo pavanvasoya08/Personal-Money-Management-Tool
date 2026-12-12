@@ -2,7 +2,7 @@
 <x-layouts.app :title="'Permissions — '.$admin->full_name" workspace="admin">
     <x-page-header :title="'Permissions — '.$admin->full_name"
         :breadcrumbs="[['label' => 'Admin accounts', 'href' => route('admin.admins.index')], ['label' => $admin->reference, 'href' => route('admin.admins.show', $admin->reference)], ['label' => 'Permissions']]"
-        subtitle="Choose what this admin can do. Granted user-management permissions act on Regular Users only. Reserved permissions always stay with the Super Admin." />
+        subtitle="Choose what this admin can do. Granted user-management permissions act on Users only. Reserved permissions always stay with the Super Admin." />
     @include('admin._privacy')
     @error('permissions')<x-alert tone="danger">{{ $message }}</x-alert>@enderror
     <form method="POST" action="{{ route('admin.admins.permissions.update', $admin->reference) }}">
@@ -31,7 +31,7 @@
                                         </div>
                                     </td>
                                     <td><label for="{{ $id }}" class="fw-medium">{{ $permission->description }}</label>
-                                        @unless ($permission->admin_grantable)<div class="fs-xs text-muted"><i class="bi bi-lock me-1" aria-hidden="true"></i>Reserved to the Super Admin</div>@endunless</td>
+                                        @unless ($permission->admin_grantable)<div class="fs-xs text-muted"><i class="icon-lock me-1" aria-hidden="true"></i>Reserved to the Super Admin</div>@endunless</td>
                                     <td><span class="mono fs-xs">{{ $permission->key }}</span></td>
                                     <td>{{ $permission->admin_default ? 'On' : 'Off' }}</td>
                                 </tr>
@@ -43,7 +43,7 @@
         @endforeach
         <x-form.actions>
             <x-button :href="route('admin.admins.show', $admin->reference)" variant="default">Cancel</x-button>
-            <x-button type="submit" icon="bi-check2">Save permissions</x-button>
+            <x-button type="submit" icon="icon-check">Save permissions</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

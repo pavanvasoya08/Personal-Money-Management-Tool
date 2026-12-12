@@ -1,2 +1,15 @@
+# Every text file is checked out with LF line endings, on Windows too, so Pint (line_ending) and the SQL
+# runner see the same files as the repository. Binary assets are left untouched.
+* text=auto eol=lf
 *.sh  text eol=lf
 *.sql text eol=lf
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.ico binary
+*.webp binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.pdf binary

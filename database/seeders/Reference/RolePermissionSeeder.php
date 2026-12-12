@@ -9,6 +9,10 @@ use Illuminate\Support\Facades\DB;
  * System role assignments: super-admin holds every key; admin and regular-user hold every own-scope key
  * and no admin-scope key (N-1, N-2). Custom roles are never touched. Missing pairs are added; nothing is
  * removed.
+ *
+ * Once the Super Admin has changed the Admin or User system role (audit event role.updated), seeding again
+ * respects that: only permissions added to the catalogue after the latest change are given to the role, so
+ * a module the Super Admin switched off is never switched back on.
  */
 class RolePermissionSeeder extends Seeder
 {
@@ -16,11 +20,16 @@ class RolePermissionSeeder extends Seeder
     {
         $now = now();
         $roles = DB::table('roles')->whereIn('slug', ['super-admin', 'admin', 'regular-user'])->pluck('id', 'slug');
-        $permissions = DB::table('permissions')->get(['id', 'scope']);
 
+        $permissions = DB::table('permissions')->get(['id', 'scope', 'created_at']);
         $rows = [];
         foreach ($roles as $slug => $roleId) {
+            $changedAt = $slug === 'super-admin' ? null
+                : DB::table('audit_logs')->where('event', 'role.updated')->where('record_reference', $slug)->max('created_at');
             foreach ($permissions as $permission) {
+                if ($changedAt !== null && (string) $permission->created_at <= (string) $changedAt) {
+                    continue;
+                }
                 if ($slug === 'super-admin' || $permission->scope === 'own') {
                     $rows[] = ['role_id' => $roleId, 'permission_id' => $permission->id, 'created_at' => $now, 'updated_at' => $now];
                 }

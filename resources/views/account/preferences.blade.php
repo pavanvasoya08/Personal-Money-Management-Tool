@@ -47,7 +47,7 @@
             </div>
         </div>
         <x-form.actions class="mt-3">
-            <x-button type="submit" icon="bi-check2">Save preferences</x-button>
+            <x-button type="submit" icon="icon-check">Save preferences</x-button>
         </x-form.actions>
     </form>
 </x-layouts.app>

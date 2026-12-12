@@ -2,9 +2,12 @@
 
 namespace Tests\Feature\Admin;
 
+use App\Models\Role;
 use App\Models\User;
+use App\Services\Logging\ActivityLogger;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
+use Illuminate\Support\Str;
 use Tests\DatabaseTestCase;
 
 /** Matrix "Negative authorization tests" for the administration area (N-1, U-8, NA-42, NA-56, NA-59). */
@@ -60,7 +63,8 @@ class AdministrationAuthorizationTest extends DatabaseTestCase
 
     public function test_admin_user_lists_never_include_admins_or_the_super_admin(): void
     {
-        $this->actingAs($this->admin)->get('/admin/users')->assertOk()->assertDontSee($this->super->full_name)->assertDontSee($this->admin->full_name);
+        // The signed-in Admin's own name is in the page header, so the list is checked by reference.
+        $this->actingAs($this->admin)->get('/admin/users')->assertOk()->assertDontSee($this->super->reference)->assertDontSee($this->admin->reference)->assertDontSee($this->super->full_name);
         $this->actingAs($this->admin)->get('/admin/users/'.$this->super->reference)->assertNotFound();
         $this->actingAs($this->admin)->get('/admin/users/'.$this->admin->reference)->assertNotFound();
     }
@@ -102,10 +106,10 @@ class AdministrationAuthorizationTest extends DatabaseTestCase
 
     public function test_reserved_keys_cannot_be_granted_even_by_the_super_admin(): void
     {
-        $this->actingAs($this->super)->put('/admin/admins/'.$this->admin->reference.'/permissions', ['permissions' => ['admin.users.view', 'admin.users.create']])
+        $this->actingAs($this->super)->put('/admin/admins/'.$this->admin->reference.'/permissions', ['permissions' => ['admin.users.view', 'admin.users.reset_2fa']])
             ->assertSessionHasErrors('permissions');
 
-        $this->assertFalse(DB::table('admin_permission_grants')->join('permissions', 'permissions.id', '=', 'permission_id')->where('user_id', $this->admin->id)->where('key', 'admin.users.create')->exists());
+        $this->assertFalse(DB::table('admin_permission_grants')->join('permissions', 'permissions.id', '=', 'permission_id')->where('user_id', $this->admin->id)->where('key', 'admin.users.reset_2fa')->exists());
     }
 
     public function test_grants_and_revocations_are_audited_and_apply_on_the_next_request(): void
@@ -136,13 +140,44 @@ class AdministrationAuthorizationTest extends DatabaseTestCase
 
     public function test_the_admin_activity_and_login_screens_never_show_ip_device_or_description(): void
     {
-        DB::table('login_histories')->insert(['id' => (string) \Illuminate\Support\Str::ulid(), 'user_id' => $this->regular->id, 'event' => 'login_success', 'ip_address' => '203.0.113.77', 'user_agent' => 'FixtureBrowser/9.9', 'created_at' => now('UTC')]);
-        app(\App\Services\Logging\ActivityLogger::class)->log($this->regular, 'profile.updated', 'profile', 'Secret description 4471', $this->regular, adminVisible: true, safeReference: 'USR-REF');
+        DB::table('login_histories')->insert(['id' => (string) Str::ulid(), 'user_id' => $this->regular->id, 'event' => 'login_success', 'ip_address' => '203.0.113.77', 'user_agent' => 'FixtureBrowser/9.9', 'created_at' => now('UTC')]);
+        app(ActivityLogger::class)->log($this->regular, 'profile.updated', 'profile', 'Secret description 4471', $this->regular, adminVisible: true, safeReference: 'USR-REF');
 
         $this->actingAs($this->super)->get('/admin/login-history')->assertOk()->assertSee($this->regular->full_name)->assertDontSee('203.0.113.77')->assertDontSee('FixtureBrowser');
         $this->actingAs($this->super)->get('/admin/activity')->assertOk()->assertSee('Profile updated')->assertDontSee('Secret description 4471')->assertDontSee('203.0.113.77');
         $this->actingAs($this->super)->get('/admin/users/'.$this->regular->reference)->assertOk()->assertDontSee('203.0.113.77')->assertDontSee('Secret description 4471');
 
         $this->assertDatabaseHas('audit_logs', ['event' => 'admin.activity_viewed', 'actor_id' => $this->super->id]);
+    }
+
+    public function test_a_granted_admin_creates_and_edits_users_but_never_admins(): void
+    {
+        Notification::fake();
+        $this->grant($this->admin, ['admin.users.view', 'admin.users.view_profile', 'admin.users.create', 'admin.users.edit']);
+
+        $this->actingAs($this->admin)->get('/admin/users/create')->assertOk()->assertDontSee('name="role_id"', false);
+        $this->actingAs($this->admin)->post('/admin/users', ['full_name' => 'Fixture Created', 'email' => 'created.by.admin@example.test'])->assertRedirect();
+        $created = User::query()->where('email', 'created.by.admin@example.test')->sole();
+        $this->assertTrue($created->isRegularUser());
+        $this->assertSame(Role::query()->where('slug', 'regular-user')->value('id'), $created->role_id);
+
+        $this->actingAs($this->admin)->get('/admin/users/'.$this->regular->reference.'/edit')->assertOk();
+        $this->actingAs($this->admin)->put('/admin/users/'.$this->regular->reference, ['full_name' => 'Fixture Renamed', 'email' => $this->regular->email])->assertRedirect();
+        $this->assertSame('Fixture Renamed', $this->regular->refresh()->full_name);
+
+        // Admin accounts and the Super Admin stay out of reach.
+        $this->actingAs($this->admin)->get('/admin/admins/create')->assertForbidden();
+        $this->actingAs($this->admin)->post('/admin/admins', ['full_name' => 'X', 'email' => 'new.admin@example.test'])->assertForbidden();
+        $other = $this->makeUser('admin');
+        $this->actingAs($this->admin)->put('/admin/admins/'.$other->reference, ['full_name' => 'X', 'email' => $other->email])->assertForbidden();
+        $this->assertDatabaseMissing('users', ['email' => 'new.admin@example.test']);
+    }
+
+    public function test_an_admin_without_the_grants_cannot_create_or_edit_users(): void
+    {
+        $this->grant($this->admin, ['admin.users.view', 'admin.users.view_profile']);
+        $this->actingAs($this->admin)->get('/admin/users/create')->assertForbidden();
+        $this->actingAs($this->admin)->put('/admin/users/'.$this->regular->reference, ['full_name' => 'X', 'email' => $this->regular->email])->assertForbidden();
+        $this->assertNotSame('X', $this->regular->refresh()->full_name);
     }
 }

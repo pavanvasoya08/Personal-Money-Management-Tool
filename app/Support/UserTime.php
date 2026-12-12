@@ -15,7 +15,7 @@ final class UserTime
 {
     public const DATE_FORMAT = 'd M Y';
 
-    public const TIME_FORMAT = 'H:i';
+    public const TIME_FORMAT = 'h:i A';
 
     /** A stored UTC date-time shown in the user's timezone. */
     public static function toLocal(DateTimeInterface|string $utc, string $timezone): DateTimeImmutable

@@ -7,11 +7,11 @@
     $active = request('sort') === $column;
     $dir = $active && request('dir') === 'asc' ? 'desc' : 'asc';
     $state = $active ? (request('dir') === 'asc' ? 'ascending' : 'descending') : 'none';
-    $icon = $active ? (request('dir') === 'asc' ? 'bi-sort-up' : 'bi-sort-down') : 'bi-arrow-down-up';
+    $icon = $active ? (request('dir') === 'asc' ? 'icon-arrow-up-narrow-wide' : 'icon-arrow-down-wide-narrow') : 'icon-arrow-up-down';
 @endphp
 <th scope="col" @class(['text-end' => $align === 'end']) aria-sort="{{ $state }}">
     <a class="pmm-sort" href="{{ request()->fullUrlWithQuery(['sort' => $column, 'dir' => $dir, 'page' => null]) }}">
-        {{ $slot }}<i class="bi {{ $icon }}" aria-hidden="true"></i>
+        {{ $slot }}<i class="{{ $icon }}" aria-hidden="true"></i>
         <span class="visually-hidden">, sort {{ $dir === 'asc' ? 'ascending' : 'descending' }}</span>
     </a>
 </th>

@@ -21,7 +21,7 @@
 @endphp
 @if ($href && ! $disabled && ! $loading)
     <a href="{{ $href }}" {{ $attributes->class($classes) }} @if ($iconOnly) title="{{ $text }}" @endif>
-        @if ($icon)<i class="bi {{ $icon }}" aria-hidden="true"></i>@endif
+        @if ($icon)<i class="{{ $icon }}" aria-hidden="true"></i>@endif
         @if ($iconOnly)<span class="visually-hidden">{{ $text }}</span>@else<span>{{ $slot }}</span>@endif
     </a>
 @else
@@ -29,7 +29,7 @@
         @if ($loading)
             <span class="spinner-border" role="status" aria-hidden="true"></span>
         @elseif ($icon)
-            <i class="bi {{ $icon }}" aria-hidden="true"></i>
+            <i class="{{ $icon }}" aria-hidden="true"></i>
         @endif
         @if ($iconOnly)<span class="visually-hidden">{{ $text }}</span>@else<span>{{ $slot }}</span>@endif
     </button>

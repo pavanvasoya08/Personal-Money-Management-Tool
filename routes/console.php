@@ -8,3 +8,6 @@ use Illuminate\Support\Facades\Schedule;
 
 // Retention of Phase 5 security and notification records (D-02, U-4, N-7).
 Schedule::command('pmm:prune-security-records')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
+
+// Recompute cached account balances and card outstanding amounts and repair differences (Calculation Rules).
+Schedule::command('pmm:verify-balances')->dailyAt('02:15')->withoutOverlapping()->onOneServer();

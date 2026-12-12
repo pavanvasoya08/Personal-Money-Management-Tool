@@ -7,7 +7,7 @@
         @php $tone = $toast['tone'] ?? 'success'; @endphp
         <div class="toast" role="{{ $tone === 'danger' ? 'alert' : 'status' }}" aria-live="{{ $tone === 'danger' ? 'assertive' : 'polite' }}" aria-atomic="true">
             <div class="toast-body d-flex gap-2 align-items-start">
-                <i class="bi {{ ['success' => 'bi-check-circle-fill text-success', 'danger' => 'bi-x-octagon-fill text-danger', 'warning' => 'bi-exclamation-triangle-fill text-warning'][$tone] ?? 'bi-info-circle-fill text-info' }} fs-5" aria-hidden="true"></i>
+                <i class="{{ ['success' => 'icon-circle-check text-success', 'danger' => 'icon-octagon-x text-danger', 'warning' => 'icon-triangle-alert text-warning'][$tone] ?? 'icon-info text-info' }} fs-5" aria-hidden="true"></i>
                 <div class="flex-grow-1">
                     <div class="fw-semibold">{{ $toast['title'] ?? '' }}</div>
                     @if (! empty($toast['message']))<div class="text-muted">{{ $toast['message'] }}</div>@endif

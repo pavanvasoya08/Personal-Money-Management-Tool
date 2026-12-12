@@ -2,7 +2,7 @@
 @props(['sections' => [], 'workspace' => 'personal', 'home' => null, 'switcher' => null])
 <aside class="pmm-sidebar" id="pmm-sidebar" aria-label="Main navigation">
     <a href="{{ $home ?? url('/') }}" class="pmm-brand">
-        <span class="pmm-brand-mark" aria-hidden="true"><i class="bi bi-wallet2"></i></span>
+        <span class="pmm-brand-mark" aria-hidden="true"><i class="icon-wallet"></i></span>
         <span class="pmm-brand-text">Money Manager</span>
     </a>
     @if ($switcher)

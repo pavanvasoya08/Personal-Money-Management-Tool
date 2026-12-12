@@ -1,9 +1,9 @@
 {{-- Administration dashboard: account and security figures only, each behind its own permission (N-1). Never financial data. --}}
 <x-layouts.app title="Administration" workspace="admin">
     <x-page-header title="Administration" :subtitle="'Signed in as '.$actor->user_type->label().'. '.($super ? 'You have every administrative permission.' : 'You see only what the Super Admin has granted you.')">
-        @if ($super)
+        @if ($super || auth()->user()->can('admin.users.create'))
             <x-slot:actions>
-                <x-button :href="route('admin.users.create')" icon="bi-person-plus">Create user</x-button>
+                <x-button :href="route('admin.users.create')" icon="icon-user-plus">Create user</x-button>
             </x-slot:actions>
         @endif
     </x-page-header>
@@ -11,20 +11,20 @@
 
     <div class="row g-3 mb-3">
         @isset($stats['accounts'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Total accounts" icon="bi-people-fill">{{ $stats['accounts'] }}<x-slot:foot>Super Admin, Admins and Regular Users</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Total accounts" icon="icon-users">{{ $stats['accounts'] }}<x-slot:foot>Super Admin, Admins and Users</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['regular'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Regular Users" icon="bi-people">{{ $stats['regular']['total'] }}<x-slot:foot>{{ $stats['regular']['active'] }} active · {{ $stats['regular']['inactive'] }} inactive</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Users" icon="icon-users">{{ $stats['regular']['total'] }}<x-slot:foot>{{ $stats['regular']['active'] }} active · {{ $stats['regular']['inactive'] }} inactive</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['admins'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Admin accounts" icon="bi-person-badge" tone="info">{{ $stats['admins']['total'] }}<x-slot:foot>{{ $stats['admins']['active'] }} active</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Admin accounts" icon="icon-id-card" tone="info">{{ $stats['admins']['total'] }}<x-slot:foot>{{ $stats['admins']['active'] }} active</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['locked'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Locked accounts" icon="bi-lock" tone="expense">{{ $stats['locked'] }}<x-slot:foot>Unlock automatically after {{ \App\Support\AppSettings::int('password.lock_minutes') }} minutes</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl"><x-stat-card label="Awaiting password setup" icon="bi-hourglass-split" tone="warning">{{ $stats['pending'] }}<x-slot:foot>Welcome link sent, not used yet</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Locked accounts" icon="icon-lock" tone="expense">{{ $stats['locked'] }}<x-slot:foot>Unlock automatically after {{ \App\Support\AppSettings::int('password.lock_minutes') }} minutes</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Awaiting password setup" icon="icon-hourglass" tone="warning">{{ $stats['pending'] }}<x-slot:foot>Welcome link sent, not used yet</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['signins_today'])
-            <div class="col-sm-6 col-xl"><x-stat-card label="Sign-ins today" icon="bi-box-arrow-in-right" tone="income">{{ $stats['signins_today'] }}<x-slot:foot>{{ $stats['failed_today'] }} failed {{ \Illuminate\Support\Str::plural('attempt', $stats['failed_today']) }}</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl"><x-stat-card label="Sign-ins today" icon="icon-log-in" tone="income">{{ $stats['signins_today'] }}<x-slot:foot>{{ $stats['failed_today'] }} failed {{ \Illuminate\Support\Str::plural('attempt', $stats['failed_today']) }}</x-slot:foot></x-stat-card></div>
         @endisset
     </div>
 
@@ -35,7 +35,7 @@
                     @forelse ($logins as $row)
                         @php $bad = in_array($row->event, ['login_failed', 'password_failed', 'two_factor_failed', 'locked'], true); @endphp
                         <div class="pmm-list-item">
-                            <span class="pmm-kpi-icon {{ $bad ? 'tone-expense' : 'tone-muted' }}" aria-hidden="true"><i class="bi {{ $row->event === 'locked' ? 'bi-lock' : ($bad ? 'bi-x-circle' : 'bi-box-arrow-in-right') }}"></i></span>
+                            <span class="pmm-kpi-icon {{ $bad ? 'tone-expense' : 'tone-muted' }}" aria-hidden="true"><i class="{{ $row->event === 'locked' ? 'icon-lock' : ($bad ? 'icon-circle-x' : 'icon-log-in') }}"></i></span>
                             <div class="pmm-grow"><div class="fw-semibold">{{ \App\Http\Controllers\Account\HistoryController::LOGIN_EVENTS[$row->event][0] ?? \App\View\Display::event($row->event) }}</div><div class="fs-xs text-muted">{{ $row->user_full_name ?? 'Unknown account' }} @if ($row->user_reference)· <span class="ref">{{ $row->user_reference }}</span>@endif</div></div>
                             <span class="fs-xs text-muted text-nowrap">{{ \App\View\Display::dateTime($row->created_at) }}</span>
                         </div>
@@ -51,7 +51,7 @@
                 <x-section title="Recent activity" subtitle="Event names and safe references only" body-class="px-3 py-1">
                     @forelse ($activity as $row)
                         <div class="pmm-list-item">
-                            <span class="pmm-kpi-icon tone-primary" aria-hidden="true"><i class="bi bi-activity"></i></span>
+                            <span class="pmm-kpi-icon tone-primary" aria-hidden="true"><i class="icon-activity"></i></span>
                             <div class="pmm-grow"><div class="fw-semibold">{{ \App\View\Display::event($row->event) }}</div><div class="fs-xs text-muted">{{ $row->user_full_name }} @if ($row->safe_reference)· <span class="ref">{{ $row->safe_reference }}</span>@endif</div></div>
                             <span class="fs-xs text-muted text-nowrap">{{ \App\View\Display::dateTime($row->created_at) }}</span>
                         </div>

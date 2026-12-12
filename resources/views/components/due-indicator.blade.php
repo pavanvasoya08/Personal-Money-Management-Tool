@@ -10,11 +10,11 @@
     $formatted = $dueDate->format(config('pmm.date_format'));
 @endphp
 @if ($days < 0)
-    <x-badge tone="danger" icon="bi-exclamation-circle">Overdue {{ abs($days) }}d</x-badge> <span class="fs-xs text-muted">{{ $formatted }}</span>
+    <x-badge tone="danger" icon="icon-circle-alert">Overdue {{ abs($days) }}d</x-badge> <span class="fs-xs text-muted">{{ $formatted }}</span>
 @elseif ($days === 0)
-    <x-badge tone="warning" icon="bi-alarm">Due today</x-badge>
+    <x-badge tone="warning" icon="icon-alarm-clock">Due today</x-badge>
 @elseif ($days <= 7)
-    <x-badge tone="warning" icon="bi-clock">In {{ $days }}d</x-badge> <span class="fs-xs text-muted">{{ $formatted }}</span>
+    <x-badge tone="warning" icon="icon-clock">In {{ $days }}d</x-badge> <span class="fs-xs text-muted">{{ $formatted }}</span>
 @else
     <span class="fs-sm">{{ $formatted }}</span>
 @endif

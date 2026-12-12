@@ -181,12 +181,12 @@ CALL t_assert('permissions', 'Exactly the 5 approved default Admin permissions (
   (SELECT GROUP_CONCAT(`key` ORDER BY `key`) FROM permissions WHERE admin_default = 1) =
   'admin.activity.view,admin.login_history.view,admin.users.view,admin.users.view_profile,admin.users.view_status', NULL);
 SELECT GROUP_CONCAT(`key` ORDER BY `key`) INTO @v FROM permissions WHERE scope = 'admin' AND admin_grantable = 0
-  AND `key` NOT IN ('admin.users.edit', 'admin.users.create', 'admin.users.reset_2fa', 'admin.admins.view', 'admin.admins.create', 'admin.admins.edit',
+  AND `key` NOT IN ('admin.users.reset_2fa', 'admin.admins.view', 'admin.admins.create', 'admin.admins.edit',
     'admin.admins.status', 'admin.admins.delete', 'admin.admins.permissions', 'admin.help.view_all', 'admin.help.create', 'admin.help.edit',
     'admin.help.publish', 'admin.help.unpublish', 'admin.help.media', 'admin.help.categories');
-CALL t_assert('permissions', 'Only the approved Reserved keys are non-grantable', @v IS NULL AND (SELECT COUNT(*) FROM permissions WHERE scope='admin' AND admin_grantable=0) = 16, @v);
+CALL t_assert('permissions', 'Only the approved Reserved keys are non-grantable', @v IS NULL AND (SELECT COUNT(*) FROM permissions WHERE scope='admin' AND admin_grantable=0) = 14, @v);
 CALL t_expect_error('permissions', 'An own-scope key cannot be an Admin default (CHECK)', 4025, 'UPDATE permissions SET admin_default = 1 WHERE `key` = ''transactions.view''');
-CALL t_expect_error('permissions', 'A Reserved key cannot be made a default without being grantable (CHECK)', 4025, 'UPDATE permissions SET admin_default = 1 WHERE `key` = ''admin.users.create''');
+CALL t_expect_error('permissions', 'A Reserved key cannot be made a default without being grantable (CHECK)', 4025, 'UPDATE permissions SET admin_default = 1 WHERE `key` = ''admin.users.reset_2fa''');
 SELECT COUNT(*) INTO @n FROM role_permissions rp JOIN roles r ON r.id = rp.role_id JOIN permissions p ON p.id = rp.permission_id WHERE r.slug IN ('admin', 'regular-user') AND p.scope = 'admin';
 CALL t_assert('permissions', 'The admin and regular-user roles hold no admin-scope permission (N-1, N-2)', @n = 0, NULL);
 SELECT COUNT(*) INTO @n FROM permissions WHERE `key` LIKE '%any%' OR `key` LIKE '%all_users%';
@@ -196,7 +196,7 @@ SET @grant = 'INSERT INTO admin_permission_grants (user_id, permission_id, grant
 CALL t_expect_ok('grants', 'Grant a default key to an Admin', REPLACE(REPLACE(REPLACE(@grant, '%U', @ad1), '%G', @sa), '%K', 'admin.users.view'));
 CALL t_expect_ok('grants', 'Grant a non-default grantable key to an Admin', REPLACE(REPLACE(REPLACE(@grant, '%U', @ad1), '%G', @sa), '%K', 'admin.users.unlock'));
 CALL t_expect_error('grants', 'Granting a Reserved key is rejected (admin.admins.permissions)', 1644, REPLACE(REPLACE(REPLACE(@grant, '%U', @ad1), '%G', @sa), '%K', 'admin.admins.permissions'));
-CALL t_expect_error('grants', 'Granting a Reserved key is rejected (admin.users.create)', 1644, REPLACE(REPLACE(REPLACE(@grant, '%U', @ad1), '%G', @sa), '%K', 'admin.users.create'));
+CALL t_expect_error('grants', 'Granting a Reserved key is rejected (admin.users.reset_2fa)', 1644, REPLACE(REPLACE(REPLACE(@grant, '%U', @ad1), '%G', @sa), '%K', 'admin.users.reset_2fa'));
 CALL t_expect_error('grants', 'Granting a financial (own-scope) key as an administrative grant is rejected', 1644, REPLACE(REPLACE(REPLACE(@grant, '%U', @ad1), '%G', @sa), '%K', 'transactions.view'));
 CALL t_expect_error('grants', 'Granting to a Regular User is rejected', 1644, REPLACE(REPLACE(REPLACE(@grant, '%U', @u1), '%G', @sa), '%K', 'admin.users.view'));
 CALL t_expect_error('grants', 'Granting to the Super Admin is rejected', 1644, REPLACE(REPLACE(REPLACE(@grant, '%U', @sa), '%G', @sa), '%K', 'admin.users.view'));

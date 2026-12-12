@@ -8,15 +8,15 @@
 @else
     <li>
         @if ($href)
-            <a href="{{ $href }}" {{ $attributes->class(['dropdown-item', 'text-danger' => $danger]) }}>@if ($icon)<i class="bi {{ $icon }}" aria-hidden="true"></i>@endif{{ $slot }}</a>
+            <a href="{{ $href }}" {{ $attributes->class(['dropdown-item', 'text-danger' => $danger]) }}>@if ($icon)<i class="{{ $icon }}" aria-hidden="true"></i>@endif{{ $slot }}</a>
         @elseif ($action)
             <form method="POST" action="{{ $action }}">
                 @csrf
                 @if (strtoupper($method) !== 'POST') @method($method) @endif
-                <button type="submit" {{ $attributes->class(['dropdown-item', 'text-danger' => $danger]) }}>@if ($icon)<i class="bi {{ $icon }}" aria-hidden="true"></i>@endif{{ $slot }}</button>
+                <button type="submit" {{ $attributes->class(['dropdown-item', 'text-danger' => $danger]) }}>@if ($icon)<i class="{{ $icon }}" aria-hidden="true"></i>@endif{{ $slot }}</button>
             </form>
         @else
-            <button type="button" {{ $attributes->class(['dropdown-item', 'text-danger' => $danger]) }} @if ($modal) data-bs-toggle="modal" data-bs-target="#{{ $modal }}" @endif>@if ($icon)<i class="bi {{ $icon }}" aria-hidden="true"></i>@endif{{ $slot }}</button>
+            <button type="button" {{ $attributes->class(['dropdown-item', 'text-danger' => $danger]) }} @if ($modal) data-bs-toggle="modal" data-bs-target="#{{ $modal }}" @endif>@if ($icon)<i class="{{ $icon }}" aria-hidden="true"></i>@endif{{ $slot }}</button>
         @endif
     </li>
 @endif

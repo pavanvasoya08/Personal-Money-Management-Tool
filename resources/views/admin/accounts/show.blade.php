@@ -7,37 +7,37 @@
     $active = $user->status === 'active';
 @endphp
 <x-layouts.app :title="$user->full_name" workspace="admin">
-    <x-page-header :title="$user->full_name" :breadcrumbs="[['label' => $user->isAdmin() ? 'Admin accounts' : 'Regular Users', 'href' => route($routes.'.index')], ['label' => $user->reference]]">
+    <x-page-header :title="$user->full_name" :breadcrumbs="[['label' => $user->isAdmin() ? 'Admin accounts' : 'Users', 'href' => route($routes.'.index')], ['label' => $user->reference]]">
         <x-slot:actions>
             @can('update', $user)
-                <x-button :href="route($routes.'.edit', $user->reference)" variant="default" icon="bi-pencil">Edit profile</x-button>
+                <x-button :href="route($routes.'.edit', $user->reference)" variant="default" icon="icon-pencil">Edit profile</x-button>
             @else
-                <x-tooltip text="Reserved to the Super Admin"><x-badge icon="bi-lock">Edit profile</x-badge></x-tooltip>
+                <x-tooltip text="You do not have permission to edit this profile"><x-badge icon="icon-lock">Edit profile</x-badge></x-tooltip>
             @endcan
             @can('managePermissions', $user)
-                <x-button :href="route('admin.admins.permissions', $user->reference)" variant="default" icon="bi-shield-check">Permissions</x-button>
+                <x-button :href="route('admin.admins.permissions', $user->reference)" variant="default" icon="icon-shield-check">Permissions</x-button>
             @endcan
             <x-dropdown-actions text="More actions">
                 @can('changeStatus', $user)
-                    <x-dropdown-item modal="status-modal" :icon="$active ? 'bi-pause-circle' : 'bi-play-circle'">{{ $active ? 'Deactivate' : 'Activate' }}</x-dropdown-item>
+                    <x-dropdown-item modal="status-modal" :icon="$active ? 'icon-circle-pause' : 'icon-circle-play'">{{ $active ? 'Deactivate' : 'Activate' }}</x-dropdown-item>
                 @endcan
                 @if ($user->isLocked())
                     @can('unlock', $user)
-                        <x-dropdown-item :action="route('admin.accounts.unlock', $user->reference)" icon="bi-unlock">Unlock account</x-dropdown-item>
+                        <x-dropdown-item :action="route('admin.accounts.unlock', $user->reference)" icon="icon-lock-open">Unlock account</x-dropdown-item>
                     @endcan
                 @endif
                 @can('sendPasswordReset', $user)
-                    <x-dropdown-item :action="route('admin.accounts.password-link', $user->reference)" icon="bi-key">{{ $user->isActivated() ? 'Send password reset link' : 'Send set-password link again' }}</x-dropdown-item>
+                    <x-dropdown-item :action="route('admin.accounts.password-link', $user->reference)" icon="icon-key-round">{{ $user->isActivated() ? 'Send password reset link' : 'Send set-password link again' }}</x-dropdown-item>
                 @endcan
                 @can('revokeSessions', $user)
-                    <x-dropdown-item modal="revoke-modal" icon="bi-box-arrow-right">Sign out all devices</x-dropdown-item>
+                    <x-dropdown-item modal="revoke-modal" icon="icon-log-out">Sign out all devices</x-dropdown-item>
                 @endcan
                 @can('resetTwoFactor', $user)
-                    <x-dropdown-item modal="twofactor-modal" icon="bi-shield-x">Reset two-step verification</x-dropdown-item>
+                    <x-dropdown-item modal="twofactor-modal" icon="icon-shield-x">Reset two-step verification</x-dropdown-item>
                 @endcan
                 @can('delete', $user)
                     <x-dropdown-item divider />
-                    <x-dropdown-item modal="delete-modal" icon="bi-x-octagon" :danger="true">Delete permanently</x-dropdown-item>
+                    <x-dropdown-item modal="delete-modal" icon="icon-octagon-x" :danger="true">Delete permanently</x-dropdown-item>
                 @endcan
             </x-dropdown-actions>
         </x-slot:actions>
@@ -59,7 +59,7 @@
                 <x-account.kv class="mt-3" :items="[
                     'Reference' => $user->reference,
                     'Account type' => $user->user_type->label(),
-                    'Role' => $user->role?->name,
+                    'Role' => $user->role?->displayName(),
                     'Mobile' => $user->mobile,
                     'Date of birth' => $user->date_of_birth ? \App\View\Display::date($user->date_of_birth) : null,
                     'Gender' => \App\Http\Requests\Account\ProfileRules::GENDERS[$user->gender] ?? null,
@@ -105,7 +105,7 @@
                     <ul class="pmm-timeline my-2">
                         @forelse ($logins as $row)
                             @php $ok = in_array($row->event, ['login_success', 'logout', 'password_changed', 'password_reset'], true); @endphp
-                            <li><span class="pmm-timeline-dot tone-{{ $ok ? 'income' : 'expense' }}" aria-hidden="true"><i class="bi {{ $ok ? 'bi-check' : 'bi-x' }}"></i></span>
+                            <li><span class="pmm-timeline-dot tone-{{ $ok ? 'income' : 'expense' }}" aria-hidden="true"><i class="{{ $ok ? 'icon-check' : 'icon-x' }}"></i></span>
                                 <div class="fs-sm fw-semibold">{{ \App\Http\Controllers\Account\HistoryController::LOGIN_EVENTS[$row->event][0] ?? \App\View\Display::event($row->event) }}</div>
                                 <div class="fs-xs text-muted">{{ \App\View\Display::dateTime($row->created_at) }}</div></li>
                         @empty
@@ -119,7 +119,7 @@
                 <x-section title="Activity" subtitle="Event names and safe references only" class="mt-3" body-class="px-3 py-1">
                     <ul class="pmm-timeline my-2">
                         @forelse ($activity as $row)
-                            <li><span class="pmm-timeline-dot tone-primary" aria-hidden="true"><i class="bi bi-activity"></i></span>
+                            <li><span class="pmm-timeline-dot tone-primary" aria-hidden="true"><i class="icon-activity"></i></span>
                                 <div class="fs-sm"><strong>{{ \App\View\Display::event($row->event) }}</strong> @if ($row->safe_reference)· <span class="ref">{{ $row->safe_reference }}</span>@endif</div>
                                 <div class="fs-xs text-muted">{{ \App\View\Display::dateTime($row->created_at) }}</div></li>
                         @empty
@@ -134,12 +134,12 @@
 
     <x-slot:drawers>
         @can('changeStatus', $user)
-            <x-confirm-modal id="status-modal" :title="($active ? 'Deactivate ' : 'Activate ').$user->full_name.'?'" :action="route('admin.accounts.status', [$user->reference, 'status' => $active ? 'inactive' : 'active'])" :tone="$active ? 'danger' : 'primary'" icon="bi-person-gear" :confirm-label="$active ? 'Deactivate' : 'Activate'">
+            <x-confirm-modal id="status-modal" :title="($active ? 'Deactivate ' : 'Activate ').$user->full_name.'?'" :action="route('admin.accounts.status', [$user->reference, 'status' => $active ? 'inactive' : 'active'])" :tone="$active ? 'danger' : 'primary'" icon="icon-user-cog" :confirm-label="$active ? 'Deactivate' : 'Activate'">
                 {{ $active ? 'They will be signed out and cannot sign in until reactivated. Their data is kept.' : 'They will be able to sign in again.' }}
             </x-confirm-modal>
         @endcan
         @can('revokeSessions', $user)
-            <x-confirm-modal id="revoke-modal" :title="'Sign '.$user->full_name.' out of all devices?'" :action="route('admin.accounts.revoke-sessions', $user->reference)" tone="danger" icon="bi-box-arrow-right" confirm-label="Sign out all devices">Every active session ends immediately, including remembered devices.</x-confirm-modal>
+            <x-confirm-modal id="revoke-modal" :title="'Sign '.$user->full_name.' out of all devices?'" :action="route('admin.accounts.revoke-sessions', $user->reference)" tone="danger" icon="icon-log-out" confirm-label="Sign out all devices">Every active session ends immediately, including remembered devices.</x-confirm-modal>
         @endcan
         @can('resetTwoFactor', $user)
             <x-modal id="twofactor-modal" title="Reset two-step verification?">
@@ -155,7 +155,7 @@
             </x-modal>
         @endcan
         @can('delete', $user)
-            <x-confirm-modal id="delete-modal" :title="'Permanently delete '.$user->full_name.'?'" :action="route('admin.accounts.destroy', $user->reference)" method="DELETE" tone="danger" icon="bi-x-octagon" :phrase="$user->email" confirm-label="Delete permanently" note="Deactivating is usually the better choice. This cannot be undone.">
+            <x-confirm-modal id="delete-modal" :title="'Permanently delete '.$user->full_name.'?'" :action="route('admin.accounts.destroy', $user->reference)" method="DELETE" tone="danger" icon="icon-octagon-x" :phrase="$user->email" confirm-label="Delete permanently" note="Deactivating is usually the better choice. This cannot be undone.">
                 The account and its private workspace are erased in the background. Nobody sees the data removed.
             </x-confirm-modal>
         @endcan

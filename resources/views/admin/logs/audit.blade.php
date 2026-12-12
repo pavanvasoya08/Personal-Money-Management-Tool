@@ -1,7 +1,6 @@
 {{-- Audit logs: administrative and security changes, non-financial metadata only. Read-only; nobody can edit or delete them. --}}
 <x-layouts.app title="Audit logs" workspace="admin">
-    <x-page-header title="Audit logs" subtitle="Security-relevant and administrative changes. Field names and permission keys only — never values. Kept for 8 years." />
-    <x-table label="Audit logs" :empty="$rows->isEmpty()">
+    <x-table label="Audit logs" :page="true" title="Audit logs" subtitle="Security-relevant and administrative changes. Field names and permission keys only — never values. Kept for 8 years." :empty="$rows->isEmpty()">
         <x-slot:toolbar><x-table.toolbar placeholder="Search by event, reference or account…" /></x-slot:toolbar>
         <x-slot:head><th scope="col">Reference</th><th scope="col">Event</th><th scope="col">By</th><th scope="col">Account</th><th scope="col">Details</th><th scope="col">When</th></x-slot:head>
         @foreach ($rows as $row)
@@ -18,7 +17,7 @@
                 <td data-label="When">{{ \App\View\Display::dateTime($row->created_at) }}</td>
             </tr>
         @endforeach
-        <x-slot:emptyState><x-state :kind="request()->has('q') ? 'no-results' : 'empty'" icon="bi-journal-check">{{ request()->has('q') ? 'No entries match your search.' : 'Audit entries appear here.' }}</x-state></x-slot:emptyState>
+        <x-slot:emptyState><x-state :kind="request()->has('q') ? 'no-results' : 'empty'" icon="icon-clipboard-check">{{ request()->has('q') ? 'No entries match your search.' : 'Audit entries appear here.' }}</x-state></x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$rows" /></x-slot:footer>
     </x-table>
 </x-layouts.app>

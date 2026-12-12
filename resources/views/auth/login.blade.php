@@ -13,5 +13,5 @@
         </div>
         <x-button type="submit" size="lg" class="w-100" data-loading-text="Signing in…">Sign in</x-button>
     </form>
-    <p class="fs-sm text-muted mt-4 mb-0"><i class="bi bi-info-circle me-1" aria-hidden="true"></i>Accounts are created by the Super Admin. There is no public sign-up.</p>
+    <p class="fs-sm text-muted mt-4 mb-0"><i class="icon-info me-1" aria-hidden="true"></i>Accounts are created by the Super Admin. There is no public sign-up.</p>
 </x-layouts.auth>

@@ -11,9 +11,12 @@ import { initDialogs } from './modules/dialogs.js';
 import { initFeedback } from './modules/feedback.js';
 import { initOtp } from './modules/otp.js';
 import { initCheckGroups } from './modules/check-groups.js';
+import { initTransactionForm } from './modules/transaction-form.js';
+import { initIcons } from './modules/icons.js';
 
 function boot() {
     document.documentElement.classList.add('js');
+    initIcons(document);
     initSidebar(document);
     initForms(document);
     initTables(document);
@@ -21,6 +24,7 @@ function boot() {
     initFeedback(document);
     initOtp(document);
     initCheckGroups(document);
+    initTransactionForm(document);
 
     if (document.querySelector('[data-chart]')) {
         import('./modules/charts.js').then(({ initCharts }) => initCharts(document));

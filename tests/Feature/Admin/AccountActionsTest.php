@@ -3,9 +3,14 @@
 namespace Tests\Feature\Admin;
 
 use App\Jobs\DeleteUserAccount;
+use App\Models\Role;
+use App\Models\Transaction;
 use App\Models\User;
 use App\Notifications\Account\SecurityNotice;
 use App\Notifications\Security\ResetPasswordLink;
+use App\Services\Logging\AuditLogger;
+use App\Services\Logging\LoginHistoryRecorder;
+use App\Services\References\ReferenceAllocator;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -127,9 +132,9 @@ class AccountActionsTest extends DatabaseTestCase
     {
         $user = $this->makeUser();
         $reference = $user->reference;
-        app(\App\Services\Logging\LoginHistoryRecorder::class)->record('login_success', $user);
+        app(LoginHistoryRecorder::class)->record('login_success', $user);
 
-        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 
         $this->assertDatabaseMissing('users', ['id' => $user->id]);
         $this->assertDatabaseMissing('user_settings', ['user_id' => $user->id]);
@@ -140,11 +145,50 @@ class AccountActionsTest extends DatabaseTestCase
     public function test_the_deletion_job_never_orphans_workspace_records(): void
     {
         $user = $this->makeUser();
-        $this->makeCashAccount($user);
+        // A record of a module whose clean-up is not built yet (tags arrive later).
+        DB::table('tags')->insert(['id' => (string) Str::ulid(), 'user_id' => $user->id, 'name' => 'Fixture tag', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
 
-        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(\App\Services\Logging\AuditLogger::class));
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 
         $this->assertDatabaseHas('users', ['id' => $user->id]);
         $this->assertDatabaseHas('audit_logs', ['event' => 'user.deletion_blocked', 'subject_user_id' => $user->id]);
+    }
+
+    public function test_the_deletion_job_removes_phase_6_financial_records_with_the_account(): void
+    {
+        $user = $this->makeUser();
+        $account = $this->makeCashAccount($user);
+        $category = $this->makeCategory($user);
+        DB::transaction(function () use ($user, $account, $category): void {
+            $transaction = Transaction::newForOwner($user, ['type' => 'expense', 'status' => 'completed', 'occurred_at' => '2026-05-01 10:00:00', 'amount' => '100.00', 'source_account_id' => $account->id, 'category_id' => $category->id]);
+            $transaction->reference = app(ReferenceAllocator::class)->next($user, 'TXN');
+            $transaction->save();
+        });
+
+        (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
+
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        foreach (['transactions', 'accounts', 'categories', 'reference_sequences'] as $table) {
+            $this->assertSame(0, DB::table($table)->where($table === 'reference_sequences' ? 'scope_key' : 'user_id', $user->id)->count(), $table);
+        }
+    }
+
+    public function test_the_role_can_be_changed_from_the_edit_form(): void
+    {
+        $user = $this->makeUser();
+        $this->actingAs($this->super)->post('/admin/roles', ['name' => 'Fixture tracker', 'permissions' => ['transactions.view']])->assertRedirect();
+        $custom = Role::query()->where('name', 'Fixture tracker')->sole();
+
+        $this->actingAs($this->super)->get('/admin/users/'.$user->reference.'/edit')->assertOk()->assertSee('name="role_id"', false)->assertSee('Fixture tracker');
+        $this->actingAs($this->super)->put('/admin/users/'.$user->reference, ['full_name' => $user->full_name, 'email' => $user->email, 'role_id' => $custom->id])
+            ->assertRedirect('/admin/users/'.$user->reference);
+
+        $this->assertSame($custom->id, $user->refresh()->role_id);
+        $this->assertDatabaseHas('audit_logs', ['event' => 'user.role_assigned', 'subject_user_id' => $user->id]);
+
+        // An admin role can never be given to a User.
+        $adminRole = Role::query()->where('slug', 'admin')->value('id');
+        $this->actingAs($this->super)->put('/admin/users/'.$user->reference, ['full_name' => $user->full_name, 'email' => $user->email, 'role_id' => $adminRole])->assertSessionHasErrors('role_id');
+        $this->assertSame($custom->id, $user->refresh()->role_id);
     }
 }
