@@ -154,3 +154,34 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-content > form:has(> .pmm-form-actions) { flex: 1 0 auto; display: flex; flex-direction: column; }
 .pmm-content > form:has(> .pmm-form-actions) > .pmm-form-actions { margin-top: auto !important; }
 .pmm-content > form:has(> .pmm-form-actions) > :has(+ .pmm-form-actions) { margin-bottom: 1.25rem; }
+
+/*
+ * Styled select (resources/js/modules/select.js), as in the reference "Select": the closed field looks like
+ * every other input; the open list is a white rounded panel with semibold options. The native select stays
+ * in the form, visually hidden.
+ */
+.pmm-select { position: relative; display: block; min-width: 0; }
+.pmm-select.pmm-select-auto { display: inline-block; width: auto; }
+.pmm-select > .pmm-select-native { position: absolute !important; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.pmm-select-trigger { display: flex; align-items: center; width: 100%; text-align: left; cursor: pointer; }
+.pmm-select-trigger:disabled { cursor: not-allowed; }
+.pmm-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pmm-select-value:empty::before { content: "\00a0"; }
+.pmm-select-trigger.is-placeholder .pmm-select-value { color: var(--pmm-text-muted); }
+.pmm-select.is-open .pmm-select-trigger { border-color: var(--pmm-primary); background-color: var(--pmm-surface); box-shadow: var(--pmm-focus-ring); }
+.pmm-select-panel {
+  position: fixed; z-index: var(--pmm-z-toast); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--pmm-surface); border: 1px solid var(--pmm-border); border-radius: var(--pmm-radius);
+  box-shadow: var(--pmm-shadow-lg); padding: .375rem; outline: 0;
+}
+.pmm-select-search { flex: 0 0 auto; margin: .125rem .125rem .375rem; height: 2.5rem; }
+.pmm-select-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.pmm-select-option {
+  padding: .625rem .875rem; border-radius: var(--pmm-radius-sm); font-size: var(--pmm-fs-base); font-weight: var(--pmm-fw-semibold);
+  color: var(--pmm-text-secondary); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none;
+}
+.pmm-select-option.is-active { background: var(--pmm-hover-bg); color: var(--pmm-text); }
+.pmm-select-option[aria-selected="true"] { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
+.pmm-select-option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.pmm-select-group { padding: .625rem .875rem .25rem; font-size: .75rem; font-weight: var(--pmm-fw-semibold); text-transform: uppercase; letter-spacing: .04em; color: var(--pmm-text-muted); }
+.pmm-select-empty { padding: .75rem .875rem; color: var(--pmm-text-muted); font-size: var(--pmm-fs-sm); }

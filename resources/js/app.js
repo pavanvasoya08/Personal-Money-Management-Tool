@@ -6,6 +6,7 @@
 import 'bootstrap';
 import { initSidebar } from './modules/sidebar.js';
 import { initForms } from './modules/forms.js';
+import { initSelects } from './modules/select.js';
 import { initTables } from './modules/tables.js';
 import { initDialogs } from './modules/dialogs.js';
 import { initFeedback } from './modules/feedback.js';
@@ -19,6 +20,7 @@ function boot() {
     document.documentElement.classList.add('js');
     initIcons(document);
     initSidebar(document);
+    initSelects(document);
     initForms(document);
     initTables(document);
     initDialogs(document);
