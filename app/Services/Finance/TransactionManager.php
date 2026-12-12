@@ -105,7 +105,7 @@ final class TransactionManager
             [$accounts, $cards] = $this->holdings($this->current($transaction));
             $this->balances->lock($accounts, $cards);
             $this->lifecycle->restore($actor, $transaction, 'transactions', 'this transaction',
-                beforeRestore: function () use ($actor, $transaction, $accounts, $cards): void {
+                beforeRestore: function () use ($actor, $transaction, $accounts): void {
                     $missing = [];
                     $accountIds = array_values(array_unique(array_filter($accounts)));
                     if (count($accountIds) > Account::query()->ownedBy($actor)->whereIn('id', $accountIds)->count()) {
