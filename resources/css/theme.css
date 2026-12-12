@@ -96,7 +96,7 @@
 .pmm-badge { border-radius: var(--pmm-radius-sm); padding: .2rem .55rem; font-size: .75rem; }
 
 /* ---------- Dropdowns, modals, tabs ---------- */
-.dropdown-menu { --bs-dropdown-font-size: var(--pmm-fs-base); padding: .5rem; }
+.dropdown-menu { --bs-dropdown-font-size: var(--pmm-fs-base); --bs-dropdown-bg: var(--pmm-surface); background-color: var(--pmm-surface); padding: .5rem; }
 .dropdown-item { padding: .55rem .75rem; border-radius: var(--pmm-radius-sm); font-weight: var(--pmm-fw-medium); }
 .modal { --bs-modal-border-radius: 20px; }
 .nav-tabs .nav-link { font-size: var(--pmm-fs-base); padding: .75rem .125rem; }
