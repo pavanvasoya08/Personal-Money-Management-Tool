@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
-/** Roles (I-1). System roles are read-only for everyone; custom User roles hold own-scope keys only. */
+/** Roles (I-1): custom User roles, and the Admin and User system roles, which only the Super Admin may change. */
 class RolesController extends Controller
 {
     public function __construct(private readonly RoleManager $roles) {}
