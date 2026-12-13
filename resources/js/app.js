@@ -15,6 +15,7 @@ import { initCheckGroups } from './modules/check-groups.js';
 import { initTransactionForm } from './modules/transaction-form.js';
 import { initIcons } from './modules/icons.js';
 import { initReconciliation } from './modules/reconciliation.js';
+import { initPlanning } from './modules/planning.js';
 
 function boot() {
     document.documentElement.classList.add('js');
@@ -29,6 +30,7 @@ function boot() {
     initCheckGroups(document);
     initTransactionForm(document);
     initReconciliation(document);
+    initPlanning(document);
 
     if (document.querySelector('[data-chart]')) {
         import('./modules/charts.js').then(({ initCharts }) => initCharts(document));

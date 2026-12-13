@@ -16,6 +16,8 @@ use App\Services\Finance\PossibleDuplicate;
 use App\Services\Finance\ReconciliationStatus;
 use App\Services\Finance\TransactionManager;
 use App\Services\Finance\TransactionTypeRules;
+use App\Services\Planning\BudgetFigures;
+use App\Services\Planning\PeriodCalculator;
 use App\Support\MoneyInput;
 use App\Support\UserTime;
 use DateTimeImmutable;
@@ -47,9 +49,12 @@ class TransactionsController extends Controller
         $filters = $this->applyFilters($request, $user, $query);
         $transactions = $query->orderBy($sorts[$sort], $dir)->orderBy('id', $dir)->paginate($this->perPage($request))->withQueryString();
 
-        $month = $totals->currentMonth($user);
+        // Summary period (Financial year management, D-13): this month, quarter, financial year or calendar year.
+        $summary = array_key_exists((string) $request->query('summary'), self::SUMMARY_PERIODS) ? (string) $request->query('summary') : 'month';
+        $month = $this->summaryPeriod($user, $summary);
 
         return view('workspace.transactions.index', [
+            'summary' => $summary,
             'transactions' => $transactions,
             'bin' => $bin,
             'filters' => $filters,
@@ -336,6 +341,20 @@ class TransactionsController extends Controller
         }
 
         return $options;
+    }
+
+    public const SUMMARY_PERIODS = ['month' => 'This month', 'quarter' => 'This quarter', 'fy' => 'This financial year', 'year' => 'This calendar year'];
+
+    /** @return array{from: string, to: string, label: string} */
+    private function summaryPeriod(User $user, string $summary): array
+    {
+        $periods = app(PeriodCalculator::class);
+        $figures = app(BudgetFigures::class);
+        $today = $figures->today((string) $user->getKey());
+        $type = ['month' => 'monthly', 'quarter' => 'quarterly', 'fy' => 'financial_year', 'year' => 'calendar_year'][$summary];
+        $period = $periods->containing($type, $today, $figures->fyStart((string) $user->getKey()));
+
+        return ['from' => $period->start, 'to' => $period->end, 'label' => $period->label];
     }
 
     /** The form value of an income, expense or refund's account or card (a debit card spend shows the card). */

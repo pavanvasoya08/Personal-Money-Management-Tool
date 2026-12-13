@@ -2,10 +2,12 @@
 
 use App\Http\Controllers\Workspace\AccountsController;
 use App\Http\Controllers\Workspace\BankInstitutionsController;
+use App\Http\Controllers\Workspace\BudgetsController;
 use App\Http\Controllers\Workspace\CardsController;
 use App\Http\Controllers\Workspace\CategoriesController;
 use App\Http\Controllers\Workspace\ContactsController;
 use App\Http\Controllers\Workspace\DashboardController;
+use App\Http\Controllers\Workspace\GoalsController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\TransactionsController;
 use Illuminate\Support\Facades\Route;
@@ -54,3 +56,9 @@ $module('transactions', 'transactions', TransactionsController::class, 'transact
 
 // Account reconciliation (Phase 7): addressed by id, as reconciliations have no display reference.
 $module('reconciliations', 'reconciliations', ReconciliationsController::class, 'reconciliation', 'id', $ulid);
+
+// Budgets and financial goals (Phase 8).
+$module('budgets', 'budgets', BudgetsController::class, 'budgets', 'reference', $reference);
+$module('goals', 'goals', GoalsController::class, 'goals', 'reference', $reference);
+Route::post('/goals/{reference}/entries', [GoalsController::class, 'contribute'])->middleware('permission:goals.edit')->name('goals.entries.store')->where('reference', $reference);
+Route::delete('/goals/{reference}/entries/{entry}', [GoalsController::class, 'removeEntry'])->middleware('permission:goals.edit')->name('goals.entries.destroy')->where(['reference' => $reference, 'entry' => $ulid]);

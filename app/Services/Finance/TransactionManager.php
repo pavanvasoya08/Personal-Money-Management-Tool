@@ -9,6 +9,7 @@ use App\Models\Contact;
 use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Planning\BudgetAlerts;
 use App\Services\References\ReferenceAllocator;
 use App\Support\Money;
 use App\Support\UserTime;
@@ -85,6 +86,7 @@ final class TransactionManager
             $this->balances->recalculate(...$this->holdings($attributes));
             $this->history->record($owner, 'transactions.created', 'transactions', ucfirst($attributes['type']).' recorded', $transaction);
             $this->corrections->created($owner, $transaction, $this->corrections->snapshot($transaction->getKey()));
+            $this->checkBudgetsAfterCommit($owner);
 
             return $transaction->refresh();
         });
@@ -123,6 +125,7 @@ final class TransactionManager
             if ($changed !== [] || $before !== $after) {
                 $this->history->record($actor, 'transactions.updated', 'transactions', 'Transaction edited', $locked, array_values(array_unique([...$changed, ...$this->splitChange($before, $after)])));
             }
+            $this->checkBudgetsAfterCommit($actor);
 
             return $locked->refresh();
         });
@@ -189,6 +192,7 @@ final class TransactionManager
                         ->update(['deleted_at' => null, 'deleted_by' => null, 'deletion_batch_id' => null, 'updated_at' => now('UTC')]);
                     $this->balances->recalculate($accounts, $cards);
                     $this->corrections->event($actor, $transaction, 'restored');
+                    $this->checkBudgetsAfterCommit($actor);
                 });
         });
     }
@@ -199,6 +203,12 @@ final class TransactionManager
         $this->lifecycle->forceDelete($actor, $transaction, 'transactions', 'this transaction',
             ignoreUses: ['transaction_splits'],
             beforeRedact: fn () => $this->corrections->event($actor, $transaction, 'permanently_deleted'));
+    }
+
+    /** Budget alerts (Phase 8) look at spending once the change is committed. */
+    private function checkBudgetsAfterCommit(User $user): void
+    {
+        DB::afterCommit(fn () => app(BudgetAlerts::class)->check($user));
     }
 
     /**
