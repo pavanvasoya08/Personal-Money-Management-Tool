@@ -13,7 +13,7 @@
     @endif
     <div class="ms-auto d-flex align-items-center gap-1">
         @if ($search)
-            <a href="{{ $search }}" class="btn btn-plain btn-icon d-md-none" aria-label="Search"><i class="icon-search fs-5" aria-hidden="true"></i></a>
+            <a href="{{ $search }}" class="btn btn-plain btn-icon d-lg-none" aria-label="Search"><i class="icon-search fs-5" aria-hidden="true"></i></a>
         @endif
         {{ $slot }}
         @if ($account)
