@@ -11,7 +11,10 @@
         <div class="pmm-cell-sub"><span class="ref">{{ $t->reference }}</span>@if ($t->contact) · {{ $t->contact->name }}@if ($t->contact->trashed()) (deleted)@endif @endif</div>
     </td>
     <td data-label="Category">
-        @if ($t->category)
+        @if ($t->is_split)
+            <span class="pmm-split-chip"><i class="icon-split" aria-hidden="true"></i> Split</span>
+            <div class="pmm-cell-sub">{{ $t->splits->map(fn ($s) => $s->category?->name)->filter()->unique()->join(', ') }}</div>
+        @elseif ($t->category)
             {{ $t->category->parent ? $t->category->parent->name.' › ' : '' }}{{ $t->category->name }}
         @else
             <span class="text-muted">—</span>

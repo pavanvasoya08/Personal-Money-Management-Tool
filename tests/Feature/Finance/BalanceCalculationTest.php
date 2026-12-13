@@ -42,7 +42,7 @@ class BalanceCalculationTest extends DatabaseTestCase
         $this->record($user, 'transfer', '700.00', [$a, $b], when: '2026-05-04T09:00');
 
         $totals = app(PeriodTotals::class)->forPeriod($user, '2026-05-01', '2026-05-31');
-        $this->assertSame(['income' => '3000.00', 'expense' => '1200.00', 'net' => '1800.00', 'pending' => 0], $totals);
+        $this->assertSame(['income' => '3000.00', 'expense' => '1200.00', 'gross_expense' => '1200.00', 'refunds' => '0.00', 'net' => '1800.00', 'pending' => 0], $totals);
     }
 
     public function test_period_boundaries_are_local_midnight_in_the_users_timezone(): void

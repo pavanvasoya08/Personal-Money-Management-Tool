@@ -67,7 +67,8 @@ trait FinanceFixtures
     /** Record a transaction through the service. $holding is an Account or Card (income/expense), or [from, to] for a transfer. */
     protected function record(User $owner, string $type, string $amount, Account|Card|array $holding, ?Category $category = null, string $when = '2026-05-10T10:30', string $status = 'completed'): Transaction
     {
-        $data = ['type' => $type, 'status' => $status, 'occurred_at' => $when, 'amount' => $amount];
+        // Fixtures may repeat an entry on purpose; the duplicate warning has its own tests.
+        $data = ['type' => $type, 'status' => $status, 'occurred_at' => $when, 'amount' => $amount, 'confirm_duplicate' => true];
         if ($type === 'transfer') {
             [$from, $to] = $holding;
             $data['from'] = $this->holdingKey($from);
@@ -78,6 +79,30 @@ trait FinanceFixtures
         }
 
         return app(TransactionManager::class)->create($owner, $data);
+    }
+
+    /**
+     * A split income or expense. $parts is a list of [Category, amount].
+     *
+     * @param  list<array{0: Category, 1: string}>  $parts
+     */
+    protected function recordSplit(User $owner, string $type, string $amount, Account|Card $holding, array $parts, string $when = '2026-05-10T10:30'): Transaction
+    {
+        return app(TransactionManager::class)->create($owner, [
+            'type' => $type, 'status' => 'completed', 'occurred_at' => $when, 'amount' => $amount, 'holding' => $this->holdingKey($holding),
+            'confirm_duplicate' => true, 'split' => true, 'splits' => array_map(fn ($p) => ['category_id' => $p[0]->id, 'amount' => $p[1], 'note' => null], $parts),
+        ]);
+    }
+
+    /** A refund of $original into $holding (defaults to where the expense was paid from). */
+    protected function refund(User $owner, Transaction $original, string $amount, Account|Card|null $holding = null, string $when = '2026-05-20T10:30', string $status = 'completed'): Transaction
+    {
+        $holding ??= $original->source_card_id ? Card::query()->findOrFail($original->source_card_id) : Account::query()->findOrFail($original->source_account_id);
+
+        return app(TransactionManager::class)->create($owner, [
+            'type' => 'refund', 'refund_of' => $original->reference, 'status' => $status, 'occurred_at' => $when, 'amount' => $amount,
+            'holding' => $this->holdingKey($holding), 'confirm_duplicate' => true,
+        ]);
     }
 
     protected function holdingKey(Account|Card $holding): string

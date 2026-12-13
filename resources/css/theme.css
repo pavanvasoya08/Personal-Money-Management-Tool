@@ -28,7 +28,7 @@
 .pmm-header .pmm-avatar { width: 40px; height: 40px; font-size: .875rem; }
 
 /* ---------- Page ---------- */
-.pmm-content { padding-top: 1.75rem; padding-bottom: 1.75rem; }
+.pmm-content { padding-top: var(--pmm-page-pad-y); padding-bottom: var(--pmm-page-pad-y); }
 .pmm-page-header { margin-bottom: 1.5rem; align-items: center; }
 .pmm-page-title { font-size: var(--pmm-fs-xl); font-weight: var(--pmm-fw-bold); letter-spacing: -.01em; }
 .pmm-page-subtitle { font-size: var(--pmm-fs-base); margin-top: .375rem; }
@@ -96,7 +96,7 @@
 .pmm-badge { border-radius: var(--pmm-radius-sm); padding: .2rem .55rem; font-size: .75rem; }
 
 /* ---------- Dropdowns, modals, tabs ---------- */
-.dropdown-menu { --bs-dropdown-font-size: var(--pmm-fs-base); padding: .5rem; }
+.dropdown-menu { --bs-dropdown-font-size: var(--pmm-fs-base); --bs-dropdown-bg: var(--pmm-surface); background-color: var(--pmm-surface); padding: .5rem; }
 .dropdown-item { padding: .55rem .75rem; border-radius: var(--pmm-radius-sm); font-weight: var(--pmm-fw-medium); }
 .modal { --bs-modal-border-radius: 20px; }
 .nav-tabs .nav-link { font-size: var(--pmm-fs-base); padding: .75rem .125rem; }
@@ -132,3 +132,102 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 }
 .nav-pills.pmm-bin-switch .nav-link { border-radius: var(--pmm-radius); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); padding: .5rem 1rem; }
 .nav-pills.pmm-bin-switch .nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
+
+/*
+ * View switch inside the list card (All … / Recycle Bin), on the same row as the search and filters. Below
+ * 768px it takes a row of its own above them.
+ */
+.pmm-table-top { display: flex; flex-wrap: wrap; align-items: center; }
+.pmm-table-top > .pmm-table-tabs { flex: 0 0 auto; padding: 1.25rem 0 1.25rem 1.25rem; overflow-x: auto; }
+.pmm-table-top > .pmm-table-toolbar { flex: 1 1 420px; min-width: 0; }
+.pmm-table-top .pmm-bin-switch { flex-wrap: nowrap; gap: .25rem; margin: 0; }
+.pmm-table-top .pmm-bin-switch .nav-link { font-size: .9375rem; white-space: nowrap; display: inline-flex; align-items: center; }
+@media (max-width: 767.98px) {
+  .pmm-table-top > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
+}
+
+/*
+ * Form pages: the action bar (Cancel / Save) always sits at the bottom of the content area, just above the
+ * footer — on a short form it no longer floats in the middle of the page with empty space below it. On a long
+ * form it stays sticky at the bottom of the screen as before.
+ */
+.pmm-content:has(> form > .pmm-form-actions) { display: flex; flex-direction: column; }
+.pmm-content:has(> form > .pmm-form-actions) > * { flex-shrink: 0; }
+.pmm-content > form:has(> .pmm-form-actions) { flex: 1 0 auto; display: flex; flex-direction: column; }
+.pmm-content > form:has(> .pmm-form-actions) > .pmm-form-actions { margin-top: auto !important; }
+.pmm-content > form:has(> .pmm-form-actions) > :has(+ .pmm-form-actions) { margin-bottom: 1.25rem; }
+
+/*
+ * Styled select (resources/js/modules/select.js), as in the reference "Select": the closed field looks like
+ * every other input; the open list is a white rounded panel with semibold options. The native select stays
+ * in the form, visually hidden.
+ */
+.pmm-select { position: relative; display: block; min-width: 0; }
+.pmm-select.pmm-select-auto { display: inline-block; width: auto; }
+.pmm-select > .pmm-select-native { position: absolute !important; inset: 0; width: 100%; height: 100%; opacity: 0; pointer-events: none; }
+.pmm-select-trigger { display: flex; align-items: center; width: 100%; text-align: left; cursor: pointer; }
+.pmm-select-trigger:disabled { cursor: not-allowed; }
+.pmm-select-value { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.pmm-select-value:empty::before { content: "\00a0"; }
+.pmm-select-trigger.is-placeholder .pmm-select-value { color: var(--pmm-text-muted); }
+.pmm-select.is-open .pmm-select-trigger { border-color: var(--pmm-primary); background-color: var(--pmm-surface); box-shadow: var(--pmm-focus-ring); }
+.pmm-select-panel {
+  position: fixed; z-index: var(--pmm-z-toast); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--pmm-surface); border: 1px solid var(--pmm-border); border-radius: var(--pmm-radius);
+  box-shadow: var(--pmm-shadow-lg); padding: .375rem; outline: 0;
+}
+.pmm-select-search { flex: 0 0 auto; margin: .125rem .125rem .375rem; height: 2.5rem; }
+.pmm-select-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+.pmm-select-option {
+  padding: .625rem .875rem; border-radius: var(--pmm-radius-sm); font-size: var(--pmm-fs-base); font-weight: var(--pmm-fw-semibold);
+  color: var(--pmm-text-secondary); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none;
+}
+.pmm-select-option.is-active { background: var(--pmm-hover-bg); color: var(--pmm-text); }
+.pmm-select-option[aria-selected="true"] { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
+.pmm-select-option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
+.pmm-select-group { padding: .625rem .875rem .25rem; font-size: .75rem; font-weight: var(--pmm-fw-semibold); text-transform: uppercase; letter-spacing: .04em; color: var(--pmm-text-muted); }
+.pmm-select-empty { padding: .75rem .875rem; color: var(--pmm-text-muted); font-size: var(--pmm-fs-sm); }
+
+/* Avatar with a profile photo (header, account menu, user lists). */
+.pmm-avatar-img { display: block; object-fit: cover; padding: 0; background: var(--pmm-surface-muted); }
+
+/*
+ * Checkbox, radio and switch: one fixed size everywhere (checkbox and radio 20 × 20px,
+ * switch 44 × 24px), whatever the font size around them (tables, toolbars, forms, the permission matrix).
+ */
+:root { --pmm-check-size: 20px; --pmm-switch-w: 44px; --pmm-switch-h: 24px; }
+.form-check { display: flex; align-items: center; gap: .625rem; min-height: var(--pmm-check-size); padding-left: 0; }
+.form-check .form-check-input { float: none; margin: 0; flex-shrink: 0; }
+.form-check .form-check-label { line-height: 1.3; }
+.form-check-inline { display: inline-flex; margin-right: 1.25rem; }
+.form-check > .form-text, .form-check > .invalid-feedback { flex-basis: 100%; margin-top: 0; padding-left: calc(var(--pmm-check-size) + .625rem); }
+.form-switch > .form-text, .form-switch > .invalid-feedback { padding-left: calc(var(--pmm-switch-w) + .625rem); }
+.form-check { flex-wrap: wrap; row-gap: .125rem; }
+
+.form-check-input {
+  width: var(--pmm-check-size); height: var(--pmm-check-size); margin-top: 0; cursor: pointer;
+  border: 1.5px solid var(--pmm-border-strong); background-color: var(--pmm-surface);
+}
+.form-check-input[type="checkbox"] { border-radius: 5px; }
+.form-check-input[type="radio"] { border-radius: 50%; }
+.form-check-input:checked, .form-check-input[type="checkbox"]:indeterminate { background-color: var(--pmm-primary); border-color: var(--pmm-primary); }
+.form-check-input:disabled { cursor: not-allowed; opacity: .45; }
+.form-check-input:disabled ~ .form-check-label { opacity: .55; }
+
+.form-switch .form-check-input,
+.form-switch .form-check-input:focus,
+.form-switch .form-check-input:checked {
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3e%3cdefs%3e%3cfilter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'%3e%3cfeDropShadow dx='0' dy='.6' stdDeviation='.6' flood-color='%23101828' flood-opacity='.25'/%3e%3c/filter%3e%3c/defs%3e%3ccircle r='8.4' fill='%23fff' filter='url(%23s)'/%3e%3c/svg%3e");
+}
+.form-switch .form-check-input {
+  width: var(--pmm-switch-w); height: var(--pmm-switch-h); border-radius: 999px; border: 0;
+  background-color: var(--pmm-border-strong); background-image: var(--bs-form-switch-bg); background-repeat: no-repeat;
+  background-size: calc(var(--pmm-switch-h) - 2px) calc(var(--pmm-switch-h) - 2px);
+  background-position: 1px center;
+  transition: background-position .18s ease-in-out, background-color .18s ease-in-out;
+}
+.form-switch .form-check-input:checked { background-color: var(--pmm-primary); background-position: calc(100% - 1px) center; }
+.form-switch .form-check-input:disabled { opacity: .45; }
+
+/* Tables and matrices use the same size (no smaller one-offs). */
+.pmm-perm-table .form-check-input, .pmm-table .form-check-input { width: var(--pmm-check-size); height: var(--pmm-check-size); }

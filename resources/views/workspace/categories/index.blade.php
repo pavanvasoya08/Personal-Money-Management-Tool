@@ -16,10 +16,11 @@
             @endforeach
         </ul>
     @endif
-    @include('workspace._bin-switch', ['route' => 'workspace.categories.index', 'label' => 'All categories', 'module' => 'categories'])
+    @include('workspace._bin-note')
 
     @if ($bin)
         <x-table label="Deleted categories" :empty="$deleted->isEmpty()">
+            <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.categories.index', 'label' => 'All categories', 'module' => 'categories'])</x-slot:tabs>
             <x-slot:head><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Parent</th><th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th></x-slot:head>
             @foreach ($deleted as $category)
                 <tr>
@@ -37,6 +38,7 @@
         </x-table>
     @else
         <x-table :label="\App\Services\Finance\CategoryManager::KINDS[$kind].' categories'" :empty="$groups->isEmpty()">
+            <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.categories.index', 'label' => 'All categories', 'module' => 'categories'])</x-slot:tabs>
             <x-slot:toolbar>
                 <x-table.toolbar placeholder="Search categories…" :keep="['kind']">
                     <div class="form-check form-switch m-0 align-self-center">

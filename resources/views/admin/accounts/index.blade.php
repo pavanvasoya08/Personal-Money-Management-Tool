@@ -43,7 +43,7 @@
             <tr>
                 <td data-label="Account">
                     <div class="d-flex align-items-center gap-2">
-                        <x-avatar :name="$account->full_name" />
+                        <x-avatar :name="$account->full_name" :photo="$account->profile_photo_path && auth()->user()->can('view', $account) ? \App\View\AccountSummary::photoUrl($account) : null" />
                         <div>
                             @can('view', $account)
                                 <a class="pmm-cell-title" href="{{ route($routes.'.show', $account->reference) }}">{{ $account->full_name }}</a>

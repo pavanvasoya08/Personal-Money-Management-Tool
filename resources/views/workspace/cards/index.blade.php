@@ -12,9 +12,11 @@
             </x-slot:actions>
         @endcan
     </x-page-header>
-    @include('workspace._bin-switch', ['route' => 'workspace.cards.index', 'label' => 'All cards', 'module' => 'cards'])
+    @include('workspace._bin-note')
 
-    <form method="GET" class="pmm-table-toolbar px-0 mb-3" role="search">
+    <div class="pmm-card pmm-table-top mb-3">
+    <div class="pmm-table-tabs">@include('workspace._bin-switch', ['route' => 'workspace.cards.index', 'label' => 'All cards', 'module' => 'cards'])</div>
+    <form method="GET" class="pmm-table-toolbar" role="search">
         @if ($bin)<input type="hidden" name="view" value="deleted">@endif
         <div class="pmm-search"><i class="icon-search" aria-hidden="true"></i><input type="search" name="q" value="{{ request('q') }}" class="form-control" placeholder="Search name, reference or last 4 digits…" aria-label="Search cards"></div>
         <select name="type" class="form-select w-auto" aria-label="Card type" data-auto-submit>
@@ -27,6 +29,7 @@
         </select>
         <button type="submit" class="btn btn-default"><i class="icon-funnel" aria-hidden="true"></i><span>Apply</span></button>
     </form>
+    </div>
 
     @if ($cards->isEmpty())
         <x-section>

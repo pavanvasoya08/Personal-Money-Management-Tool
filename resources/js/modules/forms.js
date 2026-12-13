@@ -5,13 +5,16 @@
 const inr = new Intl.NumberFormat('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 export function formatInr(raw) {
-    const clean = String(raw).replace(/[^0-9.]/g, '');
+    const text = String(raw).trim();
+    // A leading minus (or the typographic −) is kept: some balances are negative (an overdrawn account).
+    const negative = /^[-\u2212]/.test(text);
+    const clean = text.replace(/[^0-9.]/g, '');
     if (clean === '' || !/^\d*\.?\d{0,2}$/.test(clean)) {
         return null;
     }
     const [whole, paise = ''] = clean.split('.');
     const grouped = inr.format(Number(whole || '0')).split('.')[0];
-    return `${grouped}.${paise.padEnd(2, '0')}`;
+    return `${negative ? '-' : ''}${grouped}.${paise.padEnd(2, '0')}`;
 }
 
 export function initForms(root) {

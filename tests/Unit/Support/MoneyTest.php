@@ -81,4 +81,22 @@ class MoneyTest extends TestCase
         $this->assertDoesNotMatchRegularExpression(MoneyInput::POSITIVE, '12345678901234');
         $this->assertMatchesRegularExpression(MoneyInput::SIGNED, '-9999999999999.99');
     }
+
+    public function test_add_and_compare_work_in_exact_paise(): void
+    {
+        $this->assertSame('-1.15', Money::add('1.10', '-2.25'));
+        $this->assertSame(0, Money::compare('100', '100.00'));
+        $this->assertSame(-1, Money::compare('99.99', '100'));
+    }
+
+    public function test_allocate_shares_in_proportion_with_the_rounding_on_the_largest_share(): void
+    {
+        $this->assertSame(['750.00', '250.00'], Money::allocate('1000.00', ['4500.00', '1500.00']));            // T-14
+        $this->assertSame(['33.34', '33.33', '33.33'], Money::allocate('100.00', ['1000.00', '1000.00', '1000.00'])); // T-15
+        $this->assertSame(['a' => '0.01', 'b' => '0.01', 'c' => '0.03'], Money::allocate('0.05', ['a' => '1.00', 'b' => '1.00', 'c' => '3.00']));
+        // Large amounts never overflow.
+        $this->assertSame(['4500000000000.00', '5499999999999.99'], Money::allocate('9999999999999.99', ['4500000000000.00', '5499999999999.99']));
+        $this->expectException(InvalidArgumentException::class);
+        Money::allocate('1.00', []);
+    }
 }

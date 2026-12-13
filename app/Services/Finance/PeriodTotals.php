@@ -12,8 +12,10 @@ use Illuminate\Support\Facades\DB;
 /**
  * Basic period totals (Financial Calculation Rules): only completed, non-deleted transactions whose
  * occurred_at falls inside the period count; a period runs from local midnight to local midnight in the
- * user's timezone. Transfers are never income or expense. Sums are done by MariaDB on DECIMAL values, so
- * nothing passes through floating point.
+ * user's timezone. Transfers are never income or expense. A refund reduces expense in the period it happens
+ * (D-08): gross expense − refunds = net expense, and headline "Expenses" figures use net expense. A split
+ * transaction counts once, by its parent amount. Sums are done by MariaDB on DECIMAL values, so nothing passes
+ * through floating point.
  */
 final class PeriodTotals
 {
@@ -30,8 +32,9 @@ final class PeriodTotals
 
     /**
      * Income, expense and net for the user (optionally for one account) between two local dates (inclusive).
+     * 'expense' is net expense; 'gross_expense' and 'refunds' show how it was reached.
      *
-     * @return array{income: string, expense: string, net: string, pending: int}
+     * @return array{income: string, expense: string, gross_expense: string, refunds: string, net: string, pending: int}
      */
     public function forPeriod(User $user, string $fromDate, string $toDate, ?string $accountId = null): array
     {
@@ -44,14 +47,17 @@ final class PeriodTotals
             ->when($accountId, fn ($q) => $q->where('source_account_id', $accountId));
 
         $row = (clone $base)->where('status', 'completed')->selectRaw(
-            "COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income, COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS expense, "
-            ."COALESCE(SUM(CASE WHEN type = 'income' THEN amount WHEN type = 'expense' THEN -amount END), 0) AS net"
+            "COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income, COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS gross, "
+            ."COALESCE(SUM(CASE WHEN type = 'refund' THEN amount END), 0) AS refunds"
         )->first();
+        $net = Money::subtract((string) $row->gross, (string) $row->refunds);
 
         return [
             'income' => Money::normalize((string) $row->income),
-            'expense' => Money::normalize((string) $row->expense),
-            'net' => Money::normalize((string) $row->net),
+            'expense' => $net,
+            'gross_expense' => Money::normalize((string) $row->gross),
+            'refunds' => Money::normalize((string) $row->refunds),
+            'net' => Money::subtract((string) $row->income, $net),
             'pending' => (clone $base)->where('status', 'pending')->count(),
         ];
     }

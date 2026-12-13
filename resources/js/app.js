@@ -6,6 +6,7 @@
 import 'bootstrap';
 import { initSidebar } from './modules/sidebar.js';
 import { initForms } from './modules/forms.js';
+import { initSelects } from './modules/select.js';
 import { initTables } from './modules/tables.js';
 import { initDialogs } from './modules/dialogs.js';
 import { initFeedback } from './modules/feedback.js';
@@ -13,11 +14,13 @@ import { initOtp } from './modules/otp.js';
 import { initCheckGroups } from './modules/check-groups.js';
 import { initTransactionForm } from './modules/transaction-form.js';
 import { initIcons } from './modules/icons.js';
+import { initReconciliation } from './modules/reconciliation.js';
 
 function boot() {
     document.documentElement.classList.add('js');
     initIcons(document);
     initSidebar(document);
+    initSelects(document);
     initForms(document);
     initTables(document);
     initDialogs(document);
@@ -25,6 +28,7 @@ function boot() {
     initOtp(document);
     initCheckGroups(document);
     initTransactionForm(document);
+    initReconciliation(document);
 
     if (document.querySelector('[data-chart]')) {
         import('./modules/charts.js').then(({ initCharts }) => initCharts(document));

@@ -11,6 +11,9 @@
                     @endif
                 @endcan
             @endif
+            @if ($card->card_type !== 'debit')
+                @can('reconciliation.create')<x-button :href="route('workspace.reconciliations.create', ['holding' => 'card:'.$card->id])" variant="default" icon="icon-square-check">Reconcile</x-button>@endcan
+            @endif
             @can('cards.edit')<x-button :href="route('workspace.cards.edit', $card->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
         </x-slot:actions>
     </x-page-header>

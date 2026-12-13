@@ -94,7 +94,77 @@ final class Money
         return self::fromPaise(self::paise($a) - self::paise($b));
     }
 
-    private static function fromPaise(int $paise): string
+    /** $a + $b exactly (integer paise). */
+    public static function add(string|int $a, string|int $b): string
+    {
+        return self::fromPaise(self::paise($a) + self::paise($b));
+    }
+
+    /** -1, 0 or 1, comparing two amounts exactly. */
+    public static function compare(string|int $a, string|int $b): int
+    {
+        return self::paise($a) <=> self::paise($b);
+    }
+
+    /**
+     * Share $total across $weights in proportion (Financial Calculation Rules, refunds of split expenses):
+     * each share is rounded to the paisa (half up) and any rounding difference goes to the largest share, or to
+     * the first of equal largest shares. The shares always add up exactly to $total. Keys are preserved.
+     *
+     * @param  array<array-key, string>  $weights  positive amounts
+     * @return array<array-key, string>
+     */
+    public static function allocate(string|int $total, array $weights): array
+    {
+        $totalPaise = self::paise($total);
+        $weightPaise = array_map(fn ($w) => self::paise($w), $weights);
+        $sum = array_sum($weightPaise);
+        if ($weights === [] || $sum <= 0) {
+            throw new InvalidArgumentException('Allocation needs positive weights.');
+        }
+
+        $shares = [];
+        foreach ($weightPaise as $key => $weight) {
+            $shares[$key] = self::mulDivRound($totalPaise, $weight, $sum);
+        }
+        $largest = array_search(max($weightPaise), $weightPaise, true);
+        $shares[$largest] += $totalPaise - array_sum($shares);
+
+        return array_map(fn (int $paise) => self::fromPaise($paise), $shares);
+    }
+
+    /**
+     * round_half_up($a × $b ÷ $c) for non-negative integers without overflow: the product is built as a decimal
+     * digit string and divided digit by digit (each step stays far below PHP_INT_MAX for DECIMAL(15,2) amounts).
+     */
+    private static function mulDivRound(int $a, int $b, int $c): int
+    {
+        $x = array_reverse(str_split((string) $a));
+        $y = array_reverse(str_split((string) $b));
+        $digits = array_fill(0, count($x) + count($y), 0);
+        foreach ($x as $i => $dx) {
+            foreach ($y as $j => $dy) {
+                $digits[$i + $j] += (int) $dx * (int) $dy;
+            }
+        }
+        for ($k = 0; $k < count($digits) - 1; $k++) {
+            $digits[$k + 1] += intdiv($digits[$k], 10);
+            $digits[$k] %= 10;
+        }
+
+        $quotient = '';
+        $remainder = 0;
+        foreach (array_reverse($digits) as $digit) {
+            $remainder = $remainder * 10 + $digit;
+            $quotient .= (string) intdiv($remainder, $c);
+            $remainder %= $c;
+        }
+        $q = (int) (ltrim($quotient, '0') ?: '0');
+
+        return $remainder * 2 >= $c ? $q + 1 : $q;
+    }
+
+    public static function fromPaise(int $paise): string
     {
         $negative = $paise < 0;
         $abs = abs($paise);
@@ -103,7 +173,7 @@ final class Money
     }
 
     /** Integer paise (DECIMAL(15,2) fits easily in a 64-bit integer). */
-    private static function paise(string|int $amount): int
+    public static function paise(string|int $amount): int
     {
         $normal = self::normalize($amount);
         $negative = str_starts_with($normal, '-');

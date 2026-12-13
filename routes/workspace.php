@@ -6,6 +6,7 @@ use App\Http\Controllers\Workspace\CardsController;
 use App\Http\Controllers\Workspace\CategoriesController;
 use App\Http\Controllers\Workspace\ContactsController;
 use App\Http\Controllers\Workspace\DashboardController;
+use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\TransactionsController;
 use Illuminate\Support\Facades\Route;
 
@@ -50,3 +51,6 @@ $module('contacts', 'contacts', ContactsController::class, 'contacts', 'referenc
 $module('categories', 'categories', CategoriesController::class, 'categories', 'id', $ulid, show: false);
 Route::post('/categories/{id}/archive', [CategoriesController::class, 'archive'])->middleware('permission:categories.edit')->name('categories.archive')->where('id', $ulid);
 $module('transactions', 'transactions', TransactionsController::class, 'transactions', 'reference', $reference);
+
+// Account reconciliation (Phase 7): addressed by id, as reconciliations have no display reference.
+$module('reconciliations', 'reconciliations', ReconciliationsController::class, 'reconciliation', 'id', $ulid);

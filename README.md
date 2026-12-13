@@ -8,7 +8,87 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 6 status — awaiting local runtime verification
+## Phase 7 status — awaiting local runtime verification
+
+Phase 7 is **Advanced Transaction Management**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 12 Dec 2026. The roadmap puts credit-card dues, statements and EMI in Phase 9 (decision I-3), so they are not part of Phase 7.
+
+**Added:**
+
+- **Splits.** An income or expense can be shared across two or more categories of its own kind. The parts must add up exactly to the amount. Totals and balances count the amount once; categories use the parts.
+- **Refunds.** A refund is recorded from the expense it refunds. It must be dated on or after the expense, and all refunds together cannot exceed the expense. It lowers expenses in the month it is received (D-08), and it can go to any of your accounts or cards. A refund of a split expense is shared across the same categories in the same proportions.
+- **Statuses.** Failed and cancelled join completed and pending. Only completed entries count.
+- **Duplicate warning.** It appears when an entry has the same type, amount, account or card and payee as an existing one within 24 hours. It is a warning only: "Save anyway" saves the entry and records the override.
+- **Correction history.** Every create, edit, delete, restore and permanent delete is recorded, append-only, showing old and new values on the transaction page. Only the owner sees it. A permanent delete clears the values (A1-06), and rows older than 8 years are removed by `pmm:prune-security-records`.
+- **Account reconciliation.** Compare an account, or a credit or prepaid card, with its statement by ticking the entries on it. A reconciliation can be completed only when the difference is ₹0.00, and each one starts from the last completed statement balance. A completed reconciliation cannot be changed or deleted.
+- **Partial payments.** A shared calculator works out total paid, remaining amount, status and interest-first allocation. Loans, EMI and subscriptions will use it when their Phase 9 screens arrive.
+
+**Unchanged:**
+
+- No schema change and no new migration.
+- No new permission keys: the module uses `transactions.*` and `reconciliation.*`.
+- No new dependency.
+
+**Verified in the build environment:**
+
+- `php -l` passes on every PHP file.
+- `npm run lint` and `npm run build` succeed.
+- The new SQL (category totals with splits and refunds, the correction-history triggers and redaction, the reconciliation figures, and the account-deletion order) was run on MariaDB 10.11 against fictional rows and gave the expected figures.
+- The split share, partial-payment and money helpers were run directly with PHP.
+
+**Pending your local run:**
+
+- `php artisan test`, which adds the new `SplitsAndRefundsTest`, `DuplicatesAndCorrectionsTest`, `ReconciliationTest` and `ObligationProgressTest`
+- `pint --test`
+- the checklist below
+
+## Update a Phase 6 install to Phase 7 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-7, pull. Then in the repository folder:
+php artisan config:clear
+php artisan migrate          # expect "Nothing to migrate" (Phase 7 changes no tables)
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:list --path=my/reconciliations
+php artisan test
+vendor\bin\pint --test
+```
+
+Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 7 manual testing checklist
+
+Use fictional names and amounts only.
+
+1. **Split.**
+   - Add an expense of ₹6,000 and turn on **Split across categories**: Groceries ₹4,500 and Household ₹1,500. The counter shows "Parts add up".
+   - Try ₹4,500 and ₹1,499.99: saving is refused.
+   - The detail page lists the parts. Filtering the list by Household shows the entry.
+2. **Refund.**
+   - On a completed expense, click **Record a refund**. It shows the expense, what has been refunded and what can still be refunded.
+   - Refund part of it into another account: that account's balance rises, and this month's Expenses card says "After ₹… of refunds".
+   - A second refund larger than what is left is refused, and so is a refund dated before the expense.
+   - While the refund exists, the expense cannot be deleted, made pending or lowered below the refunded amount.
+3. **Refund of a split.** Refund ₹1,000 of the ₹6,000 split: the refund's detail page shows ₹750 and ₹250.
+4. **Duplicate warning.**
+   - Add the same expense twice (same amount, account and day). The second time a yellow warning lists the first one, and nothing is saved.
+   - Click **It's not a duplicate — save anyway**: it is saved, and its detail page says "Saved despite a duplicate warning".
+5. **Correction history.**
+   - Edit an entry's amount and category. Its detail page shows **Edited**, with the old values struck through and the new values next to them.
+   - Delete the entry and restore it: both events are added.
+6. **Failed / cancelled.** Mark an entry Cancelled: it stops counting, and the Status filter finds it.
+7. **Reconciliation.**
+   - From an account page click **Reconcile**. Enter a statement date and closing balance, then tick the entries.
+   - The cleared balance and the difference change as you tick. **Complete** works only at ₹0.00.
+   - Once complete, try to delete a ticked transaction: it is refused. Its edit page warns about the completed reconciliation.
+   - Start the next reconciliation: it starts from the previous statement balance and no longer lists the cleared entries.
+   - Delete an in-progress reconciliation and restore it from **Recycle Bin**.
+   - A credit card: purchases show as +, and refunds and bill payments as −, against the amount owed.
+8. **Privacy.** As a second user, and as an Admin, open a first-user URL such as `/my/reconciliations/<id>` or `/my/transactions/create?refund_of=TXN-000001`: it returns **Not found**.
+9. **Mobile width.** Check that the split rows, the refund form and the reconciliation table work on a phone-width screen.
+
+## Phase 6 status — merged into development
 
 Phase 6 adds financial masters, account management and core transactions. It covers:
 
