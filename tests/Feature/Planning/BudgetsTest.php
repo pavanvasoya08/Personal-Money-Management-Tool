@@ -75,7 +75,8 @@ class BudgetsTest extends DatabaseTestCase
         $this->assertCount(1, $f['lines']);
 
         // T-31 exactly: 10,000 of 12,000 is 83.3%.
-        $this->assertSame(['progress' => '83.3', 'remaining' => '2000.00'], array_intersect_key(BudgetFigures::measure('12000.00', '10000.00'), ['progress' => 1, 'remaining' => 1]));
+        $t31 = BudgetFigures::measure('12000.00', '10000.00');
+        $this->assertSame(['83.3', '2000.00'], [$t31['progress'], $t31['remaining']]);
     }
 
     public function test_overspending_shows_a_negative_remainder_and_t32_budgets_are_never_summed(): void

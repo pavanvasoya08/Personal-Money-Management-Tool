@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Planning;
 
+use App\Enums\TransactionType;
 use App\Models\Goal;
 use App\Models\Transaction;
 use App\Models\User;
@@ -110,7 +111,7 @@ class GoalsTest extends DatabaseTestCase
         $this->assertSame('25000.00', $this->balanceOf($savings));
         $this->assertSame('45000.00', $this->balanceOf($main));
         $transfer = Transaction::query()->ownedBy($user)->sole();
-        $this->assertSame('transfer', $transfer->type);
+        $this->assertSame(TransactionType::Transfer, $transfer->type);
         $this->assertSame($transfer->id, DB::table('goal_contributions')->where('goal_id', $goal->id)->value('transaction_id'));
 
         // The other account must be a different one of the user's own accounts.
