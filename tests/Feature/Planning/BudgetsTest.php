@@ -6,6 +6,7 @@ use App\Models\Budget;
 use App\Models\Category;
 use App\Models\User;
 use App\Notifications\Planning\PlanningEmail;
+use App\Services\Finance\FinanceRuleViolation;
 use App\Services\Planning\BudgetAlerts;
 use App\Services\Planning\BudgetFigures;
 use App\Services\Planning\BudgetHistory;
@@ -116,7 +117,7 @@ class BudgetsTest extends DatabaseTestCase
         $this->assertSame('16500.00', $this->figures($this->budget($user, [], total: '20000'))['spent']);
 
         // A subcategory cannot sit beside its own main category in one budget.
-        $this->expectException(\App\Services\Finance\FinanceRuleViolation::class);
+        $this->expectException(FinanceRuleViolation::class);
         $this->budget($user, [[$food, '2000'], [$snacks, '500']]);
     }
 

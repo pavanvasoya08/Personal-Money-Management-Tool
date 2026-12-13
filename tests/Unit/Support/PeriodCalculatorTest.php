@@ -5,6 +5,7 @@ namespace Tests\Unit\Support;
 use App\Services\Planning\BudgetFigures;
 use App\Services\Planning\GoalManager;
 use App\Services\Planning\PeriodCalculator;
+use App\Support\Period;
 use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
@@ -49,7 +50,7 @@ class PeriodCalculatorTest extends TestCase
     }
 
     /** @return list<string> */
-    private function parts(\App\Support\Period $period): array
+    private function parts(Period $period): array
     {
         return [$period->start, $period->end, $period->label];
     }
