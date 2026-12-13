@@ -76,8 +76,6 @@ a:hover { color: var(--pmm-primary-hover); }
   .sidebar-open .pmm-sidebar { transform: none; }
   .sidebar-open .pmm-sidebar-scrim { display: block; position: fixed; inset: 0; background: var(--pmm-scrim); z-index: calc(var(--pmm-z-offcanvas) - 1); }
   .sidebar-collapsed .pmm-nav-label, .sidebar-collapsed .pmm-nav-section, .sidebar-collapsed .pmm-brand-text { display: revert; }
-  .pmm-nav-link, .btn, .form-control, .form-select { min-height: var(--pmm-touch-target); }
-  .btn-sm, .form-control-sm, .form-select-sm { min-height: 36px; }
   .pmm-header .pmm-search-trigger { display: none !important; }
 }
 
