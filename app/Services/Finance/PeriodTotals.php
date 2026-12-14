@@ -14,7 +14,8 @@ use Illuminate\Support\Facades\DB;
  * occurred_at falls inside the period count; a period runs from local midnight to local midnight in the
  * user's timezone. Transfers are never income or expense. A refund reduces expense in the period it happens
  * (D-08): gross expense − refunds = net expense, and headline "Expenses" figures use net expense. A split
- * transaction counts once, by its parent amount. Sums are done by MariaDB on DECIMAL values, so nothing passes
+ * transaction counts once, by its parent amount. Loan and EMI entries add only their interest (income or expense)
+ * and fee parts (expense), never their principal. Sums are done by MariaDB on DECIMAL values, so nothing passes
  * through floating point.
  */
 final class PeriodTotals
@@ -50,6 +51,18 @@ final class PeriodTotals
             "COALESCE(SUM(CASE WHEN type = 'income' THEN amount END), 0) AS income, COALESCE(SUM(CASE WHEN type = 'expense' THEN amount END), 0) AS gross, "
             ."COALESCE(SUM(CASE WHEN type = 'refund' THEN amount END), 0) AS refunds"
         )->first();
+        // Loans and EMI (Phase 9): only interest received is income; only interest and fees paid are expense.
+        // Principal never is. The parts come from the obligation links of completed, non-deleted entries.
+        $parts = DB::table('obligation_payments as op')
+            ->join('transactions as t', fn ($j) => $j->on('t.id', '=', 'op.transaction_id')->on('t.user_id', '=', 'op.user_id'))
+            ->where('op.user_id', $user->getKey())->whereNull('op.deleted_at')->whereNull('t.deleted_at')->where('t.status', 'completed')
+            ->where('t.occurred_at', '>=', $from)->where('t.occurred_at', '<', $to)
+            ->when($accountId, fn ($q) => $q->where('t.source_account_id', $accountId))
+            ->selectRaw("COALESCE(SUM(CASE WHEN t.type = 'obligation_in' THEN op.interest_part END), 0) AS earned, "
+                ."COALESCE(SUM(CASE WHEN t.type = 'obligation_out' THEN op.interest_part + op.fee_part END), 0) AS paid")
+            ->first();
+        $row->income = Money::add((string) $row->income, (string) $parts->earned);
+        $row->gross = Money::add((string) $row->gross, (string) $parts->paid);
         $net = Money::subtract((string) $row->gross, (string) $row->refunds);
 
         return [

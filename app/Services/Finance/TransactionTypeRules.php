@@ -2,6 +2,8 @@
 
 namespace App\Services\Finance;
 
+use App\Enums\TransactionType;
+
 /**
  * The transaction types and statuses entered on the Transactions screens. Income, expense and transfer are
  * created from the form; a refund is created from the expense it refunds (Phase 7). The obligation types
@@ -13,7 +15,7 @@ final class TransactionTypeRules
     public const PHASE_TYPES = ['income', 'expense', 'transfer'];
 
     /** Types the list can show and filter by. */
-    public const LIST_TYPES = ['income', 'expense', 'transfer', 'refund'];
+    public const LIST_TYPES = ['income', 'expense', 'transfer', 'refund', 'obligation_out', 'obligation_in'];
 
     public const STATUSES = [
         'completed' => 'Completed — affects balances',
@@ -30,6 +32,11 @@ final class TransactionTypeRules
 
     /** A refund points to an expense with one of these statuses; failed and cancelled refunds never count. */
     public const REFUND_COUNTING_STATUSES = ['completed', 'pending'];
+
+    public static function label(string $type): string
+    {
+        return TransactionType::from($type)->label();
+    }
 
     public static function categoryKind(string $type): ?string
     {

@@ -18,9 +18,11 @@ use LogicException;
  *   account balance  = opening_balance
  *                      + income, refund, obligation_in with source A + transfers with destination A
  *                      − expense, obligation_out with source A − transfers with source A
- *   card outstanding = opening_outstanding + expenses charged to C − refunds to C − transfers paying C
- *                      (prepaid cards store the negative of the available balance, so one formula serves both;
- *                      card EMI parts are added by the Phase 9 obligation rules)
+ *   card outstanding = opening_outstanding + expenses charged to C + obligation_out from C − refunds to C
+ *                      − transfers paying C (prepaid cards store the negative of the available balance, so one
+ *                      formula serves both). A card EMI installment, prepayment or foreclosure adds only its
+ *                      interest and fee parts: its principal was charged in full with the purchase (Phase 9).
+ *   An expense funded by an EMI plan (D-07) or a write-off (D-09) has no account or card, so it moves nothing.
  */
 final class BalanceService
 {
@@ -129,6 +131,11 @@ final class BalanceService
         $sql = "SELECT c2.opening_outstanding + COALESCE((
                 SELECT SUM(CASE
                     WHEN t.type = 'expense' AND t.source_card_id = ? THEN t.amount
+                    WHEN t.type = 'obligation_out' AND t.source_card_id = ? THEN t.amount - COALESCE((
+                        SELECT SUM(op.principal_part) FROM obligation_payments op
+                        LEFT JOIN emi_installments i ON i.id = op.emi_installment_id
+                        JOIN emis e ON e.id = COALESCE(op.emi_id, i.emi_id)
+                        WHERE op.transaction_id = t.id AND op.user_id = t.user_id AND op.deleted_at IS NULL AND e.source = 'card_emi'), 0)
                     WHEN t.type = 'refund' AND t.source_card_id = ? THEN -t.amount
                     WHEN t.type = 'transfer' AND t.destination_card_id = ? THEN -t.amount
                     ELSE 0 END)
@@ -137,7 +144,7 @@ final class BalanceService
                   AND (t.source_card_id = ? OR t.destination_card_id = ?)
             ), 0) FROM cards c2 WHERE c2.id = ?";
 
-        return [$sql, [$cardId, $cardId, $cardId, $card->user_id, $from, $cardId, $cardId, $cardId]];
+        return [$sql, [$cardId, $cardId, $cardId, $cardId, $card->user_id, $from, $cardId, $cardId, $cardId]];
     }
 
     private function timezoneOf(string $userId): string

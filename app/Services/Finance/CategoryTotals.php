@@ -45,6 +45,22 @@ final class CategoryTotals
             ->groupBy('s.category_id')->selectRaw('s.category_id AS category_id, SUM('.sprintf($signed, 's.amount', 's.amount').') AS total');
 
         $totals = [];
+        // Loans and EMI (Phase 9): interest and fee parts are reported under the system categories Interest
+        // Paid, Loan Fees and Interest Received; obligation entries themselves carry no category.
+        $system = DB::table('categories')->where('user_id', $user->getKey())->whereNotNull('system_key')->pluck('id', 'system_key');
+        $obligation = DB::table('obligation_payments as op')
+            ->join('transactions as t', fn ($j) => $j->on('t.id', '=', 'op.transaction_id')->on('t.user_id', '=', 'op.user_id'))
+            ->where('op.user_id', $user->getKey())->whereNull('op.deleted_at')->whereNull('t.deleted_at')->where('t.status', 'completed')
+            ->where('t.occurred_at', '>=', $from)->where('t.occurred_at', '<', $to)
+            ->selectRaw("COALESCE(SUM(CASE WHEN t.type = 'obligation_out' THEN op.interest_part END), 0) AS interest_paid, "
+                ."COALESCE(SUM(CASE WHEN t.type = 'obligation_out' THEN op.fee_part END), 0) AS fees, "
+                ."COALESCE(SUM(CASE WHEN t.type = 'obligation_in' THEN op.interest_part END), 0) AS interest_received")->first();
+        $add = $kind === 'income' ? ['interest_received' => $obligation->interest_received] : ['interest_paid' => $obligation->interest_paid, 'loan_fees' => $obligation->fees];
+        foreach ($add as $key => $amount) {
+            if (isset($system[$key]) && Money::compare((string) $amount, '0') !== 0) {
+                $totals[$system[$key]] = Money::normalize((string) $amount);
+            }
+        }
         foreach ($whole->unionAll($parts)->get() as $row) {
             $totals[$row->category_id] = Money::add($totals[$row->category_id] ?? '0.00', (string) $row->total);
         }

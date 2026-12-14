@@ -1,5 +1,6 @@
 {{--
-    Select. :options is value => label (or pass <option> elements in the slot). Add data-searchable for long
+    Select. :options is value => label, or group label => [value => label] for option groups (or pass <option>
+    elements in the slot). Add data-searchable for long
     lists (searchable select behaviour arrives with the modules that need it).
 --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => 'Select…', 'required' => false, 'help' => null, 'id' => null, 'col' => 'mb-3', 'size' => null])
@@ -16,7 +17,17 @@
             <option value="">{{ $placeholder }}</option>
         @endif
         @foreach ($options as $optionValue => $optionLabel)
-            <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) $selected)>{{ $optionLabel }}</option>
+            @if (is_array($optionLabel))
+                @if ($optionLabel !== [])
+                    <optgroup label="{{ $optionValue }}">
+                        @foreach ($optionLabel as $groupValue => $groupLabel)
+                            <option value="{{ $groupValue }}" @selected((string) $groupValue === (string) $selected)>{{ $groupLabel }}</option>
+                        @endforeach
+                    </optgroup>
+                @endif
+            @else
+                <option value="{{ $optionValue }}" @selected((string) $optionValue === (string) $selected)>{{ $optionLabel }}</option>
+            @endif
         @endforeach
         {{ $slot }}
     </select>

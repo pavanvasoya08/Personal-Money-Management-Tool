@@ -9,6 +9,10 @@
     $catLabel = fn ($c) => $c ? ($c->parent ? $c->parent->name.' › ' : '').$c->name.($c->trashed() ? ' (deleted)' : '') : '—';
     $canRefund = $type === 'expense' && $t->status->value === 'completed' && $refundState && \App\Support\Money::compare($refundState['refundable'], '0') > 0;
     $done = collect($reconciled)->firstWhere('status', 'completed');
+    $belongsTo = \App\Services\Obligations\ObligationLinks::ownerOf($t);
+    $onlyWithOwner = \App\Services\Obligations\ObligationLinks::deletableOnlyWithOwner($t);
+    $occurrenceRule = $t->recurring_occurrence_id ? \Illuminate\Support\Facades\DB::table('recurring_occurrences as o')->join('recurring_rules as r', 'r.id', '=', 'o.recurring_rule_id')
+        ->where('o.id', $t->recurring_occurrence_id)->first(['r.reference', 'r.name', 'o.due_date']) : null;
 @endphp
 <x-layouts.app :title="$t->reference">
     <x-page-header :title="$t->description ?: $t->type->label()" :breadcrumbs="[['label' => 'Transactions', 'href' => route('workspace.transactions.index')], ['label' => $t->reference]]">
@@ -16,8 +20,12 @@
             @if ($canRefund)
                 @can('transactions.create')<x-button :href="route('workspace.transactions.create', ['refund_of' => $t->reference])" variant="default" icon="icon-rotate-ccw">Record a refund</x-button>@endcan
             @endif
-            @can('transactions.edit')<x-button :href="route('workspace.transactions.edit', $t->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
-            @can('transactions.delete')<x-button variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#delete-txn">Delete</x-button>@endcan
+            @if ($belongsTo === null)
+                @can('transactions.edit')<x-button :href="route('workspace.transactions.edit', $t->reference)" variant="default" icon="icon-pencil">Edit</x-button>@endcan
+            @endif
+            @if ($onlyWithOwner === null)
+                @can('transactions.delete')<x-button variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#delete-txn">Delete</x-button>@endcan
+            @endif
         </x-slot:actions>
     </x-page-header>
 
@@ -33,6 +41,13 @@
                     <span class="ref ms-auto">{{ $t->reference }}</span>
                 </div>
                 <div class="mb-3"><x-money :amount="(string) $t->amount" :type="$t->type" size="lg" /></div>
+                @if ($belongsTo)
+                    <x-alert tone="info">This entry belongs to {{ $belongsTo }}. {{ $onlyWithOwner ? 'It changes, and goes to the Recycle Bin, only together with it.' : 'To correct it, delete it here and record the payment again there.' }}
+                        @if (in_array($type, ['obligation_out', 'obligation_in'], true)) Only its interest{{ $type === 'obligation_out' ? ' and fees count as expense' : ' counts as income' }}; the principal never does.@endif</x-alert>
+                @endif
+                @if ($occurrenceRule)
+                    <x-alert tone="secondary">Confirmed from the recurring transaction <a class="ref" href="{{ route('workspace.recurring.show', $occurrenceRule->reference) }}">{{ $occurrenceRule->reference }}</a> ({{ $occurrenceRule->name }}), due {{ \App\View\Display::calendarDate((string) $occurrenceRule->due_date) }}.</x-alert>
+                @endif
                 @if ($t->status->value !== 'completed')
                     <x-alert tone="warning">This entry is {{ strtolower($t->status->label()) }}: it does not change any balance or total{{ $t->status->value === 'pending' ? ' until it is completed' : '' }}.</x-alert>
                 @endif
