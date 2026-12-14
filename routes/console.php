@@ -11,3 +11,6 @@ Schedule::command('pmm:prune-security-records')->dailyAt('01:30')->withoutOverla
 
 // Recompute cached account balances and card outstanding amounts and repair differences (Calculation Rules).
 Schedule::command('pmm:verify-balances')->dailyAt('02:15')->withoutOverlapping()->onOneServer();
+
+// Budget history for ended periods and budget alerts (Phase 8). Safe to repeat: once per period.
+Schedule::command('pmm:planning-daily')->dailyAt('00:20')->withoutOverlapping()->onOneServer();

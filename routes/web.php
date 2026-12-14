@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Account\PhotoController;
+use App\Http\Controllers\NotificationsController;
 use App\Http\Responses\HomeRedirect;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -31,6 +32,11 @@ Route::middleware(['auth'])->group(function (): void {
     Route::prefix('account')->name('settings.')->group(__DIR__.'/settings.php');
     Route::prefix('help')->name('help.')->group(__DIR__.'/help.php');
     Route::prefix('admin')->name('admin.')->middleware('workspace.admin')->group(__DIR__.'/admin.php');
+
+    // The signed-in user's own dashboard notifications (budget alerts, goals achieved).
+    Route::get('/notifications', [NotificationsController::class, 'index'])->middleware('permission:notifications.view')->name('notifications.index');
+    Route::get('/notifications/{id}', [NotificationsController::class, 'open'])->middleware('permission:notifications.view')->where('id', '[0-9A-Za-z]{26}')->name('notifications.open');
+    Route::post('/notifications/read', [NotificationsController::class, 'readAll'])->middleware('permission:notifications.edit')->name('notifications.read-all');
 
     // Private profile photos (owner, or an administrator allowed to view that profile).
     Route::get('/photos/{reference}', [PhotoController::class, 'show'])->where('reference', 'USR-[0-9]+')->name('profile-photo');

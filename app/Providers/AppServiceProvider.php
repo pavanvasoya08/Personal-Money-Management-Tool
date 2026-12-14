@@ -9,17 +9,21 @@ use App\Listeners\RecordNotificationDispatch;
 use App\Logging\RedactSensitiveContext;
 use App\Models\Account;
 use App\Models\BankInstitution;
+use App\Models\Budget;
 use App\Models\Card;
 use App\Models\Category;
 use App\Models\Contact;
+use App\Models\Goal;
 use App\Models\Reconciliation;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\AccountPolicy;
 use App\Policies\BankInstitutionPolicy;
+use App\Policies\BudgetPolicy;
 use App\Policies\CardPolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\ContactPolicy;
+use App\Policies\GoalPolicy;
 use App\Policies\ReconciliationPolicy;
 use App\Policies\TransactionPolicy;
 use App\Policies\UserAccountPolicy;
@@ -123,6 +127,8 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Category::class, CategoryPolicy::class);
         Gate::policy(Transaction::class, TransactionPolicy::class);
         Gate::policy(Reconciliation::class, ReconciliationPolicy::class);
+        Gate::policy(Budget::class, BudgetPolicy::class);
+        Gate::policy(Goal::class, GoalPolicy::class);
 
         // New passwords: at least password.min_length characters (10), letters and numbers.
         Password::defaults(fn () => Password::min(max(8, AppSettings::int('password.min_length')))->letters()->numbers());

@@ -231,3 +231,105 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 
 /* Tables and matrices use the same size (no smaller one-offs). */
 .pmm-perm-table .form-check-input, .pmm-table .form-check-input { width: var(--pmm-check-size); height: var(--pmm-check-size); }
+
+/*
+ * ---------- Responsive (phones and tablets) ----------
+ * One place for the small-screen rules of the whole panel (workspace, administration, My account).
+ */
+
+/* The closed drawer is fully hidden: no shadow at the left edge, and its links are not reachable with Tab. */
+@media (max-width: 991.98px) {
+  .pmm-sidebar { box-shadow: none; visibility: hidden; transition: transform var(--pmm-transition) var(--pmm-ease), visibility 0s linear var(--pmm-transition); }
+  .sidebar-open .pmm-sidebar { box-shadow: var(--pmm-shadow-lg); visibility: visible; transition: transform var(--pmm-transition) var(--pmm-ease); }
+
+  /* The view switch (All … / Recycle Bin) takes its own row above the search and filters. */
+  .pmm-table-top > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
+  .pmm-table-top > .pmm-table-toolbar { flex-basis: 100%; }
+}
+
+/* Tablets: wide tables keep one line per row and scroll sideways instead of wrapping every cell. */
+@media (min-width: 576px) and (max-width: 991.98px) {
+  .pmm-table thead th, .pmm-table tbody td { white-space: nowrap; }
+  .pmm-table tbody td .pmm-cell-title, .pmm-table tbody td .pmm-cell-sub { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+}
+
+/* Phones */
+@media (max-width: 575.98px) {
+  .pmm-page-title, .pmm-list-title { font-size: 1.375rem; }
+  .pmm-page-header { margin-bottom: 1.25rem; }
+
+  /* Page buttons share the full width instead of wrapping into ragged rows. */
+  .pmm-page-actions { width: 100%; }
+  .pmm-page-actions > .btn, .pmm-page-actions > form, .pmm-page-actions > .dropdown { flex: 1 1 auto; }
+  .pmm-page-actions > form > .btn, .pmm-page-actions > .dropdown > .btn { width: 100%; }
+  .pmm-page-actions .btn { --bs-btn-padding-x: .75rem; }
+  .pmm-list-card > .pmm-card-header > .d-flex { width: 100%; }
+  .pmm-list-card > .pmm-card-header > .d-flex > .btn { flex: 1 1 auto; }
+
+  /* Summary cards: one per row on phones (the views use col-sm-6), with a slightly smaller figure. */
+  .pmm-kpi { padding: 1rem 1.125rem; gap: .375rem; }
+  .pmm-kpi-icon { width: 40px; height: 40px; font-size: 1.125rem; }
+  .pmm-kpi-value { font-size: 1.375rem; }
+
+  /* Stacked table rows: label on the left, value on the right; long values wrap inside the card. */
+  .pmm-table-stack, .pmm-table-stack tbody { display: block; width: 100%; }
+  .pmm-table-stack tbody tr { display: block; padding: .625rem 0; border-bottom: 1px solid var(--pmm-border); }
+  .pmm-table-stack tbody tr:last-child { border-bottom: 0; }
+  .pmm-table-stack tbody td {
+    display: grid; grid-template-columns: minmax(92px, 36%) minmax(0, 1fr); gap: 0 1rem; align-items: start;
+    width: auto; min-width: 0; padding: .35rem 1rem !important; border: 0; text-align: right; white-space: normal; overflow-wrap: anywhere;
+  }
+  .pmm-table-stack tbody td::before { grid-column: 1; grid-row: 1 / span 4; padding-top: .2rem; line-height: 1.3; }
+  .pmm-table-stack tbody td > * { grid-column: 2; justify-self: end; max-width: 100%; min-width: 0; }
+  .pmm-table-stack tbody td > .d-flex { justify-content: flex-end; text-align: right; }
+  .pmm-table-stack tbody td > .d-flex > .pmm-avatar { display: none; }
+  .pmm-table-stack tbody td.col-actions { display: flex; justify-content: flex-end; width: auto; padding-top: .5rem !important; }
+
+  /* Form action bar: buttons share the width; Save stays easy to reach. */
+  .pmm-form-actions .btn { flex: 1 1 auto; }
+
+  .pmm-table-footer { padding: 1rem 1.25rem; }
+  .pmm-card-header, .pmm-card-body { padding-left: 1rem; padding-right: 1rem; }
+  .pmm-table-toolbar { padding: 1rem; }
+  .pmm-table-top > .pmm-table-tabs { padding: 1rem 1rem 0; }
+}
+
+/*
+ * Control sizes on smaller screens. These come last in the stylesheet on purpose, so they win over the desktop
+ * sizes above: buttons, inputs, selects, checkboxes, radios and switches get a little smaller, while staying
+ * at least 40px tall to tap comfortably.
+ */
+@media (max-width: 991.98px) {
+  :root {
+    --pmm-control-h: 2.75rem;      /* 44px (desktop 48px) */
+    --pmm-control-h-sm: 2.25rem;   /* 36px */
+    --pmm-control-h-lg: 3rem;      /* 48px */
+    --pmm-check-size: 18px;        /* desktop 20px */
+    --pmm-switch-w: 40px;          /* desktop 44px */
+    --pmm-switch-h: 22px;          /* desktop 24px */
+  }
+  .pmm-nav-link { min-height: 44px; }
+}
+@media (max-width: 575.98px) {
+  :root { --pmm-control-h: 2.5rem; --pmm-control-h-sm: 2rem; --pmm-control-h-lg: 2.75rem; }   /* 40 / 32 / 44px */
+  .btn { --bs-btn-font-size: var(--pmm-fs-sm); --bs-btn-padding-x: .875rem; --bs-btn-padding-y: .375rem; gap: .375rem; }
+  .btn-sm { --bs-btn-padding-x: .625rem; }
+  .btn i { font-size: 1rem; }
+  .btn-sm i { font-size: .9375rem; }
+  .btn-icon { width: var(--pmm-control-h); }
+  .btn-icon.btn-sm { width: var(--pmm-control-h-sm); }
+  .form-control, .form-select { padding-left: .875rem; padding-right: .875rem; }
+  .form-select { padding-right: 2.25rem; }
+  .form-label { font-size: var(--pmm-fs-sm); margin-bottom: .375rem; }
+  .form-check-label { font-size: var(--pmm-fs-sm); }
+  .pmm-table-toolbar .pmm-search .form-control { padding-right: 2.5rem; }
+  .pmm-segmented .btn { min-height: 30px; --bs-btn-padding-x: .625rem; }
+  .pagination .page-link { min-width: 32px; }
+  .nav-tabs { gap: 1.25rem; }
+  .nav-tabs .nav-link { font-size: var(--pmm-fs-base); padding: .75rem .125rem; }
+  .pmm-table-top .pmm-bin-switch .nav-link { font-size: var(--pmm-fs-base); padding: .375rem .75rem; }
+  /* The header icons stay round 40px targets. */
+  .pmm-header .btn-plain.btn-icon { width: 40px; min-height: 40px; }
+  .pmm-header .btn-plain.btn-icon i { font-size: 1.25rem; }
+  .pmm-header .pmm-avatar { width: 36px; height: 36px; }
+}

@@ -3,6 +3,7 @@
 namespace App\View;
 
 use App\Models\User;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Route;
 
 /**
@@ -30,8 +31,8 @@ final class AccountSummary
             'email' => $user->email,
             'type_label' => $user->user_type?->label() ?? '',
             'photo' => self::photoUrl($user),
-            'unread_notifications' => Route::has('notifications.index') ? $user->unreadNotifications()->count() : 0,
-            'notifications_url' => Route::has('notifications.index') ? route('notifications.index') : null,
+            'unread_notifications' => Route::has('notifications.index') && Gate::forUser($user)->allows('notifications.view') ? $user->unreadNotifications()->count() : 0,
+            'notifications_url' => Route::has('notifications.index') && Gate::forUser($user)->allows('notifications.view') ? route('notifications.index') : null,
             'links' => $links,
             'logout_url' => Route::has('logout') ? route('logout') : null,
         ];

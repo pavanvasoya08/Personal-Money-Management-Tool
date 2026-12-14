@@ -25,10 +25,10 @@
     </x-page-header>
 
     <div class="row g-3 mb-3" data-rec-figures data-start="{{ $figures['start'] }}">
-        <div class="col-6 col-xl-3"><x-stat-card label="Starting balance" icon="icon-flag" tone="primary"><span>{{ \App\Support\Money::format($figures['start']) }}</span><x-slot:foot>Last completed statement, or the opening balance</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Statement balance" icon="icon-file-text" tone="primary"><span data-rec-statement-figure>{{ \App\Support\Money::format($figures['statement']) }}</span><x-slot:foot>As on {{ \App\View\Display::date($r->statement_date->format('Y-m-d')) }}</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Cleared balance" icon="icon-square-check" tone="income"><span data-rec-cleared>{{ \App\Support\Money::format($figures['cleared']) }}</span><x-slot:foot><span data-rec-count>{{ $figures['ticked'] }}</span> ticked</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Difference" icon="icon-scale" :tone="$balanced ? 'income' : 'expense'"><span data-rec-difference @class(['text-danger' => ! $balanced])>{{ \App\Support\Money::format($figures['difference'], true) }}</span><x-slot:foot>Must be ₹0.00 to complete</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Starting balance" icon="icon-flag" tone="primary"><span>{{ \App\Support\Money::format($figures['start']) }}</span><x-slot:foot>Last completed statement, or the opening balance</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Statement balance" icon="icon-file-text" tone="primary"><span data-rec-statement-figure>{{ \App\Support\Money::format($figures['statement']) }}</span><x-slot:foot>As on {{ \App\View\Display::date($r->statement_date->format('Y-m-d')) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Cleared balance" icon="icon-square-check" tone="income"><span data-rec-cleared>{{ \App\Support\Money::format($figures['cleared']) }}</span><x-slot:foot><span data-rec-count>{{ $figures['ticked'] }}</span> ticked</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Difference" icon="icon-scale" :tone="$balanced ? 'income' : 'expense'"><span data-rec-difference @class(['text-danger' => ! $balanced])>{{ \App\Support\Money::format($figures['difference'], true) }}</span><x-slot:foot>Must be ₹0.00 to complete</x-slot:foot></x-stat-card></div>
     </div>
 
     @if (! $inProgress)

@@ -8,7 +8,81 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 7 status — awaiting local runtime verification
+## Phase 8 status — awaiting local runtime verification
+
+Phase 8 is **Budgets, Goals and Financial Planning**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 13 Dec 2026. Lending, borrowing, loans, EMI, subscriptions and recurring entries stay in Phase 9.
+
+**Added:**
+
+- **Budgets** (`/my/budgets`). A budget can be monthly, quarterly (financial-year quarters), financial-year, calendar-year, or set to custom dates. It has an optional total limit and optional limits per category. A main category's limit includes its subcategories.
+  - Spending counts completed expenses in the period, using split parts and minus refunds (T-31).
+  - Pending entries, transfers and contributions to goals never count.
+  - The remaining amount can go below zero.
+  - Budgets are never added together (T-32).
+  - Earlier and later periods can be opened from the budget page.
+  - Each period that ends is stored as history.
+- **Budget alerts** (T-62, D-12). When spending reaches the alert level, a dashboard notification is sent once per period. An email follows unless it is turned off in Preferences. The message gives the percentage only, never amounts.
+- **Financial goals** (`/my/goals`). Each goal has a target, an optional date and an optional linked account.
+  - You can add money to a goal or take money out. Money taken out cannot exceed what is saved.
+  - The goal page shows the saved amount, progress, the remaining amount and the amount needed each month (T-33).
+  - Adding money only sets it aside: it is never income or expense.
+  - "Also record the money moving" records a real transfer to or from the linked account.
+  - Reaching the target marks the goal achieved and sends a notification, plus an email unless it is turned off (T-67).
+- **Financial year.** Budgets and the Transactions summary use your start month from Preferences (April by default; labels like "FY 2026-27"). The Transactions page now has a "Summary for" selector: this month, quarter, financial year or calendar year. Preferences shows the current financial year.
+- **Notifications page** (`/notifications`, the header bell). It lists your own budget alerts and achieved goals, and lets you mark them all as read.
+- **Daily job** `pmm:planning-daily`, run at 00:20 by `schedule:work`. It stores ended budget periods and re-checks alerts.
+
+**Unchanged:**
+
+- No schema change and no new migration.
+- No new permission keys: the module uses `budgets.*`, `goals.*` and `notifications.*`, which already exist.
+- No new dependency.
+- Deleting an account now also purges its budgets and goals.
+
+**Verified in the build environment:**
+
+- `php -l` passes on every PHP file.
+- `npm run lint` and `npm run build` succeed.
+- The period, progress and months-left rules (`PeriodCalculator`, `BudgetFigures::measure`, `GoalManager::wholeMonthsBetween`) were run directly with PHP: 19 of 19 checks passed.
+- The new cards and the notifications list were checked visually with the built CSS.
+
+**Pending your local run:**
+
+- `php artisan test`, which adds `BudgetsTest`, `GoalsTest` and `PeriodCalculatorTest`
+- `pint --test`
+- the checklist below
+
+## Update a Phase 7 install to Phase 8 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-8, pull. Then in the repository folder:
+php artisan config:clear
+php artisan migrate          # expect "Nothing to migrate" (Phase 8 changes no tables)
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:list --path=my/budgets
+php artisan test
+vendor\bin\pint --test
+```
+
+Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 8 manual testing checklist
+
+1. **Budgets → New budget.** Create a monthly budget with Groceries at ₹12,000 and an alert at 80%. Record ₹10,000 of grocery expenses this month: the budget shows ₹10,000 of ₹12,000, 83.3%, ₹2,000 left.
+2. **Notification.** That expense crossed 80%: the bell shows 1 and `/notifications` lists the alert. You get one email if budget alert emails are on. Another grocery expense this month sends no second alert.
+3. **What doesn't count.** A pending grocery expense and a transfer leave the budget unchanged. A refund of a grocery expense lowers it.
+4. **Overspend.** Go over ₹12,000: the remaining amount turns negative and the card says "over the limit".
+5. **Subcategories.** A limit on a main category includes spending in its subcategories. Adding a subcategory beside its own main category is refused.
+6. **Periods.** On the budget page, use the button with last month’s name to open it. After the day ends, `php artisan pmm:planning-daily` stores it under History.
+7. **Goals → New goal.** Create a goal of ₹1,00,000 with a date 11 months away. Add ₹45,000: it shows 45.0%, ₹55,000 to go, and ₹5,000 a month. Your income and expenses do not change.
+8. **Transfer.** Link an account to the goal, then add money with "Also record the money moving" from another account. The transfer appears in Transactions and both balances move.
+9. **Achieved.** Add the rest: the goal shows Achieved, and you get a notification plus an email. Take money out: it goes back to In progress. Taking out more than is saved is refused.
+10. **Financial year.** In Preferences, the help under "Financial year starts in" shows the current FY. On Transactions, "Summary for → This financial year" shows the FY label.
+11. **Privacy.** Sign in as another user or an administrator, then open a budget or goal URL of the first user: you get "not found".
+
+## Phase 7 status — merged into development
 
 Phase 7 is **Advanced Transaction Management**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 12 Dec 2026. The roadmap puts credit-card dues, statements and EMI in Phase 9 (decision I-3), so they are not part of Phase 7.
 

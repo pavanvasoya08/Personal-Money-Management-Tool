@@ -1,6 +1,7 @@
 {{--
-    Transactions (prototype: Transactions list). KPIs are this month's completed income and expenses in the
-    user's timezone; transfers never count as either. The list is filtered and sorted on the server.
+    Transactions (prototype: Transactions list). KPIs are the completed income and expenses of the chosen period
+    (month, financial-year quarter, financial year or calendar year) in the user's timezone; transfers never
+    count as either. The list is filtered and sorted on the server.
 --}}
 <x-layouts.app title="Transactions">
     <x-page-header title="Transactions" subtitle="Income, expenses, transfers and refunds. Only completed entries change balances and totals.">
@@ -14,11 +15,24 @@
     </x-page-header>
 
     @unless ($bin)
+        <form method="GET" class="d-flex flex-wrap align-items-center gap-2 mb-2" aria-label="Summary period">
+            @foreach (request()->except(['summary', 'page']) as $key => $value)
+                @if (is_string($value))<input type="hidden" name="{{ $key }}" value="{{ $value }}">@endif
+            @endforeach
+            <span class="fs-sm text-muted">Summary for</span>
+            <select name="summary" class="form-select w-auto" aria-label="Summary period" data-auto-submit>
+                @foreach (\App\Http\Controllers\Workspace\TransactionsController::SUMMARY_PERIODS as $value => $label)
+                    <option value="{{ $value }}" @selected($summary === $value)>{{ $label }}</option>
+                @endforeach
+            </select>
+            <span class="fs-sm text-muted">{{ $month['label'] }} · {{ (new \App\Support\Period($month['from'], $month['to'], ''))->range() }}</span>
+            <noscript><button type="submit" class="btn btn-default btn-sm">Show</button></noscript>
+        </form>
         <div class="row g-3 mb-3">
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' : 'Net of refunds' }}</x-slot:foot></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Net this month" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>This month, not counted yet</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' : 'Net of refunds' }}</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Net · '.$month['label']" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>In this period, not counted yet</x-slot:foot></x-stat-card></div>
         </div>
     @endunless
 

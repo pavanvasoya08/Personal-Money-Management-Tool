@@ -38,18 +38,17 @@ class DeleteUserAccount implements ShouldQueue
     public const WORKSPACE_TABLES = [
         'tags', 'taggables',
         'loans', 'emis', 'emi_installments', 'subscriptions', 'subscription_charges', 'recurring_rules', 'recurring_occurrences',
-        'obligation_payments', 'budgets', 'budget_lines', 'budget_period_results', 'goals', 'goal_contributions',
-        'financial_snapshots', 'what_if_scenarios', 'note_categories', 'notes', 'note_links', 'attachments',
+        'obligation_payments', 'financial_snapshots', 'what_if_scenarios', 'note_categories', 'notes', 'note_links', 'attachments',
         'reminders', 'exports',
     ];
 
     /**
-     * Phase 6 and 7 records removed with the account, in foreign-key order (children first): reconciliations
-     * (their ticked items cascade), split rows, transactions (refunds before the expenses they point to), then
-     * cards (debit cards point at accounts), accounts, banks, payees and payers, then subcategories before
-     * categories. Correction history is kept and redacted with the other history rows.
+     * Phase 6 to 8 records removed with the account, in foreign-key order (children first): reconciliations
+     * (their ticked items cascade), budgets with their lines and history, goals with their entries, split
+     * rows, transactions (refunds before the expenses they point to), then cards (debit cards point at
+     * accounts), accounts, banks, payees and payers, then subcategories before categories. Correction history is kept and redacted with the other history rows.
      */
-    public const PURGED_TABLES = ['reconciliation_items', 'reconciliations', 'transaction_splits', 'transactions', 'cards', 'accounts', 'bank_institutions', 'contacts', 'categories'];
+    public const PURGED_TABLES = ['reconciliation_items', 'reconciliations', 'budget_period_results', 'budget_lines', 'budgets', 'goal_contributions', 'goals', 'transaction_splits', 'transactions', 'cards', 'accounts', 'bank_institutions', 'contacts', 'categories'];
 
     public function __construct(public readonly string $userId, public readonly ?string $actorId) {}
 
