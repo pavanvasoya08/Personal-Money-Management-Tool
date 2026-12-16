@@ -132,7 +132,11 @@ class DashboardReportingTest extends DatabaseTestCase
         $this->assertSame(app(PeriodTotals::class)->forPeriod($user, '2026-04-01', '2026-06-30')['expense'], $life['expense']);
 
         $byMethod = array_column($life['payment_methods'], 'amount', 'name');
-        $this->assertSame([$cardMethod->name => '800.00', $upi->name => '1000.00', 'Not recorded' => '300.00'], array_intersect_key($byMethod, [$cardMethod->name => 1, $upi->name => 1, 'Not recorded' => 1]));
+        $expected = [$cardMethod->name => '800.00', $upi->name => '1000.00', 'Not recorded' => '300.00'];
+        $actual = array_intersect_key($byMethod, $expected);
+        ksort($expected);
+        ksort($actual);
+        $this->assertSame($expected, $actual, 'Order on screen is largest first; the figures are compared by name.');
         $this->assertSame($life['expense'], array_reduce($life['payment_methods'], fn ($s, $m) => Money::add($s, $m['amount']), '0.00'), 'The breakdown adds up to net expense.');
 
         $trend = app(LifetimeFigures::class)->trend($user, 'month');
