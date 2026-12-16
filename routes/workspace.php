@@ -97,4 +97,3 @@ Route::prefix('recurring/{reference}')->name('recurring.')->controller(Recurring
     Route::post('/occurrences/{occurrence}/skip', 'skip')->name('skip')->where('occurrence', $ulid);
     Route::post('/status/{action}', 'status')->name('status')->where('action', 'pause|resume|end');
 });
-

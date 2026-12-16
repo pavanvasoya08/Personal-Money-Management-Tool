@@ -92,7 +92,7 @@ final class EmiManager
         }
         $firstDue = (string) $data['first_due_date'];
 
-        return DB::transaction(function () use ($owner, $data, $source, $mode, $principal, $rate, $tenure, $emiAmount, $rows, $firstDue): Emi {
+        return DB::transaction(function () use ($owner, $data, $source, $mode, $principal, $rate, $emiAmount, $rows, $firstDue): Emi {
             $card = null;
             if ($source === 'card_emi') {
                 $card = Card::query()->ownedBy($owner)->whereKey((string) ($data['card_id'] ?? ''))->first();

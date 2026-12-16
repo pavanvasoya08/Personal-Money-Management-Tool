@@ -8,7 +8,6 @@ use App\Models\Transaction;
 use App\Services\Finance\FinanceRuleViolation;
 use App\Services\Obligations\EmiLedger;
 use App\Services\Obligations\EmiManager;
-use Illuminate\Support\Facades\DB;
 use Tests\Concerns\FinanceFixtures;
 use Tests\DatabaseTestCase;
 
