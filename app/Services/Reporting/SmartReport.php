@@ -51,7 +51,7 @@ final class SmartReport
             ->with(['category.parent', 'paymentMethod', 'splits.category',
                 'contact' => fn ($q) => $q->withTrashed(), 'sourceAccount' => fn ($q) => $q->withTrashed(), 'destinationAccount' => fn ($q) => $q->withTrashed(),
                 'sourceCard' => fn ($q) => $q->withTrashed(), 'destinationCard' => fn ($q) => $q->withTrashed()])
-            ->orderBy('occurred_at')->orderBy('created_at');
+            ->orderBy('occurred_at')->orderBy('created_at')->orderBy('id');
     }
 
     /** One statement line as plain values (screen and exports). @return array<string, mixed> */

@@ -88,7 +88,7 @@ final class ReportDocuments
         $report = app(SmartReport::class);
         $tz = Clock::timezone((string) $user->getKey());
         $rows = [];
-        foreach ($report->statementQuery($user, $period)->cursor() as $t) {
+        foreach ($report->statementQuery($user, $period)->lazy(500) as $t) {
             $line = SmartReport::statementLine($t, $tz);
             $rows[] = [$line['date'], $line['reference'], $line['description'], $line['type'], $line['category'], $line['holding'], $line['contact'], $line['method'], $line['status'], $line['amount']];
         }
