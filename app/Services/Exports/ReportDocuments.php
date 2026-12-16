@@ -2,8 +2,10 @@
 
 namespace App\Services\Exports;
 
+use App\Models\Transaction;
 use App\Models\User;
 use App\Models\WhatIfScenario;
+use App\Services\Finance\TransactionFilters;
 use App\Services\Logging\AuditLogger;
 use App\Services\Logging\LogQueries;
 use App\Services\Obligations\Clock;
@@ -39,6 +41,8 @@ final class ReportDocuments
         'what_if_scenario' => ['simulator', 'What If scenario'],
         // Phase 14: logs. The same queries as the screens (LogQueries); administrators get the approved four fields.
         'my_activity' => ['my_activity', 'My Activity Log'],
+        // Phase 15: the Transactions list with its filters (direct export).
+        'transactions' => ['transactions', 'Transactions'],
         'admin_activity' => ['admin.activity', 'User activity log'],
         'admin_audit' => ['admin.audit', 'Audit log'],
     ];
@@ -48,6 +52,10 @@ final class ReportDocuments
     /** The parameters an export of $type may store: periods, months and groupings only, never free text. */
     public static function parameters(string $type, array $input): array
     {
+        if ($type === 'transactions') {
+            // The list filters, each checked against its own pattern (TransactionFilters).
+            return array_filter(TransactionFilters::normalise($input), fn ($v) => $v !== null);
+        }
         $keep = match ($type) {
             'smart_report_summary' => ['period', 'at', 'from', 'to', 'group'],
             'smart_report_statement', 'expense_analytics' => ['period', 'at', 'from', 'to'],
@@ -82,6 +90,7 @@ final class ReportDocuments
             'financial_snapshot' => $this->snapshot($user, (string) ($parameters['month'] ?? '')),
             'what_if_scenario' => $this->scenario($user, (string) ($parameters['scenario'] ?? '')),
             'my_activity' => $this->myActivity($user, $parameters),
+            'transactions' => $this->transactions($user, $parameters),
             'admin_activity' => $this->adminActivity($user, $parameters),
             'admin_audit' => $this->adminAudit($user, $parameters),
             default => throw new InvalidArgumentException('Unknown report type.'),
@@ -280,6 +289,37 @@ final class ReportDocuments
 
         return (new ExportDocument('Audit log', self::range($parameters)))
             ->section('Entries', [['When', 'text'], ['Reference', 'text'], ['Event', 'text'], ['By', 'text'], ['Account', 'text'], ['Record', 'text']], $rows, 'Times are in your timezone ('.$tz.').');
+    }
+
+    /** The Transactions list as filtered on screen (newest first), with totals of its completed rows by type. */
+    private function transactions(User $user, array $parameters): ExportDocument
+    {
+        $tz = Clock::timezone((string) $user->getKey());
+        $filters = TransactionFilters::normalise($parameters);
+        $query = Transaction::query()->ownedBy($user)
+            ->with(['category.parent', 'paymentMethod', 'splits.category',
+                'contact' => fn ($q) => $q->withTrashed(), 'sourceAccount' => fn ($q) => $q->withTrashed(), 'destinationAccount' => fn ($q) => $q->withTrashed(),
+                'sourceCard' => fn ($q) => $q->withTrashed(), 'destinationCard' => fn ($q) => $q->withTrashed()]);
+        TransactionFilters::apply($user, $query, $filters)->orderByDesc('occurred_at')->orderByDesc('id');
+        $rows = [];
+        $totals = [];
+        foreach ($query->lazy(500) as $t) {
+            $line = SmartReport::statementLine($t, $tz);
+            $rows[] = [$line['date'], $line['reference'], $line['description'], $line['type'], $line['category'], $line['holding'], $line['contact'], $line['method'], $line['status'], (string) $t->amount];
+            if ($t->status->value === 'completed') {
+                $label = $t->type->label();
+                $totals[$label] = Money::add($totals[$label] ?? '0.00', (string) $t->amount);
+            }
+        }
+        $applied = collect($filters)->filter()->keys()->map(fn ($k) => str_replace('_', ' ', $k))->implode(', ');
+        ksort($totals);
+
+        return (new ExportDocument('Transactions', count($rows).' '.(count($rows) === 1 ? 'transaction' : 'transactions').($applied !== '' ? ' · filtered by '.$applied : ' · all')))
+            ->section('Transactions', [['Date', 'text'], ['Reference', 'text'], ['Description', 'text'], ['Type', 'text'], ['Category', 'text'], ['Account or card', 'text'],
+                ['Payee or payer', 'text'], ['Payment method', 'text'], ['Status', 'text'], ['Amount', 'money']], $rows,
+                'Dates are in your timezone ('.$tz.'). The same filters as the Transactions list; records in the Recycle Bin are not included.')
+            ->section('Totals of completed transactions', [['Type', 'text'], ['Amount', 'money']], array_map(fn ($k, $v) => [$k, $v], array_keys($totals), $totals),
+                'Sums by type only. Transfers move money between your own accounts and cards; they are not income or expense.');
     }
 
     private static function range(array $parameters): string

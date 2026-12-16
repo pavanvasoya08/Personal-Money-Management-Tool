@@ -17,4 +17,10 @@ export default [
             'prefer-const': 'error',
         },
     },
+    {
+        // Phase 15: the PWA service worker (plain script, worker scope).
+        files: ['public/sw.js'],
+        languageOptions: { ecmaVersion: 2022, sourceType: 'script', globals: { ...globals.serviceworker } },
+        rules: { eqeqeq: ['error', 'always'], 'prefer-const': 'error' },
+    },
 ];

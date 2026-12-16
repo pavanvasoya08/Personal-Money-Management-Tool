@@ -63,6 +63,10 @@
                     <a class="btn btn-plain" href="{{ route('workspace.transactions.index', $bin ? ['view' => 'deleted'] : []) }}">Clear</a>
                 @endif
             </x-table.toolbar>
+            @unless ($bin)
+                {{-- Phase 15: direct export of exactly what this list shows (its filters), CSV / Excel / PDF. --}}
+                @include('workspace.reports._export', ['module' => 'transactions', 'report' => 'transactions', 'params' => array_filter($filters, fn ($v) => $v !== null && $v !== '')])
+            @endunless
         </x-slot:toolbar>
         <x-slot:head>
             <x-table.sort column="date">Date</x-table.sort>

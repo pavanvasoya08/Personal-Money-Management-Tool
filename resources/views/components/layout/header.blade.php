@@ -8,7 +8,7 @@
         <form class="pmm-search-trigger d-none d-md-block position-relative" role="search" method="GET" action="{{ $search }}">
             <i class="icon-search position-absolute top-50 translate-middle-y text-muted" style="left:.8rem" aria-hidden="true"></i>
             <label class="visually-hidden" for="pmm-global-search">Search my records</label>
-            <input id="pmm-global-search" type="search" name="q" class="form-control" style="padding-left:2.3rem" placeholder="Search transactions, accounts, notes…">
+            <input id="pmm-global-search" type="search" name="q" maxlength="100" value="{{ request()->routeIs('workspace.search') ? request('q') : '' }}" class="form-control" style="padding-left:2.3rem" placeholder="Search transactions, accounts, notes…">
         </form>
     @endif
     <div class="ms-auto d-flex align-items-center gap-1">

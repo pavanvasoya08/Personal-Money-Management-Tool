@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\EnsureAccountIsActive;
+use App\Http\Middleware\PrivateResponses;
 use App\Http\Responses\HomeRedirect;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -26,7 +27,7 @@ return Application::configure(basePath: dirname(__DIR__))
         }
 
         // Sessions end when the password changes elsewhere (AuthenticateSession) or the account is deactivated.
-        $middleware->web(append: [AuthenticateSession::class, EnsureAccountIsActive::class]);
+        $middleware->web(append: [AuthenticateSession::class, EnsureAccountIsActive::class, PrivateResponses::class]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         // Never echo secrets in validation redirects.

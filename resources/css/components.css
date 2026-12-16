@@ -581,3 +581,7 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-help-search { max-width: 40rem; }
 .pmm-help-card { display: block; height: 100%; padding: .875rem 1rem; border: 1px solid var(--pmm-border); border-radius: var(--pmm-radius); color: inherit; text-decoration: none; background: var(--pmm-surface); }
 .pmm-help-card:hover, .pmm-help-card:focus-visible { border-color: var(--pmm-primary); background: var(--pmm-primary-subtle); }
+
+/* Phase 15: PWA "new version" notice (bottom centre, above content, never blocks the page). */
+.pmm-update-notice { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 1090; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap;
+    background: var(--pmm-surface, #fff); border: 1px solid var(--pmm-border, #e6e8ec); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: .6rem .9rem; max-width: calc(100vw - 2rem); }

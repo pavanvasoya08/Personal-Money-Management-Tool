@@ -24,7 +24,7 @@
     <meta name="theme-color" content="{{ config('pmm.theme_color') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
     <link rel="icon" href="{{ asset('icons/icon-192.png') }}" type="image/png">
-    <link rel="apple-touch-icon" href="{{ asset('icons/icon-192.png') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('pmm.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     {{ $head ?? '' }}

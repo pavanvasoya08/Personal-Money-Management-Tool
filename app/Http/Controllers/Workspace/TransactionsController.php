@@ -14,6 +14,7 @@ use App\Models\User;
 use App\Services\Finance\PeriodTotals;
 use App\Services\Finance\PossibleDuplicate;
 use App\Services\Finance\ReconciliationStatus;
+use App\Services\Finance\TransactionFilters;
 use App\Services\Finance\TransactionManager;
 use App\Services\Finance\TransactionTypeRules;
 use App\Services\Obligations\ObligationLinks;
@@ -227,47 +228,8 @@ class TransactionsController extends Controller
     /** Apply the list filters; returns the values in use, for the filter drawer. @return array<string, mixed> */
     private function applyFilters(Request $request, User $user, Builder $query): array
     {
-        $tz = $this->tz($user);
-        $date = fn (string $key) => is_string($request->query($key)) && preg_match('/^\d{4}-\d{2}-\d{2}$/', $request->query($key)) ? $request->query($key) : null;
-        $amount = fn (string $key) => ($v = MoneyInput::clean($request->query($key))) !== null && preg_match('/^\d{1,13}(\.\d{1,2})?$/', $v) ? $v : null;
-        $id = fn (string $key) => is_string($request->query($key)) && preg_match('/^[0-9A-Za-z]{26}$/', $request->query($key)) ? $request->query($key) : null;
-
-        $filters = [
-            'q' => is_string($request->query('q')) && trim($request->query('q')) !== '' ? trim($request->query('q')) : null,
-            'type' => in_array($request->query('type'), TransactionTypeRules::LIST_TYPES, true) ? $request->query('type') : null,
-            'status' => array_key_exists((string) $request->query('status'), TransactionTypeRules::STATUSES) ? $request->query('status') : null,
-            'holding' => is_string($request->query('holding')) && preg_match('/^(account|card):[0-9A-Za-z]{26}$/', $request->query('holding')) ? $request->query('holding') : null,
-            'category' => $id('category'),
-            'contact' => $id('contact'),
-            'method' => $id('method'),
-            'from' => $date('from'),
-            'to' => $date('to'),
-            'min' => $amount('min'),
-            'max' => $amount('max'),
-        ];
-
-        $query
-            ->when($filters['q'], fn ($q, $term) => $q->where(fn ($w) => $w->where('reference', 'like', $this->like($term))->orWhere('description', 'like', $this->like($term))->orWhere('notes', 'like', $this->like($term))))
-            ->when($filters['type'], fn ($q, $type) => $q->where('type', $type))
-            ->when($filters['status'], fn ($q, $status) => $q->where('status', $status))
-            ->when($filters['holding'], function ($q, $holding): void {
-                [$kind, $holdingId] = explode(':', $holding, 2);
-                $kind === 'account'
-                    ? $q->where(fn ($w) => $w->where('source_account_id', $holdingId)->orWhere('destination_account_id', $holdingId))
-                    : $q->where(fn ($w) => $w->where('source_card_id', $holdingId)->orWhere('destination_card_id', $holdingId)->orWhere('debit_card_id', $holdingId));
-            })
-            // A main category also matches its subcategories, and a split matches through its parts.
-            ->when($filters['category'], function ($q, $category) use ($user): void {
-                $ids = Category::withTrashed()->ownedBy($user)->where('parent_id', $category)->pluck('id')->push($category)->all();
-                $q->where(fn ($w) => $w->whereIn('category_id', $ids)
-                    ->orWhereIn('id', DB::table('transaction_splits')->where('user_id', $user->getKey())->whereIn('category_id', $ids)->select('transaction_id')));
-            })
-            ->when($filters['contact'], fn ($q, $contact) => $q->where('contact_id', $contact))
-            ->when($filters['method'], fn ($q, $method) => $q->where('payment_method_id', $method))
-            ->when($filters['from'], fn ($q, $from) => $q->where('occurred_at', '>=', UserTime::localDayStartUtc($from, $tz)->format('Y-m-d H:i:s')))
-            ->when($filters['to'], fn ($q, $to) => $q->where('occurred_at', '<', UserTime::localDayStartUtc((new DateTimeImmutable($to))->modify('+1 day')->format('Y-m-d'), $tz)->format('Y-m-d H:i:s')))
-            ->when($filters['min'], fn ($q, $min) => $q->where('amount', '>=', $min))
-            ->when($filters['max'], fn ($q, $max) => $q->where('amount', '<=', $max));
+        $filters = TransactionFilters::normalise($request->query());
+        TransactionFilters::apply($user, $query, $filters);
 
         return $filters;
     }

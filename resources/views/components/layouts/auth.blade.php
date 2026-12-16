@@ -11,6 +11,7 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="theme-color" content="{{ config('pmm.theme_color') }}">
     <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
     <link rel="icon" href="{{ asset('icons/icon-192.png') }}" type="image/png">
     <title>{{ $title ? $title.' · ' : '' }}{{ config('pmm.name') }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])

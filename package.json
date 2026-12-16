@@ -6,7 +6,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build",
-        "lint": "eslint resources/js",
+        "lint": "eslint resources/js public/sw.js",
         "icons": "node scripts/build-icon-css.mjs"
     },
     "dependencies": {
