@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Schedule;
 // Retention of Phase 5 security and notification records (D-02, U-4, N-7).
 Schedule::command('pmm:prune-security-records')->dailyAt('01:30')->withoutOverlapping()->onOneServer();
 
+// Recycle Bin: records deleted more than 60 days ago are deleted permanently (Phase 14; MRD Part 25).
+Schedule::command('pmm:purge-recycle-bin')->dailyAt('01:45')->withoutOverlapping()->onOneServer();
+
 // Recompute cached account balances and card outstanding amounts and repair differences (Calculation Rules).
 Schedule::command('pmm:verify-balances')->dailyAt('02:15')->withoutOverlapping()->onOneServer();
 

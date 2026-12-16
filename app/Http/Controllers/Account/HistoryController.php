@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Account;
 
 use App\Http\Controllers\Controller;
+use App\Services\Logging\LogQueries;
 use App\Services\Security\DeviceTracker;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,12 +38,16 @@ class HistoryController extends Controller
         return view('account.login-history', ['rows' => $rows, 'events' => self::LOGIN_EVENTS, 'filter' => $filter, 'device' => fn ($agent) => trim((DeviceTracker::browser((string) $agent) ?? '—').' · '.(DeviceTracker::platform((string) $agent) ?? ''), ' ·')]);
     }
 
-    public function activity(Request $request): View
+    public function activity(Request $request, LogQueries $logs): View
     {
-        $rows = DB::table('activity_logs')->where('user_id', $request->user()->getKey())
-            ->orderByDesc('created_at')->paginate($this->perPage($request), ['reference', 'event_type', 'module', 'description', 'record_reference', 'result', 'created_at'])->withQueryString();
+        $filters = $request->only(['area', 'result', 'from', 'to', 'q']);
+        $rows = $logs->myActivity($request->user(), $filters)->orderByDesc('created_at')->orderByDesc('seq')
+            ->paginate($this->perPage($request), ['reference', 'event_type', 'module', 'description', 'record_reference', 'changes', 'ip_address', 'user_agent', 'result', 'created_at'])->withQueryString();
 
-        return view('account.activity', ['rows' => $rows]);
+        return view('account.activity', [
+            'rows' => $rows, 'areas' => $logs->myAreas($request->user()), 'filters' => $filters,
+            'device' => fn ($agent) => trim((DeviceTracker::browser((string) $agent) ?? '—').' · '.(DeviceTracker::platform((string) $agent) ?? ''), ' ·'),
+        ]);
     }
 
     private function perPage(Request $request): int

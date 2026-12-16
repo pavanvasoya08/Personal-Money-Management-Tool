@@ -36,6 +36,9 @@ function boot() {
     initObligations(document);
     initReports(document);
 
+    if (document.querySelector('[data-bin-select-matching], #bin-bulk-restore, #bin-bulk-delete')) {
+        import('./modules/recycle-bin.js').then(({ initRecycleBin }) => initRecycleBin(document));
+    }
     if (document.querySelector('textarea[data-rich-editor]')) {
         import('./modules/editor.js').then(({ initEditors }) => initEditors(document));
     }

@@ -8,7 +8,93 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 13 status — awaiting local runtime verification
+## Phase 14 status — awaiting local runtime verification
+
+Phase 14 follows the approved roadmap (MRD Part 34): **Activity Logs, Recycle Bin & Data Integrity**. The Phase 14 prompt itself says to follow the roadmap where they differ. Its Help Center part was built in Phase 13. PWA is Phase 15 in the roadmap. Settings and preferences already exist and were not rebuilt.
+
+**Added:**
+
+- **Central Recycle Bin** (`/my/recycle-bin`, `recycle_bin.*`; MRD Part 25):
+  - One list of your own deleted records from 18 kinds of record: transactions, accounts, cards, banks, payees, categories, budgets, goals, loans, EMI plans, subscriptions, recurring rules, reconciliations, What If scenarios, notes, note categories, documents and custom reminders.
+  - Each row shows its type, reference, deleted date, and the date it is deleted permanently, with the days left.
+  - Search, module filter, deleted-date range, sorting and pagination.
+  - Restore or delete permanently, one by one, selected, or "Select all N records". Empty Recycle Bin. Bulk permanent deletion and Empty both need the typed word DELETE.
+  - Every action calls the module's own restore or permanent deletion, with its dependency rules, balance recalculation, correction-history redaction, D-20 snapshot line removal, export discarding and file and link removal.
+  - Restoring restores the records a record depends on first. A record that cannot come back is listed with the module's reason, and the others still go ahead.
+  - The entries of a loan, EMI plan, subscription or goal are not listed separately; they come back and go with their parent.
+  - Nobody sees or acts on another user's bin, Super Admin included. The bin needs `recycle_bin.*` and the module's own key.
+- **60-day purge:** `pmm:purge-recycle-bin` runs daily at 01:45 (`--dry-run` only counts).
+  - It deletes records that went to the bin more than 60 days ago, through the same permanent deletion.
+  - A record still used by a deleted record that has not expired is retried at the next run.
+  - Each run that deleted or skipped anything writes `recycle_bin.purged` to the audit log, with counts.
+- **My Activity Log** (`/account/activity`):
+  - Filters for area, result, date range and search.
+  - Each row shows the fields that changed (values are never stored, as approved), and the IP address and device you acted from (owner only).
+  - Export as CSV, Excel or PDF with `my_activity.export`.
+- **Administrators' logs:**
+  - Activity, login history and audit screens gain event and date-range filters.
+  - The activity and audit logs can be exported (`admin.activity.export`, `admin.audit.export`). Exports keep the approved fields only, and are audited.
+  - The admin dashboard gains a "User activity and security, last 7 days" panel: event counts with links to the filtered list.
+  - Document downloads now reach the activity view as event "Documents downloaded" with safe reference "document.pdf" (never the title or filename).
+- **Data integrity:** `pmm:check-integrity` is a read-only report, with exit code 1 when something is found. It checks:
+  - live records that use a deleted account, card, category or bank
+  - note links, attachments and tags whose target no longer exists
+  - reference counters behind the references in use
+  - goals whose saved amount differs from their entries
+  - attachments whose file is missing
+
+  Balances keep their own check (`pmm:verify-balances --dry-run`).
+- **Account deletion:** it no longer stops when the user has snapshots, What If scenarios or exports. These are now deleted with the account, including snapshot revision history, through the user-deletion purge flag.
+- **Help:** two more starter guides, "Recycle Bin" and "Activity log and sign-in history", added by `php artisan pmm:help-guides`. The Help button now also appears on those pages.
+
+**No migrations and no new dependencies.**
+
+**Verified in the build environment:**
+
+- `php -l` passes; Blade templates compile; `pint --test`, `npm run lint` and `npm run build` pass.
+- MariaDB harness: the Recycle Bin list, filters and search; restore with a partial failure; the 60-day boundary (59 days kept, 60 days and 1 minute purged, history redacted); dry run; other users' keys refused.
+- MariaDB harness: log filters and scoping (an Admin sees Regular Users only); the three new export types build, and audit exports are logged.
+
+**Pending your local run:** `php artisan test` (new: `RecycleBinTest`, `ActivityLogsTest`; `AccountActionsTest` updated), then the checklist below.
+
+## Update a Phase 13 install to Phase 14 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-14, pull. Then in the repository folder:
+npm run build
+php artisan optimize:clear
+php artisan pmm:help-guides
+php artisan schedule:list
+php artisan pmm:purge-recycle-bin --dry-run
+php artisan pmm:check-integrity
+php artisan test
+vendor\bin\pint --test
+```
+
+`schedule:list` should show `pmm:purge-recycle-bin` daily at 01:45. The dry run only counts. `check-integrity` only reports.
+
+## Phase 14 manual testing checklist
+
+1. **Recycle Bin list.** Delete a transaction, a note and a payee, then open **Recycle Bin**. All three are listed with "Deleted permanently on" about 60 days ahead. Try the module filter, search and the date filter.
+2. **Restore.** Delete an account (after deleting its transactions), then try:
+   - Restore only one transaction: you get the message that its account is still deleted.
+   - Select the account and the transaction, then **Restore**: both come back and the balance is right.
+3. **Permanent deletion.** Select two records and choose **Delete permanently**. The button stays off until you type DELETE. Then:
+   - Add a new transaction: its reference number is higher, never reused.
+   - Use **Select all N records** with more than one page of records.
+4. **Empty Recycle Bin** needs DELETE, and the bin is then empty.
+5. **Loan entries.** Delete a loan: only the loan is listed, and restoring it brings back its entries.
+6. **My activity** (My account → My activity): filter by area, result and dates; see "Changed: …" and the IP address and device; Export → the file is under Exports.
+7. **Admin:**
+   - As Super Admin, Administration → Activity: filter by event and dates, and Export.
+   - Audit: filter, and Export.
+   - The dashboard shows the last-7-days panel.
+   - Download a document as a user: the activity list shows "Documents downloaded · document.pdf", never the filename.
+8. **Admin restrictions.** As an Admin without export grants: no Export button; the activity list shows Regular Users only.
+9. **Account deletion.** Delete a test user who has a snapshot: the account is removed (before, it was blocked).
+10. **Privacy.** Another user, an Admin or the Super Admin sees nothing of the first user's Recycle Bin or activity.
+
+## Phase 13 status — merged into development
 
 Phase 13 is **Notes, Documents, Reminders & Help Center**, as set by the approved roadmap (MRD Part 34). The owner confirmed this on 16 Dec 2026. The Phase 13 prompt asked for Financial Reports, Monthly Snapshots, the Annual Review, Global Search and Export Management, but reports and the annual review were built in Phase 11 and snapshots in Phase 12.
 

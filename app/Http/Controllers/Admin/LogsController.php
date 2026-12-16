@@ -5,7 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Account\HistoryController;
 use App\Http\Controllers\Controller;
 use App\Services\Logging\AuditLogger;
-use Illuminate\Database\Query\Builder;
+use App\Services\Logging\LogQueries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
@@ -18,70 +18,35 @@ use Illuminate\View\View;
  */
 class LogsController extends Controller
 {
-    public function loginHistory(Request $request): View
+    public function loginHistory(Request $request, LogQueries $logs): View
     {
-        $query = DB::table('admin_login_view as v')->leftJoin('users as u', 'u.reference', '=', 'v.user_reference')
-            ->select('v.event', 'v.user_reference', 'v.user_full_name', 'v.created_at');
-        $this->scopeForActor($request, $query);
-        $query->when(is_string($request->query('event')) && array_key_exists($request->query('event'), HistoryController::LOGIN_EVENTS), fn ($q) => $q->where('v.event', $request->query('event')));
-        $this->search($request, $query);
+        $query = $logs->adminLogins($request->user(), $request->only(['event', 'from', 'to', 'q']));
 
         return view('admin.logs.login-history', ['rows' => $query->orderByDesc('v.created_at')->paginate($this->perPage($request))->withQueryString(), 'events' => HistoryController::LOGIN_EVENTS]);
     }
 
-    public function activity(Request $request, AuditLogger $audit): View
+    public function activity(Request $request, AuditLogger $audit, LogQueries $logs): View
     {
         $this->auditOpening($request, $audit, 'admin.activity_viewed');
+        $query = $logs->adminActivity($request->user(), $request->only(['event', 'from', 'to', 'q']));
+        $events = DB::table('admin_activity_view')->distinct()->orderBy('event')->pluck('event')->all();
 
-        $query = DB::table('admin_activity_view as v')->leftJoin('users as u', 'u.reference', '=', 'v.user_reference')
-            ->select('v.event', 'v.user_reference', 'v.user_full_name', 'v.created_at', 'v.safe_reference');
-        $this->scopeForActor($request, $query);
-        $this->search($request, $query);
-
-        return view('admin.logs.activity', ['rows' => $query->orderByDesc('v.created_at')->paginate($this->perPage($request))->withQueryString()]);
+        return view('admin.logs.activity', ['rows' => $query->orderByDesc('v.created_at')->paginate($this->perPage($request))->withQueryString(), 'events' => $events]);
     }
 
-    public function audit(Request $request, AuditLogger $audit): View
+    public function audit(Request $request, AuditLogger $audit, LogQueries $logs): View
     {
         $this->auditOpening($request, $audit, 'admin.audit_viewed');
+        $query = $logs->adminAudit($request->user(), $request->only(['event', 'from', 'to', 'q']));
+        $events = DB::table('audit_logs')->distinct()->orderBy('event')->pluck('event')->all();
 
-        $query = DB::table('audit_logs as a')
-            ->leftJoin('users as actor', 'actor.id', '=', 'a.actor_id')
-            ->leftJoin('users as subject', 'subject.id', '=', 'a.subject_user_id')
-            ->select('a.reference', 'a.event', 'a.actor_type', 'a.metadata', 'a.record_reference', 'a.created_at',
-                'actor.full_name as actor_name', 'actor.reference as actor_reference', 'subject.full_name as subject_name', 'subject.reference as subject_reference', 'subject.user_type as subject_type');
-
-        if (! $request->user()->isSuperAdmin()) {
-            $query->where('subject.user_type', 'regular');
-        }
-        $query->when($request->filled('q'), function ($q) use ($request): void {
-            $term = '%'.str_replace(['%', '_'], ['\%', '\_'], (string) $request->query('q')).'%';
-            $q->where(fn ($w) => $w->where('a.event', 'like', $term)->orWhere('a.reference', 'like', $term)->orWhere('subject.full_name', 'like', $term)->orWhere('subject.reference', 'like', $term));
-        });
-
-        return view('admin.logs.audit', ['rows' => $query->orderByDesc('a.created_at')->paginate($this->perPage($request))->withQueryString()]);
-    }
-
-    /** An Admin's granted viewing keys reach Regular User accounts only. */
-    private function scopeForActor(Request $request, Builder $query): void
-    {
-        if (! $request->user()->isSuperAdmin()) {
-            $query->where('u.user_type', 'regular');
-        }
-    }
-
-    private function search(Request $request, Builder $query): void
-    {
-        $query->when($request->filled('q'), function ($q) use ($request): void {
-            $term = '%'.str_replace(['%', '_'], ['\%', '\_'], (string) $request->query('q')).'%';
-            $q->where(fn ($w) => $w->where('v.user_full_name', 'like', $term)->orWhere('v.user_reference', 'like', $term)->orWhere('v.event', 'like', $term));
-        });
+        return view('admin.logs.audit', ['rows' => $query->orderByDesc('a.created_at')->paginate($this->perPage($request))->withQueryString(), 'events' => $events]);
     }
 
     /** Record the opening of the screen once (not every page or filter change). */
     private function auditOpening(Request $request, AuditLogger $audit, string $event): void
     {
-        if (! $request->hasAny(['page', 'q', 'per_page', 'event'])) {
+        if (! $request->hasAny(['page', 'q', 'per_page', 'event', 'from', 'to'])) {
             $audit->log($event, $request->user(), null, 'logs');
         }
     }

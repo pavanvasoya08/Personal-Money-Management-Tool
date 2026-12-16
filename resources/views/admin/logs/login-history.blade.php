@@ -7,6 +7,7 @@
                     <option value="">Event: All</option>
                     @foreach ($events as $key => [$label])<option value="{{ $key }}" @selected(request('event') === $key)>{{ $label }}</option>@endforeach
                 </select>
+                <x-table.date-range />
             </x-table.toolbar>
         </x-slot:toolbar>
         <x-slot:head><th scope="col">Account</th><th scope="col">Event</th><th scope="col">When</th></x-slot:head>

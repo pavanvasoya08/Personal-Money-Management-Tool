@@ -33,11 +33,10 @@ class DeleteUserAccount implements ShouldQueue
 
     /**
      * Owned workspace tables of modules whose clean-up is not built yet: while the account owns a row in any of
-     * them, deletion stops (Schema, class A/B/C financial and personal records).
+     * them, deletion stops (Schema, class A/B/C financial and personal records). Since Phase 14 every module's
+     * clean-up is built, so the list is empty; it stays as the safeguard for future modules.
      */
-    public const WORKSPACE_TABLES = [
-        'financial_snapshots', 'what_if_scenarios', 'exports',
-    ];
+    public const WORKSPACE_TABLES = [];
 
     /**
      * Phase 6 to 9 records removed with the account, in foreign-key order (children first): reconciliations
@@ -50,6 +49,7 @@ class DeleteUserAccount implements ShouldQueue
      * commit). Correction history is kept and redacted with the other history rows.
      */
     public const PURGED_TABLES = [
+        'financial_snapshots', 'what_if_scenarios', 'exports',
         'reminders', 'note_links', 'taggables', 'notes', 'note_categories', 'tags', 'attachments',
         'reconciliation_items', 'reconciliations', 'budget_period_results', 'budget_lines', 'budgets', 'goal_contributions', 'goals',
         'obligation_payments', 'subscription_charges', 'subscriptions', 'emi_installments',
@@ -92,6 +92,14 @@ class DeleteUserAccount implements ShouldQueue
             DB::table('user_devices')->where('user_id', $id)->delete();
             DB::table('user_settings')->where('user_id', $id)->delete();
             DB::table('admin_permission_grants')->where('user_id', $id)->delete();
+
+            // Snapshot revision history is append-only (class D): only this job and retention may delete it (Phase 14).
+            DB::statement("SET @pmm_protected_history = 'purge'");
+            try {
+                DB::table('snapshot_revisions')->where('user_id', $id)->delete();
+            } finally {
+                DB::statement('SET @pmm_protected_history = NULL');
+            }
 
             // Phase 6 financial records (no other user can reference them: every foreign key includes user_id).
             DB::table('transactions')->where('user_id', $id)->whereNotNull('refund_of_transaction_id')->delete();
