@@ -49,7 +49,7 @@ Phase 13 is **Notes, Documents, Reminders & Help Center**, as set by the approve
   - notes: cleaning, tags, categories and link rules, and the purge of links and tags
   - Help: installing the starter guides (once), the publish and permission filters, and search
 
-**Pending your local run:** `php artisan test` (new: `NotesAndDocumentsTest`, `ReminderSystemTest`, `HelpCenterTest`, `RichTextTest` and `ReminderDatesTest`), then `pint --test` and the checklist below.
+**Your local run (16 Dec 2026):** `php artisan test` — 297 passed (4148 assertions), after fix 15e27f0 (HTML Purifier line breaks on Windows; the deletion-block test). `composer audit` — no advisories, after `composer update "symfony/*" --with-dependencies` (Symfony 8.2.0 → 8.2.2). **Still pending:** `pint --test` and the checklist below.
 
 ## Update a Phase 12 install to Phase 13 (Windows 11 + XAMPP)
 
