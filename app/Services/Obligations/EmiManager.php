@@ -14,6 +14,7 @@ use App\Services\Finance\FinanceRuleViolation;
 use App\Services\Finance\ObligationProgress;
 use App\Services\Finance\RecordLifecycle;
 use App\Services\Finance\TransactionManager;
+use App\Services\Records\LinkedRecords;
 use App\Services\References\ReferenceAllocator;
 use App\Support\Amortization;
 use App\Support\Money;
@@ -311,6 +312,8 @@ final class EmiManager
         } else {
             $rows = Amortization::schedule($outstanding, $rate, (string) $plan->emi_amount);
         }
+        // Reminders of the replaced installments go too; the engine makes new ones for the new schedule.
+        app(LinkedRecords::class)->forgetSources((string) $plan->user_id, 'emi_installment_id', $unpaid->pluck('id')->all());
         DB::table('emi_installments')->whereIn('id', $unpaid->pluck('id')->all())->delete();
         $this->writeInstallments($plan, $rows, (int) $unpaid->first()->installment_no);
         $plan->tenure_months = (int) DB::table('emi_installments')->where('emi_id', $plan->getKey())->whereNull('deleted_at')->count();

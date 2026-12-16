@@ -115,4 +115,5 @@
             <x-confirm-modal id="delete-goal" :title="'Delete '.$g->name.'?'" :action="route('workspace.goals.destroy', $g->reference)" method="DELETE" tone="danger" confirm-label="Move to Recycle Bin">Its entries go with it. Transfers already recorded stay in Transactions. You can restore it.</x-confirm-modal>
         </x-slot:drawers>
     @endcan
+    @include('workspace._related', ['type' => 'goal', 'record' => $goal])
 </x-layouts.app>

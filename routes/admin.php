@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccountActionsController;
 use App\Http\Controllers\Admin\AccountsController;
 use App\Http\Controllers\Admin\AdminPermissionsController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\HelpController;
 use App\Http\Controllers\Admin\LogsController;
 use App\Http\Controllers\Admin\PaymentMethodsController;
 use App\Http\Controllers\Admin\RolesController;
@@ -75,4 +76,19 @@ Route::prefix('payment-methods')->name('payment-methods.')->middleware('permissi
     Route::post('/', 'store')->name('store');
     Route::put('/{id}', 'update')->name('update')->where('id', '[0-9A-Za-z]{26}');
     Route::delete('/{id}', 'destroy')->name('destroy')->where('id', '[0-9A-Za-z]{26}');
+});
+
+// Help & Guides management (A1-11; admin.help.* are Reserved for the Super Admin). Never deleted: publish / unpublish.
+Route::prefix('help')->name('help.')->controller(HelpController::class)->group(function (): void {
+    Route::get('/', 'index')->middleware('permission:admin.help.view_all')->name('index');
+    Route::get('/create', 'create')->middleware('permission:admin.help.create')->name('create');
+    Route::post('/', 'store')->middleware('permission:admin.help.create')->name('store');
+    Route::get('/categories', 'categories')->middleware('permission:admin.help.categories')->name('categories');
+    Route::post('/categories', 'storeCategory')->middleware('permission:admin.help.categories')->name('categories.store');
+    Route::put('/categories/{id}', 'updateCategory')->middleware('permission:admin.help.categories')->where('id', '[0-9A-Za-z]{26}')->name('categories.update');
+    Route::post('/media', 'storeMedia')->middleware(['permission:admin.help.media', 'throttle:30,1'])->name('media.store');
+    Route::get('/{id}/edit', 'edit')->middleware('permission:admin.help.edit')->where('id', '[0-9A-Za-z]{26}')->name('edit');
+    Route::put('/{id}', 'update')->middleware('permission:admin.help.edit')->where('id', '[0-9A-Za-z]{26}')->name('update');
+    Route::post('/{id}/publish', 'publish')->middleware('permission:admin.help.publish')->where('id', '[0-9A-Za-z]{26}')->name('publish');
+    Route::post('/{id}/unpublish', 'unpublish')->middleware('permission:admin.help.unpublish')->where('id', '[0-9A-Za-z]{26}')->name('unpublish');
 });

@@ -75,4 +75,14 @@ final class Display
 
         return self::$prefs[$key];
     }
+
+    /** "820 KB", "2.4 MB" for a file size in bytes. */
+    public static function fileSize(int $bytes): string
+    {
+        return match (true) {
+            $bytes >= 1048576 => number_format($bytes / 1048576, 1).' MB',
+            $bytes >= 1024 => number_format($bytes / 1024).' KB',
+            default => $bytes.' bytes',
+        };
+    }
 }

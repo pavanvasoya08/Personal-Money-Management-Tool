@@ -24,6 +24,10 @@ final class AppSettings
         'password.lock_minutes' => 15,
         'session.lifetime_minutes' => 120,
         'session.remember_days' => 30,
+        // Phase 13: system defaults for reminder timing (D-14) and the upload limit for attachments.
+        'reminders.lead_days' => 3,
+        'reminders.overdue_repeat_days' => 3,
+        'documents.max_size_kb' => 10240,
     ];
 
     /** @var array<string, mixed>|null */

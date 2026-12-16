@@ -40,7 +40,6 @@ final class DependencyGuard
             ['reconciliations', 'card_id', 'reconciliations'],
             ['recurring_rules', 'source_card_id', 'recurring rules'],
             ['recurring_rules', 'destination_card_id', 'recurring rules'],
-            ['reminders', 'card_id', 'reminders'],
             ['subscriptions', 'payment_card_id', 'subscriptions'],
         ],
         'categories' => [
@@ -57,6 +56,9 @@ final class DependencyGuard
             ['emis', 'lender_contact_id', 'EMIs'],
             ['recurring_rules', 'contact_id', 'recurring rules'],
             ['subscriptions', 'contact_id', 'subscriptions'],
+        ],
+        'note_categories' => [
+            ['notes', 'note_category_id', 'notes'],
         ],
         'transactions' => [
             ['transactions', 'refund_of_transaction_id', 'refunds'],

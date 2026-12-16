@@ -145,8 +145,8 @@ class AccountActionsTest extends DatabaseTestCase
     public function test_the_deletion_job_never_orphans_workspace_records(): void
     {
         $user = $this->makeUser();
-        // A record of a module whose clean-up is not built yet (tags arrive later).
-        DB::table('tags')->insert(['id' => (string) Str::ulid(), 'user_id' => $user->id, 'name' => 'Fixture tag', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+        // A record of a module whose clean-up is not built yet (What If scenarios; tags are purged since Phase 13).
+        DB::table('what_if_scenarios')->insert(['id' => (string) Str::ulid(), 'user_id' => $user->id, 'name' => 'Fixture scenario', 'baseline' => '{}', 'assumptions' => '{}', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
 
         (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 

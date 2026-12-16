@@ -8,9 +8,9 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
 /**
- * Payment reminder emails (Phase 9): subscription renewals, EMI installments, loan due dates and recurring
- * transactions waiting for confirmation. Payment reminders are always sent by email as well as on the dashboard
- * (Preferences shows them as always on). The email names the item and the date, never an amount, and only ever
+ * Reminder emails (sent by the Phase 13 ReminderEngine): EMI installments, subscription renewals, lending and
+ * borrowing due dates, credit card bills, recurring transactions waiting for confirmation and custom reminders.
+ * They are always sent by email as well as on the dashboard (Preferences shows them as always on). The email names the item and the date, never an amount, and only ever
  * reminds: confirming or paying always happens in the app.
  */
 class PaymentReminderEmail extends PmmMailNotification implements ShouldQueue

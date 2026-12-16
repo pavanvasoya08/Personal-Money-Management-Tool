@@ -5,6 +5,7 @@ namespace App\Services\Finance;
 use App\Models\User;
 use App\Services\Exports\Exporter;
 use App\Services\Logging\ActivityLogger;
+use App\Services\Records\LinkedRecords;
 use App\Services\Snapshots\SnapshotManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -47,6 +48,8 @@ final class FinanceHistory
         ]);
         // Unexpired export files may hold the deleted values: all of the user's are deleted (Schema, `exports`).
         $userId = (string) $record->getAttribute('user_id');
+        // Phase 13: note links, attached files and reminders that belong to the record go with it.
+        app(LinkedRecords::class)->purge($userId, $this->recordType($record), (string) $record->getKey());
         // D-20: lines naming the record are removed from the user's frozen snapshots; totals stay.
         $type = $this->recordType($record);
         $id = (string) $record->getKey();

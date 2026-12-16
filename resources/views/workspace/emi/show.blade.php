@@ -163,4 +163,5 @@
             <x-confirm-modal id="delete-emi" :title="'Delete '.$e->name.'?'" :action="route('workspace.emi.destroy', $e->reference)" method="DELETE" tone="danger" confirm-label="Move to Recycle Bin">The plan, its schedule and all its entries (loan paid out, purchases, payments) go to the Recycle Bin together, and balances are worked out again. You can restore them together.</x-confirm-modal>
         </x-slot:drawers>
     @endcan
+    @include('workspace._related', ['type' => 'emi', 'record' => $emi])
 </x-layouts.app>

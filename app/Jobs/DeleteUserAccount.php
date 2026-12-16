@@ -36,9 +36,7 @@ class DeleteUserAccount implements ShouldQueue
      * them, deletion stops (Schema, class A/B/C financial and personal records).
      */
     public const WORKSPACE_TABLES = [
-        'tags', 'taggables',
-        'financial_snapshots', 'what_if_scenarios', 'note_categories', 'notes', 'note_links', 'attachments',
-        'reminders', 'exports',
+        'financial_snapshots', 'what_if_scenarios', 'exports',
     ];
 
     /**
@@ -47,9 +45,12 @@ class DeleteUserAccount implements ShouldQueue
      * links, subscriptions with their charges, EMI installments, split rows, transactions (refunds before the
      * expenses they point to), recurring occurrences and rules, EMI plans and loans (their entries are gone by
      * then), then cards (debit cards point at accounts), accounts, banks, payees and payers, then subcategories
-     * before categories. Correction history is kept and redacted with the other history rows.
+     * before categories. Phase 13 records go first: reminders (they point at installments, charges, loans, cards and
+     * occurrences), note links, tags, notes and their categories, and attachments (their files are deleted after the
+     * commit). Correction history is kept and redacted with the other history rows.
      */
     public const PURGED_TABLES = [
+        'reminders', 'note_links', 'taggables', 'notes', 'note_categories', 'tags', 'attachments',
         'reconciliation_items', 'reconciliations', 'budget_period_results', 'budget_lines', 'budgets', 'goal_contributions', 'goals',
         'obligation_payments', 'subscription_charges', 'subscriptions', 'emi_installments',
         'transaction_splits', 'transactions', 'recurring_occurrences', 'recurring_rules', 'emis', 'loans',
@@ -77,6 +78,8 @@ class DeleteUserAccount implements ShouldQueue
         $photo = $user->profile_photo_path;
         // Export files (Phase 11) are deleted with their rows; the paths are read before the rows go.
         $exportFiles = DB::table('exports')->where('user_id', $this->userId)->whereNotNull('storage_path')->pluck('storage_path')->all();
+        // Attached files and documents (Phase 13), likewise.
+        $documentFiles = DB::table('attachments')->where('user_id', $this->userId)->pluck('storage_path')->all();
 
         DB::transaction(function () use ($user, $actor, $audit, $reference): void {
             $id = $user->getKey();
@@ -125,6 +128,9 @@ class DeleteUserAccount implements ShouldQueue
         }
         if ($exportFiles !== []) {
             Storage::disk('local')->delete($exportFiles);
+        }
+        if ($documentFiles !== []) {
+            Storage::disk('local')->delete($documentFiles);
         }
     }
 

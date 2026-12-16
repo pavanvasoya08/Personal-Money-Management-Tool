@@ -13,7 +13,8 @@ use Illuminate\View\View;
 
 /**
  * Application settings (admin.settings.view / .edit). Phase 5 covers the sign-in code, password and lockout
- * policy, the session timeout, and the defaults for new accounts. Code length stays 6 (U-3). Every change is audited (key names).
+ * policy, the session timeout, and the defaults for new accounts; Phase 13 adds the reminder timing defaults (D-14) and
+ * the attachment size limit. Code length stays 6 (U-3). Every change is audited (key names).
  */
 class SettingsController extends Controller
 {
@@ -30,6 +31,9 @@ class SettingsController extends Controller
         'session.remember_days' => ['Keep me signed in for (days)', ['required', 'integer', 'between:1,400']],
         'financial_year.default_start_month' => ['Default financial year start for new users', ['required', 'integer', 'between:1,12']],
         'default_timezone' => ['Default timezone for new users', ['required', 'string']],
+        'reminders.lead_days' => ['Remind before the due date (days)', ['required', 'integer', 'between:0,60']],
+        'reminders.overdue_repeat_days' => ['Repeat overdue reminders every (days)', ['required', 'integer', 'between:1,60']],
+        'documents.max_size_kb' => ['Largest attachment (KB)', ['required', 'integer', 'between:256,20480']],
     ];
 
     public function edit(): View

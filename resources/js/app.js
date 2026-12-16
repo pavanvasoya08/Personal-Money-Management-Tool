@@ -36,6 +36,9 @@ function boot() {
     initObligations(document);
     initReports(document);
 
+    if (document.querySelector('textarea[data-rich-editor]')) {
+        import('./modules/editor.js').then(({ initEditors }) => initEditors(document));
+    }
     if (document.querySelector('[data-chart]')) {
         import('./modules/charts.js').then(({ initCharts }) => initCharts(document));
     }
