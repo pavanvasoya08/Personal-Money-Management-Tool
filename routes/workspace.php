@@ -19,6 +19,8 @@ use App\Http\Controllers\Workspace\NetWorthController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\RecurringController;
 use App\Http\Controllers\Workspace\ReportsController;
+use App\Http\Controllers\Workspace\SimulatorController;
+use App\Http\Controllers\Workspace\SnapshotsController;
 use App\Http\Controllers\Workspace\SubscriptionsController;
 use App\Http\Controllers\Workspace\TransactionsController;
 use Illuminate\Support\Facades\Route;
@@ -42,6 +44,13 @@ Route::get('/analytics', AnalyticsController::class)->middleware('permission:ana
 Route::get('/month-comparison', MonthComparisonController::class)->middleware('permission:month_comparison.view')->name('month-comparison');
 Route::get('/annual-review', AnnualReviewController::class)->middleware('permission:annual_review.view')->name('annual-review');
 Route::get('/exports', [ExportsController::class, 'index'])->name('exports.index');
+
+// Phase 12: financial snapshots (MRD Part 18; D-11, D-20). Generating needs snapshots.create; the controlled
+// recalculation needs snapshots.edit and is limited to the owner's own snapshot in SnapshotManager too.
+Route::get('/snapshots', [SnapshotsController::class, 'index'])->middleware('permission:snapshots.view')->name('snapshots.index');
+Route::post('/snapshots', [SnapshotsController::class, 'store'])->middleware('permission:snapshots.create')->name('snapshots.store');
+Route::post('/snapshots/{reference}/recalculate', [SnapshotsController::class, 'recalculate'])->middleware('permission:snapshots.edit')
+    ->name('snapshots.recalculate')->where('reference', '[A-Za-z]{3}-[0-9]{1,12}');
 Route::post('/exports', [ExportsController::class, 'store'])->middleware('throttle:20,1')->name('exports.store');
 Route::get('/exports/{id}/download', [ExportsController::class, 'download'])->where('id', '[0-9A-Za-z]{26}')->name('exports.download');
 
@@ -79,6 +88,11 @@ $module('transactions', 'transactions', TransactionsController::class, 'transact
 
 // Account reconciliation (Phase 7): addressed by id, as reconciliations have no display reference.
 $module('reconciliations', 'reconciliations', ReconciliationsController::class, 'reconciliation', 'id', $ulid);
+
+// What If simulator (Phase 12, MRD Part 19): scenarios addressed by id (they have no display reference). The
+// simulator only ever writes what_if_scenarios.
+$module('simulator', 'simulator', SimulatorController::class, 'simulator', 'id', $ulid);
+Route::post('/simulator/{id}/run', [SimulatorController::class, 'run'])->middleware('permission:simulator.edit')->name('simulator.run')->where('id', $ulid);
 
 // Budgets and financial goals (Phase 8).
 $module('budgets', 'budgets', BudgetsController::class, 'budgets', 'reference', $reference);

@@ -5,6 +5,7 @@ namespace App\Services\Finance;
 use App\Models\User;
 use App\Services\Exports\Exporter;
 use App\Services\Logging\ActivityLogger;
+use App\Services\Snapshots\SnapshotManager;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
 
@@ -46,7 +47,13 @@ final class FinanceHistory
         ]);
         // Unexpired export files may hold the deleted values: all of the user's are deleted (Schema, `exports`).
         $userId = (string) $record->getAttribute('user_id');
-        DB::afterCommit(fn () => app(Exporter::class)->discardUnexpired($userId));
+        // D-20: lines naming the record are removed from the user's frozen snapshots; totals stay.
+        $type = $this->recordType($record);
+        $id = (string) $record->getKey();
+        DB::afterCommit(function () use ($userId, $type, $id): void {
+            app(Exporter::class)->discardUnexpired($userId);
+            app(SnapshotManager::class)->removeRecordLines($userId, $type, $id);
+        });
     }
 
     private function recordType(Model $record): string
