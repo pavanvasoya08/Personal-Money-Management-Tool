@@ -115,7 +115,7 @@ class SnapshotsAndSimulatorTest extends DatabaseTestCase
     {
         $user = $this->makeUser();
         $this->bankAccount($user, '1000.00', '2026-01-01');
-        $spare = app(AccountManager::class)->create($user, ['account_type' => 'cash', 'name' => 'Fixture Spare Wallet', 'opening_balance' => '500', 'opening_balance_date' => '2026-01-01']);
+        $spare = app(AccountManager::class)->create($user, ['account_type' => 'cash', 'name' => 'Fixture Spare Wallet', 'opening_balance' => '500', 'opening_balance_date' => '2026-01-01', 'include_in_net_worth' => true]);
         $snapshot = app(SnapshotManager::class)->generate($user, 2026, 5, 'user');
         $this->assertSame('1500.00', (string) $snapshot->net_worth);
 
