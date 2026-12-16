@@ -3,6 +3,7 @@
 namespace Tests\Feature\Logs;
 
 use App\Models\Export;
+use App\Services\Authorization\PermissionService;
 use App\Services\Documents\DocumentManager;
 use App\Services\Exports\Exporter;
 use DateTimeImmutable;
@@ -78,8 +79,10 @@ class ActivityLogsTest extends DatabaseTestCase
         $this->assertStringNotContainsString('Fixture bank statement', $csv);
         $this->assertSame(1, DB::table('audit_logs')->where('event', 'admin.activity_exported')->count());
 
-        // A new Admin has activity view but not export (N-8): the export is refused.
+        // An Admin granted activity view but not export (the N-8 defaults): the export is refused.
         $admin = $this->makeUser('admin');
+        DB::table('admin_permission_grants')->insert(['user_id' => $admin->id, 'permission_id' => DB::table('permissions')->where('key', 'admin.activity.view')->value('id'), 'granted_by' => $super->id, 'granted_at' => now('UTC')]);
+        app(PermissionService::class)->flush();
         $this->flushSession();
         $this->actingAs($admin)->get('/admin/activity')->assertOk()->assertDontSee('name="report" value="admin_activity"', false);
         $this->post('/my/exports', ['report' => 'admin_activity', 'format' => 'csv']);
