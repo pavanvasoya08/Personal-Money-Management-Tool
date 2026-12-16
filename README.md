@@ -45,7 +45,7 @@ Phase 11 is **Reports, Analytics & Financial Reviews**, as set by the approved r
   - CSV and Excel text that a spreadsheet would run as a formula is neutralised.
   - PDFs are rendered only from the application's own view, with remote resources, PHP and JavaScript turned off and file access limited to `resources/views/exports` (`config/dompdf.php`).
 
-**Dependencies (D-18, approved):** `barryvdh/laravel-dompdf` ^3.1 and `openspout/openspout` ^5.16. The build environment cannot reach Packagist, so **you add them with Composer** (see below). OpenSpout needs PHP's `zip` extension.
+**Dependencies (D-18, approved):** `barryvdh/laravel-dompdf` ^3.1.2 (the first release that supports Laravel 13) and `openspout/openspout` ^5.16. The build environment cannot reach Packagist, so **you add them with Composer** (see below). OpenSpout needs PHP's `zip` extension.
 
 **Database:** no migrations. The existing `exports` table is used as approved. No new permission keys.
 
@@ -74,7 +74,7 @@ Phase 11 is **Reports, Analytics & Financial Reviews**, as set by the approved r
 # 1. Make sure C:\xampp\php\php.ini has  extension=zip  (remove the leading ; if present), then restart the terminal.
 php -m | findstr /i "zip dom mbstring"
 # 2. Add the two approved packages (updates composer.json and composer.lock):
-composer require barryvdh/laravel-dompdf:^3.1 openspout/openspout:^5.16
+composer require "barryvdh/laravel-dompdf:^3.1.2" "openspout/openspout:^5.16"
 # 3. Commit composer.json and composer.lock to phase-11 in GitHub Desktop ("Phase 11: add DomPDF and OpenSpout") and push.
 php artisan config:clear
 npm ci
