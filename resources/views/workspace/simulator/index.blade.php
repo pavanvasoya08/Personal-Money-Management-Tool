@@ -28,7 +28,8 @@
             @else
                 <x-state kind="empty" icon="icon-sliders-horizontal" title="No scenarios yet">
                     What if your expenses rise 10%? What if you prepay ₹50,000 on a loan? Start from your last 3 months and see the projection.
-                    @can('simulator.create')<x-slot:action><x-button :href="route('workspace.simulator.create')" icon="icon-plus">New scenario</x-button></x-slot:action>@endcan
+                    @can('simulator.create')<x-slot:action><x-button :href="route('workspace.simulator.create')" icon="icon-plus">New scenario</x-button></x-slot:action>
+                    @endcan
                 </x-state>
             @endif
         </x-section>
