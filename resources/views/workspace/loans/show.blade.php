@@ -117,4 +117,5 @@
             </div>
         @endif
     </x-slot:drawers>
+    @include('workspace._related', ['type' => 'loan', 'record' => $loan])
 </x-layouts.app>

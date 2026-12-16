@@ -2,6 +2,7 @@
 
 namespace App\Services\Obligations;
 
+use App\Support\AppSettings;
 use App\Support\UserTime;
 use DateTimeImmutable;
 use DateTimeInterface;
@@ -9,7 +10,7 @@ use Illuminate\Support\Facades\DB;
 
 /**
  * Dates for the obligation modules, always in the owner's own timezone (stored timestamps are UTC). Reminder
- * timing follows the hierarchy user setting → system default (config pmm.reminders).
+ * timing follows D-14: a reminder's own setting → the user's setting → the system default (Application Settings).
  */
 final class Clock
 {
@@ -42,14 +43,19 @@ final class Clock
         return UserTime::toUtc(str_replace('T', ' ', $local), self::timezone($userId))->format('Y-m-d H:i:s');
     }
 
-    /** @return array{lead: int, repeat: int} */
-    public static function reminderTiming(string $userId): array
+    /**
+     * Reminder timing (D-14), resolved every time a reminder is scheduled so a changed default reaches every
+     * reminder that does not override it.
+     *
+     * @return array{lead: int, repeat: int}
+     */
+    public static function reminderTiming(string $userId, ?int $reminderLead = null, ?int $reminderRepeat = null): array
     {
         $row = DB::table('user_settings')->where('user_id', $userId)->first(['reminder_lead_days', 'overdue_repeat_days']);
 
         return [
-            'lead' => (int) ($row?->reminder_lead_days ?? config('pmm.reminders.lead_days', 3)),
-            'repeat' => max(1, (int) ($row?->overdue_repeat_days ?? config('pmm.reminders.overdue_repeat_days', 3))),
+            'lead' => max(0, (int) ($reminderLead ?? $row?->reminder_lead_days ?? AppSettings::int('reminders.lead_days'))),
+            'repeat' => max(1, (int) ($reminderRepeat ?? $row?->overdue_repeat_days ?? AppSettings::int('reminders.overdue_repeat_days'))),
         ];
     }
 

@@ -55,4 +55,5 @@
             </x-section>
         </div>
     </div>
+    @include('workspace._related', ['type' => 'account', 'record' => $account])
 </x-layouts.app>

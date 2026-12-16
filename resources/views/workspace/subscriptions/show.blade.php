@@ -112,4 +112,5 @@
             <x-confirm-modal id="cancel-subscription" :title="'Cancel '.$s->name.'?'" :action="route('workspace.subscriptions.status', [$s->reference, 'cancel'])" method="POST" confirm-label="Cancel subscription">No new renewals will open. Payments already recorded stay as they are; nothing is refunded or reversed. A renewal that is still open can be paid or skipped.</x-confirm-modal>
         @endif
     </x-slot:drawers>
+    @include('workspace._related', ['type' => 'subscription', 'record' => $subscription])
 </x-layouts.app>

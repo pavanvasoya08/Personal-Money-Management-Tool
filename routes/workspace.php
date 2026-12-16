@@ -10,14 +10,18 @@ use App\Http\Controllers\Workspace\CardsController;
 use App\Http\Controllers\Workspace\CategoriesController;
 use App\Http\Controllers\Workspace\ContactsController;
 use App\Http\Controllers\Workspace\DashboardController;
+use App\Http\Controllers\Workspace\DocumentsController;
 use App\Http\Controllers\Workspace\EmiController;
 use App\Http\Controllers\Workspace\ExportsController;
 use App\Http\Controllers\Workspace\GoalsController;
 use App\Http\Controllers\Workspace\LoansController;
 use App\Http\Controllers\Workspace\MonthComparisonController;
 use App\Http\Controllers\Workspace\NetWorthController;
+use App\Http\Controllers\Workspace\NoteCategoriesController;
+use App\Http\Controllers\Workspace\NotesController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\RecurringController;
+use App\Http\Controllers\Workspace\RemindersController;
 use App\Http\Controllers\Workspace\ReportsController;
 use App\Http\Controllers\Workspace\SimulatorController;
 use App\Http\Controllers\Workspace\SnapshotsController;
@@ -130,3 +134,28 @@ Route::prefix('recurring/{reference}')->name('recurring.')->controller(Recurring
     Route::post('/occurrences/{occurrence}/skip', 'skip')->name('skip')->where('occurrence', $ulid);
     Route::post('/status/{action}', 'status')->name('status')->where('action', 'pause|resume|end');
 });
+
+// Phase 13: Personal Finance Notes (MRD Part 20) with their categories, links and tags; Financial Documents and
+// attachments (Parts 14 and 22; files only through the ownership-checked download route); the Reminder System
+// (Part 14, A1-07, D-14). Static paths are registered before the {reference} paths.
+Route::prefix('notes/categories')->name('notes.categories.')->controller(NoteCategoriesController::class)->group(function () use ($ulid): void {
+    Route::get('/', 'index')->middleware('permission:notes.view')->name('index');
+    Route::post('/', 'store')->middleware('permission:notes.create')->name('store');
+    Route::put('/{id}', 'update')->middleware('permission:notes.edit')->where('id', $ulid)->name('update');
+    Route::delete('/{id}', 'destroy')->middleware('permission:notes.delete')->where('id', $ulid)->name('destroy');
+    Route::post('/{id}/restore', 'restore')->middleware('permission:notes.restore')->where('id', $ulid)->name('restore');
+    Route::delete('/{id}/permanent', 'forceDelete')->middleware('permission:notes.perm_delete')->where('id', $ulid)->name('force-delete');
+});
+Route::post('/notes/{reference}/pin', [NotesController::class, 'pin'])->middleware('permission:notes.edit')->where('reference', $reference)->name('notes.pin');
+Route::post('/notes/{reference}/links', [NotesController::class, 'link'])->middleware('permission:notes.edit')->where('reference', $reference)->name('notes.links.store');
+Route::delete('/notes/{reference}/links/{link}', [NotesController::class, 'unlink'])->middleware('permission:notes.edit')->where(['reference' => $reference, 'link' => $ulid])->name('notes.links.destroy');
+$module('notes', 'notes', NotesController::class, 'notes', 'reference', $reference);
+
+Route::get('/documents/{reference}/download', [DocumentsController::class, 'download'])->middleware('permission:documents.view')->where('reference', $reference)->name('documents.download');
+Route::get('/documents/{reference}/preview', [DocumentsController::class, 'preview'])->middleware('permission:documents.view')->where('reference', $reference)->name('documents.preview');
+$module('documents', 'documents', DocumentsController::class, 'documents', 'reference', $reference);
+
+Route::post('/reminders/{reference}/done', [RemindersController::class, 'complete'])->middleware('permission:reminders.edit')->where('reference', $reference)->name('reminders.done');
+Route::post('/reminders/{reference}/stop', [RemindersController::class, 'stop'])->middleware('permission:reminders.edit')->where('reference', $reference)->name('reminders.stop');
+Route::post('/reminders/{reference}/resume', [RemindersController::class, 'resume'])->middleware('permission:reminders.edit')->where('reference', $reference)->name('reminders.resume');
+$module('reminders', 'reminders', RemindersController::class, 'reminders', 'reference', $reference, show: false);

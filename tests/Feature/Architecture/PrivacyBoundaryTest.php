@@ -12,7 +12,7 @@ use Tests\TestCase;
  */
 class PrivacyBoundaryTest extends TestCase
 {
-    private const FINANCIAL = ['Account', 'Card', 'Loan', 'Emi', 'EmiInstallment', 'Subscription', 'SubscriptionCharge', 'RecurringRule', 'Transaction', 'TransactionSplit', 'TransactionCorrection', 'ObligationPayment', 'Budget', 'BudgetLine', 'Goal', 'GoalContribution', 'Reconciliation', 'FinancialSnapshot', 'SnapshotRevision', 'WhatIfScenario', 'Note', 'Attachment', 'Contact', 'Category', 'Export', 'ActivityLog', 'LoginHistory'];
+    private const FINANCIAL = ['Account', 'Card', 'Loan', 'Emi', 'EmiInstallment', 'Subscription', 'SubscriptionCharge', 'RecurringRule', 'Transaction', 'TransactionSplit', 'TransactionCorrection', 'ObligationPayment', 'Budget', 'BudgetLine', 'Goal', 'GoalContribution', 'Reconciliation', 'FinancialSnapshot', 'SnapshotRevision', 'WhatIfScenario', 'Note', 'NoteCategory', 'NoteLink', 'Attachment', 'Reminder', 'ReminderDispatch', 'Tag', 'Contact', 'Category', 'Export', 'ActivityLog', 'LoginHistory'];
 
     public function test_administration_code_does_not_reference_financial_models(): void
     {

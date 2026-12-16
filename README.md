@@ -8,7 +8,90 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 12 status — awaiting local runtime verification
+## Phase 13 status — awaiting local runtime verification
+
+Phase 13 is **Notes, Documents, Reminders & Help Center**, as set by the approved roadmap (MRD Part 34). The owner confirmed this on 16 Dec 2026. The Phase 13 prompt asked for Financial Reports, Monthly Snapshots, the Annual Review, Global Search and Export Management, but reports and the annual review were built in Phase 11 and snapshots in Phase 12.
+
+**Added:**
+
+- **Personal Finance Notes** (`/my/notes`, `notes.*`; MRD Part 20):
+  - Rich text in the Quill 2.0.3 editor, cleaned on the server with HTML Purifier (D-18) before it is stored, with a plain-text copy for search.
+  - Categories (`/my/notes/categories`), tags (comma-separated, matched ignoring case), pin to top, search, created and updated times.
+  - Links to your transactions, goals, loans, EMI plans and accounts by reference, and an "Add note" button on those pages.
+  - Recycle Bin. Permanent deletion removes the note's links, tags and attached files. The activity log names the changed fields, never the text.
+- **Attachments and Financial Documents** (`/my/documents`, `documents.*`; MRD Parts 14 and 22):
+  - PDF, JPEG, PNG and WebP only, checked from the file's content, not its name. The size limit is a new Application Setting (default 10,240 KB).
+  - Files are stored on the private disk under a random name and served only through an ownership-checked download (`nosniff`, always as a download; images may be previewed).
+  - Standalone documents, with type and date, form the Financial Documents library. Files can also be attached from the page of a transaction, loan, EMI plan, subscription, account, card, goal or note. A SHA-256 hash is stored and duplicates are pointed out.
+  - Downloads are written to your activity log (reference only). Deleting a record permanently also deletes the files attached to it (A1-06).
+- **Reminder System** (`/my/reminders`, `reminders.*`; MRD Part 14, A1-07, I-8, D-14). It replaces the Phase 9 interim payment reminders, so there is one engine:
+  - Reminders are created automatically for EMI installments, subscription charges, lending and borrowing due dates, credit card bills (from the card's payment due day while there is an outstanding amount) and recurring occurrences. You can also add your own.
+  - Stages follow the FCR table, in your timezone: Upcoming (due date − lead days), Due today, then Overdue the day after and every overdue-repeat days. A recurring occurrence gets one reminder on its date (R-2).
+  - Each reminder goes to Dashboard Notifications and by email, at most once per reminder, stage, channel and day (`reminder_dispatches`).
+  - A reminder stops by itself when the payment is recorded (remaining ₹0.00, or a transfer to the card on or after the statement day). You can stop and resume one, mark a custom reminder or card bill done, and give one reminder its own timing.
+  - Timing follows D-14 and T-61: the reminder's own timing, then your Preferences, then the system default. The Super Admin now sets the default in Application Settings (default 3 days before, every 3 days while overdue).
+- **Help & Guides Center** (`/help`, `help.view`; MRD Part 21, A1-11):
+  - Categories, search, articles with steps, examples, tips, common mistakes and FAQs, screenshots, related guides and a "Last updated" date.
+  - A reader sees only published articles in visible categories whose permission key they hold. This applies to the list, search, related guides, contextual Help buttons, direct URLs and Help images alike.
+  - Super Admin only (`/admin/help`, the Reserved `admin.help.*` keys): create, edit, publish, unpublish, categories (rename, reorder, hide) and screenshots. Articles are never deleted and are not in the Recycle Bin. Every change is in the audit log.
+  - `php artisan pmm:help-guides` adds 11 starter guides and 6 categories. It never overwrites edits, and running it again adds nothing.
+  - Pages that have a guide show a **Help** button in their header (`config/pmm-help.php`).
+
+**Database:** no migrations; it uses the approved `notes`, `note_categories`, `note_links`, `tags`, `taggables`, `attachments`, `reminders`, `reminder_dispatches`, `help_categories`, `help_articles`, `help_article_links` and `help_media` tables. Account deletion now removes these records and the files; before, they blocked it. **Dependencies:** `ezyang/htmlpurifier` (Composer; you install it) and `quill` 2.0.3 (npm, already in `package.json`). **Permission keys:** the existing ones.
+
+**Verified in the build environment:**
+
+- `php -l` passes; all Blade templates compile; `pint --test`, `npm run lint` and `npm run build` pass.
+- `RichTextTest` (5 tests) passes with HTML Purifier 4.19.0, and `ReminderDatesTest` (3 tests) passes.
+- On MariaDB with sample rows (49 checks), covering:
+  - reminders: syncing all five sources; the upcoming, due today and overdue stages with repeats; nothing sent twice on the same day; stopping on payment; the card statement-day rule; T-61; custom reminders with done, stop and resume
+  - permanent deletion: an EMI plan's reminders and their notifications go, while the sending log stays
+  - notes: cleaning, tags, categories and link rules, and the purge of links and tags
+  - Help: installing the starter guides (once), the publish and permission filters, and search
+
+**Pending your local run:** `php artisan test` (new: `NotesAndDocumentsTest`, `ReminderSystemTest`, `HelpCenterTest`, `RichTextTest` and `ReminderDatesTest`), then `pint --test` and the checklist below.
+
+## Update a Phase 12 install to Phase 13 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-13, pull. Then in the repository folder:
+composer require "ezyang/htmlpurifier:^4.19"
+php artisan config:clear
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:clear
+php artisan pmm:help-guides
+php artisan test
+vendor\bin\pint --test
+```
+
+Keep the quotes around the Composer package and its version, so Windows keeps the `^`. Commit the changed `composer.json` and `composer.lock` from GitHub Desktop on `phase-13`. `php artisan pmm:help-guides` adds only Help content (no personal or financial data). There are no migrations. Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 13 manual testing checklist
+
+1. **Note.** Add a note with a heading, a bullet list, bold text and a link, a new category and two tags, pinned. It shows formatted, is first in the list, and search finds it by a word from its text.
+2. **Links.** Open a transaction and choose "Add note" under Notes and files. The new note is linked to it, and both pages show the link.
+3. **Files.** On the same transaction, upload a PDF. It appears there and under Documents → All files, and downloads. Then rename a `.txt` file to `.pdf` and upload it: it is refused.
+4. **Library.** Upload a standalone statement with a type and date. It appears under Financial Documents; an image shows a preview.
+5. **Recycle Bin.** Delete the note and the file, restore them, then delete them permanently. The note's tags and links go, and the file is removed from `storage\app\private\documents`.
+6. **Reminders.** In Preferences, leave the reminder timing empty. Add a custom reminder due in 2 days, then run `php artisan pmm:obligations-daily`:
+   - An "is due on …" notification arrives, plus an email (with `queue:work` running).
+   - Running the command again sends nothing more.
+   - Mark the reminder done.
+7. **Payment reminders.** Reminders lists the reminders for your EMI installments, subscriptions, loans with a due date, credit cards with a payment due day and an outstanding amount, and recurring transactions:
+   - Change one reminder's timing, stop it and resume it.
+   - Record a payment: the reminder moves to Done at the next run.
+8. **System default.** As Super Admin, change "Remind before the due date" in Application Settings. The Reminders page subtitle shows the new value when you have no own setting.
+9. **Help.** Open Help & Guides: categories, search ("refund") and an article with related guides and "Last updated". The Help button appears on the Notes, Reminders and Transactions pages.
+10. **Help permissions.** Give a test user a role without `loans.view`. That user sees no lending guide in the list or search, and its URL answers "not found".
+11. **Help management (Super Admin).** Under Administration → Help articles:
+    - Write a draft with a screenshot (the image button) and publish it: users see it.
+    - Unpublish it: users no longer see it, and it stays in the list.
+    - There is no delete.
+12. **Privacy.** As another user or an administrator, you see none of the first user's notes, files or reminders, and their links answer "not found".
+
+## Phase 12 status — merged into development
 
 Phase 12 is **Financial Snapshot & What If Simulator**, as set by the approved roadmap (MRD Part 34). The owner confirmed this on 16 Dec 2026. The Phase 12 prompt asked for "Complete Financial Dashboard & Analytics", but the dashboard was built in Phase 10 and reports in Phase 11.
 
@@ -48,7 +131,7 @@ Phase 12 is **Financial Snapshot & What If Simulator**, as set by the approved r
   - the scheduled run skips 01:30 IST and creates the snapshot at 02:01 IST on the 5th, then creates nothing more
   - the snapshot export builds
 
-**Pending your local run:** `php artisan test`, which adds `SnapshotsAndSimulatorTest` (8 tests) and `SimulatorRulesTest`; then `pint --test` and the checklist below.
+**Merged** into `development` on 16 Dec 2026 (PR #14), after the fixes for the simulator page and the D-20 test. The full `php artisan test` run after those fixes was not reported; it is included in the Phase 13 run below.
 
 ## Update a Phase 11 install to Phase 12 (Windows 11 + XAMPP)
 

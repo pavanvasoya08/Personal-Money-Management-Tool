@@ -14,7 +14,8 @@
         "@popperjs/core": "^2.11.8",
         "bootstrap": "^5.3.9",
         "chart.js": "^4.6.3",
-        "lucide-static": "^1.91.0"
+        "lucide-static": "^1.91.0",
+        "quill": "2.0.3"
     },
     "devDependencies": {
         "@eslint/js": "^10.0.1",

@@ -61,4 +61,5 @@
             </x-section>
         </div>
     </div>
+    @include('workspace._related', ['type' => 'card', 'record' => $card])
 </x-layouts.app>

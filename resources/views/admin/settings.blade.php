@@ -1,4 +1,4 @@
-{{-- Application settings for Phase 5: sign-in codes, passwords and lockout, defaults for new accounts. Audited. --}}
+{{-- Application settings: sign-in codes, passwords and lockout, defaults for new accounts, reminder timing and the attachment limit. Audited. --}}
 @php $canEdit = \Illuminate\Support\Facades\Gate::allows('admin.settings.edit'); $f = fn ($k) => str_replace('.', '__', $k); @endphp
 <x-layouts.app title="Application settings" workspace="admin">
     <x-page-header title="Application settings" subtitle="System-wide values. Every change is recorded in the audit log." />
@@ -34,6 +34,13 @@
                         <x-form.select :name="$f('default_timezone')" label="Default timezone" :options="array_combine($timezones, $timezones)" :value="$values['default_timezone']" :required="true" help="Copied into each new account's preferences. Storage is always UTC." />
                         <x-form.select :name="$f('financial_year.default_start_month')" label="Default financial year start" :options="collect(range(1, 12))->mapWithKeys(fn ($m) => [$m => \Carbon\Carbon::create(2026, $m, 1)->format('F')])->all()" :value="$values['financial_year.default_start_month']" :required="true" />
                         <x-form.input name="currency" label="Currency" value="Indian Rupee (₹ INR)" readonly help="INR only in this release." />
+                    </x-section>
+                    <x-section title="Reminders and attachments" subtitle="System defaults. A user's own setting, and then a single reminder's setting, take priority (D-14)." class="mt-3">
+                        <div class="row g-3">
+                            <x-form.input :name="$f('reminders.lead_days')" type="number" label="Remind before the due date (days)" :value="$values['reminders.lead_days']" min="0" max="60" :required="true" col="col-sm-6" />
+                            <x-form.input :name="$f('reminders.overdue_repeat_days')" type="number" label="Repeat overdue reminders every (days)" :value="$values['reminders.overdue_repeat_days']" min="1" max="60" :required="true" col="col-sm-6" />
+                            <x-form.input :name="$f('documents.max_size_kb')" type="number" label="Largest attachment (KB)" :value="$values['documents.max_size_kb']" min="256" max="20480" :required="true" col="col-sm-6" help="PDF, JPEG, PNG and WebP files. Keep it below the server's upload_max_filesize." />
+                        </div>
                     </x-section>
                 </div>
             </div>

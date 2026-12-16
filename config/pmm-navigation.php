@@ -30,7 +30,7 @@ return [
             ['label' => 'Lending and borrowing', 'icon' => 'icon-users', 'route' => 'workspace.loans.index', 'permission' => 'loans.view'],
             ['label' => 'EMI', 'icon' => 'icon-hand-coins', 'route' => 'workspace.emi.index', 'permission' => 'emi.view'],
             ['label' => 'Subscriptions', 'icon' => 'icon-tv', 'route' => 'workspace.subscriptions.index', 'permission' => 'subscriptions.view'],
-            ['label' => 'Payment reminders', 'icon' => 'icon-bell', 'route' => 'workspace.reminders.index', 'permission' => 'reminders.view'],
+            ['label' => 'Reminders', 'icon' => 'icon-bell', 'route' => 'workspace.reminders.index', 'permission' => 'reminders.view'],
         ]],
         ['label' => 'Insights', 'items' => [
             ['label' => 'Financial snapshots', 'icon' => 'icon-camera', 'route' => 'workspace.snapshots.index', 'permission' => 'snapshots.view'],
