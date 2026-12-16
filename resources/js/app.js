@@ -17,6 +17,7 @@ import { initIcons } from './modules/icons.js';
 import { initReconciliation } from './modules/reconciliation.js';
 import { initPlanning } from './modules/planning.js';
 import { initObligations } from './modules/obligations.js';
+import { initReports } from './modules/reports.js';
 
 function boot() {
     document.documentElement.classList.add('js');
@@ -33,6 +34,7 @@ function boot() {
     initReconciliation(document);
     initPlanning(document);
     initObligations(document);
+    initReports(document);
 
     if (document.querySelector('[data-chart]')) {
         import('./modules/charts.js').then(({ initCharts }) => initCharts(document));

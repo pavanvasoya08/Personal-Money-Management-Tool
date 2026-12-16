@@ -18,3 +18,6 @@ Schedule::command('pmm:planning-daily')->dailyAt('00:20')->withoutOverlapping()-
 // Phase 9: subscription charges, recurring occurrences, due/overdue states and payment reminders. Hourly, so each
 // account's own midnight is picked up; idempotent, and it never records a transaction.
 Schedule::command('pmm:obligations-daily')->hourlyAt(25)->withoutOverlapping()->onOneServer();
+
+// Phase 11: export files are available for 24 hours, then deleted (R-8). Hourly; idempotent.
+Schedule::command('pmm:expire-exports')->hourlyAt(40)->withoutOverlapping()->onOneServer();

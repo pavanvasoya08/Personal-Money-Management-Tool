@@ -75,6 +75,8 @@ class DeleteUserAccount implements ShouldQueue
         }
 
         $photo = $user->profile_photo_path;
+        // Export files (Phase 11) are deleted with their rows; the paths are read before the rows go.
+        $exportFiles = DB::table('exports')->where('user_id', $this->userId)->whereNotNull('storage_path')->pluck('storage_path')->all();
 
         DB::transaction(function () use ($user, $actor, $audit, $reference): void {
             $id = $user->getKey();
@@ -120,6 +122,9 @@ class DeleteUserAccount implements ShouldQueue
 
         if ($photo) {
             Storage::disk('local')->delete($photo);
+        }
+        if ($exportFiles !== []) {
+            Storage::disk('local')->delete($exportFiles);
         }
     }
 

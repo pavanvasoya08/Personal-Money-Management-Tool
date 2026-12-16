@@ -39,6 +39,7 @@ final class LifetimeFigures
         private readonly PeriodTotals $totals,
         private readonly PeriodCalculator $periods,
         private readonly BudgetFigures $budgets,
+        private readonly Breakdown $breakdown,
     ) {}
 
     /** The local date of the user's first completed transaction, or null when there is none. */
@@ -88,35 +89,8 @@ final class LifetimeFigures
      */
     public function byPaymentMethod(User $user, string $fromDate, string $toDate): array
     {
-        $userId = (string) $user->getKey();
-        $from = UserTime::localDayStartUtc($fromDate, Clock::timezone($userId))->format('Y-m-d H:i:s');
-        $to = $this->endOfDayUtc($toDate, $userId);
-
-        $expenses = DB::table('transactions as t')->where('t.user_id', $userId)->whereNull('t.deleted_at')->where('t.status', 'completed')
-            ->where('t.occurred_at', '>=', $from)->where('t.occurred_at', '<', $to)->whereIn('t.type', ['expense', 'refund'])
-            ->leftJoin('transactions as p', fn ($j) => $j->on('p.id', '=', 't.refund_of_transaction_id')->on('p.user_id', '=', 't.user_id'))
-            ->groupByRaw("CASE WHEN t.type = 'refund' THEN COALESCE(t.payment_method_id, p.payment_method_id) ELSE t.payment_method_id END")
-            ->selectRaw("CASE WHEN t.type = 'refund' THEN COALESCE(t.payment_method_id, p.payment_method_id) ELSE t.payment_method_id END AS method_id, "
-                ."SUM(CASE WHEN t.type = 'refund' THEN -t.amount ELSE t.amount END) AS total")
-            ->get();
-        $parts = ObligationLinks::live($userId)->where('t.type', 'obligation_out')->where('t.occurred_at', '>=', $from)->where('t.occurred_at', '<', $to)
-            ->groupBy('t.payment_method_id')->selectRaw('t.payment_method_id AS method_id, SUM(op.interest_part + op.fee_part) AS total')->get();
-
-        $sums = [];
-        foreach ($expenses->concat($parts) as $row) {
-            $key = $row->method_id ?? '';
-            $sums[$key] = Money::add($sums[$key] ?? '0.00', (string) $row->total);
-        }
-        $names = DB::table('payment_methods')->whereIn('id', array_filter(array_keys($sums)))->pluck('name', 'id');
-        $rows = [];
-        foreach ($sums as $id => $amount) {
-            if (Money::compare($amount, '0') !== 0) {
-                $rows[] = ['id' => $id === '' ? null : (string) $id, 'name' => $id === '' ? 'Not recorded' : (string) ($names[$id] ?? 'Payment method'), 'amount' => $amount];
-            }
-        }
-        usort($rows, fn ($a, $b) => Money::compare($b['amount'], $a['amount']) ?: strcmp($a['name'], $b['name']));
-
-        return $rows;
+        return array_map(fn (array $row) => ['id' => $row['key'] === '' ? null : $row['key'], 'name' => $row['name'], 'amount' => $row['amount']],
+            $this->breakdown->for($user, 'expense', 'payment_method', $fromDate, $toDate));
     }
 
     /**

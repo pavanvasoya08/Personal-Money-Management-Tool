@@ -2,8 +2,10 @@
 
 namespace Tests\Unit\Reporting;
 
+use App\Services\Exports\ExportWriter;
 use App\Services\Reporting\CurrentPosition;
 use App\Services\Reporting\FinancialCalendar;
+use App\Support\Money;
 use PHPUnit\Framework\TestCase;
 
 /** Phase 10 arithmetic that needs no database: the subscription monthly estimate and the calendar grid. */
@@ -34,5 +36,27 @@ class ReportingRulesTest extends TestCase
         // February 2027 starts on a Monday: four full weeks, no padding.
         $this->assertSame([4, '2027-02-01', '2027-02-28'], [count(FinancialCalendar::weeks('2027-02-01', '2027-02-28')), FinancialCalendar::weeks('2027-02-01', '2027-02-28')[0][0], FinancialCalendar::weeks('2027-02-01', '2027-02-28')[3][6]]);
         $this->assertSame('2027-03', FinancialCalendar::month('2027-03', 'ignored'));
+    }
+
+    public function test_percentage_change_follows_the_comparison_rule(): void
+    {
+        // % change = change ÷ |comparison| × 100, one decimal, half up; "new" (null) when the comparison is 0.
+        $this->assertSame('12.5', Money::percentChange('5000.00', '40000.00'));
+        $this->assertSame('-60.0', Money::percentChange('-1200.00', '2000.00'));
+        $this->assertSame('33.3', Money::percentChange('1.00', '3.00'));
+        $this->assertSame('66.7', Money::percentChange('2.00', '3.00'), 'Half up.');
+        $this->assertSame('150.0', Money::percentChange('300.00', '-200.00'), 'Divided by the absolute comparison amount.');
+        $this->assertSame('0.0', Money::percentChange('-0.01', '100000.00'), 'No minus sign on a rounded zero.');
+        $this->assertNull(Money::percentChange('10.00', '0.00'));
+    }
+
+    public function test_spreadsheet_text_never_runs_as_a_formula(): void
+    {
+        $this->assertSame("'=HYPERLINK(\"x\")", ExportWriter::safeText('=HYPERLINK("x")'));
+        $this->assertSame("'+91 98", ExportWriter::safeText('+91 98'));
+        $this->assertSame("'-Rent", ExportWriter::safeText('-Rent'));
+        $this->assertSame("'@sum", ExportWriter::safeText('@sum'));
+        $this->assertSame('Groceries', ExportWriter::safeText('Groceries'));
+        $this->assertSame('', ExportWriter::safeText(''));
     }
 }

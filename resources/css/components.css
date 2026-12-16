@@ -546,3 +546,14 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-cal-agenda-date { display: flex; flex-direction: column; align-items: center; width: 2.25rem; flex: 0 0 auto; }
 .pmm-cal-agenda-date > .fw-semibold { width: 2rem; height: 2rem; display: inline-flex; align-items: center; justify-content: center; }
 @media (min-width: 768px) and (max-width: 1199.98px) { .pmm-cal-day { min-height: 6rem; } .pmm-cal-chip span { display: none; } .pmm-cal-chip { justify-content: center; } }
+
+/* ---------- Phase 11: reports, analytics, reviews and exports ---------- */
+.pmm-breakdown .pmm-share-col { width: 34%; min-width: 8rem; }
+.pmm-breakdown td { font-variant-numeric: tabular-nums; }
+.pmm-review-budget { border-bottom: 1px solid var(--pmm-border); padding: .5rem 0; }
+.pmm-review-budget:last-child { border-bottom: 0; }
+.pmm-review-budget > summary { color: inherit; margin-bottom: .375rem; }
+.pmm-review-budget table { margin-top: .25rem; }
+@media (max-width: 575.98px) { .pmm-breakdown .pmm-share-col { width: 40%; min-width: 6rem; } }
+.pmm-export-form select { min-width: 6.5rem; flex: 0 0 auto; }
+.pmm-export-form .btn { flex: 0 0 auto; }
