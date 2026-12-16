@@ -60,9 +60,9 @@ final class NetWorth
         };
 
         $accounts = DB::table('accounts')->where('user_id', $userId)->whereNull('deleted_at')->orderBy('name')
-            ->get(['reference', 'name', 'account_type', 'current_balance', 'status', 'include_in_net_worth']);
+            ->get(['id', 'reference', 'name', 'account_type', 'current_balance', 'status', 'include_in_net_worth']);
         foreach ($accounts as $a) {
-            $line = ['name' => $a->name, 'reference' => $a->reference, 'route' => 'workspace.accounts.show', 'amount' => Money::normalize((string) $a->current_balance), 'note' => $a->status === 'closed' ? 'Closed' : null];
+            $line = ['type' => 'account', 'id' => $a->id, 'name' => $a->name, 'reference' => $a->reference, 'route' => 'workspace.accounts.show', 'amount' => Money::normalize((string) $a->current_balance), 'note' => $a->status === 'closed' ? 'Closed' : null];
             if (! $a->include_in_net_worth) {
                 $excluded[] = $line;
 
@@ -72,10 +72,10 @@ final class NetWorth
         }
 
         $cards = DB::table('cards')->where('user_id', $userId)->whereNull('deleted_at')->whereIn('card_type', ['credit', 'prepaid'])->orderBy('name')
-            ->get(['reference', 'name', 'card_type', 'current_outstanding', 'status']);
+            ->get(['id', 'reference', 'name', 'card_type', 'current_outstanding', 'status']);
         foreach ($cards as $c) {
             $outstanding = Money::normalize((string) $c->current_outstanding);
-            $line = ['name' => $c->name, 'reference' => $c->reference, 'route' => 'workspace.cards.show', 'note' => $c->status === 'closed' ? 'Closed' : null];
+            $line = ['type' => 'card', 'id' => $c->id, 'name' => $c->name, 'reference' => $c->reference, 'route' => 'workspace.cards.show', 'note' => $c->status === 'closed' ? 'Closed' : null];
             if ($c->card_type === 'prepaid') {
                 // A prepaid card stores the negative of its available balance (BalanceService).
                 $add('prepaid', $line + ['amount' => Money::negate($outstanding)]);
@@ -91,16 +91,16 @@ final class NetWorth
             $principal = LoanLedger::figures($loan)['outstanding_principal'];
             if (Money::compare($principal, '0') > 0) {
                 $add($loan->direction === 'lent' ? 'receivables' : 'payables', [
-                    'name' => ($loan->direction === 'lent' ? 'Lent to ' : 'Borrowed from ').($loan->contact?->name ?? 'contact'),
+                    'type' => 'loan', 'id' => (string) $loan->id, 'name' => ($loan->direction === 'lent' ? 'Lent to ' : 'Borrowed from ').($loan->contact?->name ?? 'contact'),
                     'reference' => $loan->reference, 'route' => 'workspace.loans.show', 'amount' => $principal, 'note' => null,
                 ]);
             }
         }
 
         $emis = DB::table('emis')->where('user_id', $userId)->whereNull('deleted_at')->where('source', '<>', 'card_emi')
-            ->whereIn('status', ['active'])->where('outstanding_principal', '>', 0)->orderBy('name')->get(['reference', 'name', 'outstanding_principal']);
+            ->whereIn('status', ['active'])->where('outstanding_principal', '>', 0)->orderBy('name')->get(['id', 'reference', 'name', 'outstanding_principal']);
         foreach ($emis as $e) {
-            $add('emi', ['name' => $e->name, 'reference' => $e->reference, 'route' => 'workspace.emi.show', 'amount' => Money::normalize((string) $e->outstanding_principal), 'note' => null]);
+            $add('emi', ['type' => 'emi', 'id' => $e->id, 'name' => $e->name, 'reference' => $e->reference, 'route' => 'workspace.emi.show', 'amount' => Money::normalize((string) $e->outstanding_principal), 'note' => null]);
         }
 
         return $this->totals($groups, $excluded);
@@ -133,7 +133,7 @@ final class NetWorth
         $accounts = DB::table('accounts')->where('user_id', $userId)->whereNull('deleted_at')->where('opening_balance_date', '<=', $localDate)->orderBy('name')
             ->get(['id', 'reference', 'name', 'account_type', 'include_in_net_worth']);
         foreach ($accounts as $a) {
-            $line = ['name' => $a->name, 'reference' => $a->reference, 'route' => 'workspace.accounts.show', 'amount' => Money::normalize((string) $balances->expectedAccountBalance($a->id, $until)), 'note' => null];
+            $line = ['type' => 'account', 'id' => $a->id, 'name' => $a->name, 'reference' => $a->reference, 'route' => 'workspace.accounts.show', 'amount' => Money::normalize((string) $balances->expectedAccountBalance($a->id, $until)), 'note' => null];
             if (! $a->include_in_net_worth) {
                 $excluded[] = $line;
 
@@ -148,7 +148,7 @@ final class NetWorth
             ->orderBy('name')->get(['id', 'reference', 'name', 'card_type']);
         foreach ($cards as $c) {
             $outstanding = Money::normalize((string) $balances->expectedCardOutstanding($c->id, $until));
-            $line = ['name' => $c->name, 'reference' => $c->reference, 'route' => 'workspace.cards.show', 'note' => null];
+            $line = ['type' => 'card', 'id' => $c->id, 'name' => $c->name, 'reference' => $c->reference, 'route' => 'workspace.cards.show', 'note' => null];
             if ($c->card_type === 'prepaid') {
                 $add('prepaid', $line + ['amount' => Money::negate($outstanding)]);
             } elseif (Money::compare($outstanding, '0') < 0) {
@@ -171,7 +171,7 @@ final class NetWorth
             $principal = Money::subtract((string) $loan->principal, Money::normalize((string) ($loanPaid[$loan->id] ?? '0')));
             if (! isset($writtenOff[$loan->id]) && Money::compare($principal, '0') > 0) {
                 $add($loan->direction === 'lent' ? 'receivables' : 'payables', [
-                    'name' => ($loan->direction === 'lent' ? 'Lent to ' : 'Borrowed from ').$loan->name, 'reference' => $loan->reference,
+                    'type' => 'loan', 'id' => $loan->id, 'name' => ($loan->direction === 'lent' ? 'Lent to ' : 'Borrowed from ').$loan->name, 'reference' => $loan->reference,
                     'route' => 'workspace.loans.show', 'amount' => $principal, 'note' => null,
                 ]);
             }
@@ -195,7 +195,7 @@ final class NetWorth
                     : Money::compare(Money::normalize((string) ($funded[$e->id] ?? '0')), (string) $e->principal) === 0;
                 $principal = Money::subtract((string) $e->principal, Money::normalize((string) ($byPlan[$e->id] ?? '0')));
                 if ($arrived && Money::compare($principal, '0') > 0) {
-                    $add('emi', ['name' => $e->name, 'reference' => $e->reference, 'route' => 'workspace.emi.show', 'amount' => $principal, 'note' => null]);
+                    $add('emi', ['type' => 'emi', 'id' => $e->id, 'name' => $e->name, 'reference' => $e->reference, 'route' => 'workspace.emi.show', 'amount' => $principal, 'note' => null]);
                 }
             }
         }

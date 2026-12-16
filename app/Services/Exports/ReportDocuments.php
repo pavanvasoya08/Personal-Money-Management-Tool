@@ -3,6 +3,7 @@
 namespace App\Services\Exports;
 
 use App\Models\User;
+use App\Models\WhatIfScenario;
 use App\Services\Obligations\Clock;
 use App\Services\Reporting\AnnualReview;
 use App\Services\Reporting\Breakdown;
@@ -10,6 +11,9 @@ use App\Services\Reporting\ExpenseAnalytics;
 use App\Services\Reporting\MonthComparison;
 use App\Services\Reporting\ReportPeriod;
 use App\Services\Reporting\SmartReport;
+use App\Services\Snapshots\SnapshotFigures;
+use App\Services\Snapshots\SnapshotManager;
+use App\Support\Money;
 use App\Support\UserTime;
 use InvalidArgumentException;
 
@@ -28,6 +32,8 @@ final class ReportDocuments
         'expense_analytics' => ['analytics', 'Expense analytics'],
         'month_comparison' => ['month_comparison', 'Month-to-month comparison'],
         'annual_review' => ['annual_review', 'Annual financial review'],
+        'financial_snapshot' => ['snapshots', 'Financial snapshot'],
+        'what_if_scenario' => ['simulator', 'What If scenario'],
     ];
 
     public const FORMATS = ['csv' => 'CSV', 'xlsx' => 'Excel', 'pdf' => 'PDF'];
@@ -40,11 +46,13 @@ final class ReportDocuments
             'smart_report_statement', 'expense_analytics' => ['period', 'at', 'from', 'to'],
             'month_comparison' => ['month', 'with', 'group'],
             'annual_review' => ['type', 'year'],
+            'financial_snapshot' => ['month'],
+            'what_if_scenario' => ['scenario'],
             default => throw new InvalidArgumentException('Unknown report type.'),
         };
         $out = [];
         foreach ($keep as $key) {
-            if (isset($input[$key]) && is_scalar($input[$key]) && preg_match('/^[A-Za-z0-9_\-]{1,20}$/', (string) $input[$key])) {
+            if (isset($input[$key]) && is_scalar($input[$key]) && preg_match('/^[A-Za-z0-9_\-]{1,26}$/', (string) $input[$key])) {
                 $out[$key] = (string) $input[$key];
             }
         }
@@ -62,6 +70,8 @@ final class ReportDocuments
             'expense_analytics' => $this->analytics($user, ReportPeriod::from($parameters, $userId)),
             'month_comparison' => $this->comparison($user, $parameters),
             'annual_review' => $this->review($user, $parameters),
+            'financial_snapshot' => $this->snapshot($user, (string) ($parameters['month'] ?? '')),
+            'what_if_scenario' => $this->scenario($user, (string) ($parameters['scenario'] ?? '')),
             default => throw new InvalidArgumentException('Unknown report type.'),
         };
     }
@@ -163,5 +173,57 @@ final class ReportDocuments
 
         return $doc->section('Budgets', [['Budget', 'text'], ['Period', 'text'], ['Limit', 'money'], ['Spent', 'money'], ['Remaining', 'money'], ['Result', 'text']], $budgetRows,
             'Each budget period is shown on its own; budgets are never added together.');
+    }
+
+    private function snapshot(User $user, string $month): ExportDocument
+    {
+        if (! preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $month, $m) || ! SnapshotManager::completed((string) $user->getKey(), (int) $m[1], (int) $m[2])) {
+            throw new InvalidArgumentException('Unknown month.');
+        }
+        $manager = app(SnapshotManager::class);
+        $snapshot = $manager->find($user, (int) $m[1], (int) $m[2]);
+        $f = $snapshot ? (array) $snapshot->figures : app(SnapshotFigures::class)->build($user, (int) $m[1], (int) $m[2])['figures'];
+        $label = SnapshotFigures::month((int) $m[1], (int) $m[2])->label;
+        $a = $f['activity'];
+        $ob = $f['obligations'];
+        $share = fn (array $rows) => array_map(fn ($r) => [$r['name'], $r['amount'], $r['share']], $rows);
+        $doc = new ExportDocument('Financial snapshot', $label.' · '.($snapshot ? 'frozen snapshot '.$snapshot->reference.', version '.$snapshot->version : 'live data, not yet frozen'));
+        $doc->section('Activity', [['Figure', 'text'], ['Amount', 'money']], [
+            ['Income', $a['income']], ['Expenses (gross)', $a['gross_expense']], ['Refunds', $a['refunds']], ['Net expense', $a['expense']], ['Savings', $a['savings']],
+        ], $a['savings_rate'] === null ? 'No savings rate: there was no income.' : 'Savings rate '.$a['savings_rate'].'%.')
+            ->section('Expenses by category', [['Category', 'text'], ['Net expense', 'money'], ['Share %', 'percent']], $share($a['expense_by_category']))
+            ->section('Income by category', [['Category', 'text'], ['Income', 'money'], ['Share %', 'percent']], $share($a['income_by_category']))
+            ->section('Expenses by payment method', [['Payment method', 'text'], ['Net expense', 'money'], ['Share %', 'percent']], $share($a['payment_methods']));
+        $position = [];
+        foreach ($f['position']['groups'] as $g) {
+            foreach ($g['lines'] as $l) {
+                $position[] = [$g['label'], $l['name'], $l['reference'], $l['amount']];
+            }
+            $position[] = [$g['label'], 'Total', '', $g['total']];
+        }
+        $position[] = ['Net worth (tracked accounts)', '', '', $f['position']['net_worth']];
+
+        return $doc->section('Position at month end', [['Group', 'text'], ['Name', 'text'], ['Reference', 'text'], ['Amount', 'money']], $position)
+            ->section('Obligations in the month', [['Figure', 'text'], ['Amount', 'money']], [
+                ['EMI paid — principal', $ob['emi_principal_paid']], ['EMI paid — interest', $ob['emi_interest_paid']], ['Loan repayments made', $ob['loan_repayments_made']],
+                ['Loan repayments received', $ob['loan_repayments_received']], ['Subscription payments', $ob['subscription_payments']], ['Overdue at month end', $ob['overdue_amount']],
+            ])
+            ->section('Budgets', [['Budget', 'text'], ['Period', 'text'], ['Limit', 'money'], ['Spent', 'money'], ['Remaining', 'money']],
+                array_map(fn ($b) => [$b['name'], $b['period'], $b['limit'], $b['spent'], $b['remaining']], $f['planning']['budgets']))
+            ->section('Goals', [['Goal', 'text'], ['Target', 'money'], ['Saved', 'money'], ['Progress %', 'percent']],
+                array_map(fn ($g) => [$g['name'], $g['target'], $g['saved'], $g['progress']], $f['planning']['goals']));
+    }
+
+    private function scenario(User $user, string $id): ExportDocument
+    {
+        // Looked up within the user's own scenarios: another user's id is simply not found.
+        $scenario = WhatIfScenario::query()->ownedBy($user)->whereKey($id)->firstOrFail();
+        $r = (array) $scenario->results;
+        $rows = fn (string $path) => array_map(fn ($m) => [$m['label'], $m['income'], $m['expense'], Money::add($m['emi_paid'], $m['prepaid']), $m['savings'], $m['cash'], $m['net_worth']], $r[$path]['months']);
+        $cols = [['Month', 'text'], ['Income', 'money'], ['Expenses', 'money'], ['EMI paid', 'money'], ['Savings', 'money'], ['Cash', 'money'], ['Net worth', 'money']];
+
+        return (new ExportDocument('What If scenario: '.$scenario->name, 'Hypothetical projection — not real figures'))
+            ->section('This scenario', $cols, $rows('scenario'), 'A projection only: no real record was created or changed.')
+            ->section('Current path (no changes)', $cols, $rows('current'));
     }
 }

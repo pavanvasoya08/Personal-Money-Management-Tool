@@ -21,3 +21,7 @@ Schedule::command('pmm:obligations-daily')->hourlyAt(25)->withoutOverlapping()->
 
 // Phase 11: export files are available for 24 hours, then deleted (R-8). Hourly; idempotent.
 Schedule::command('pmm:expire-exports')->hourlyAt(40)->withoutOverlapping()->onOneServer();
+
+// Phase 12: last month's snapshot at 02:00 on the 5th in each user's timezone (D-11, U-7). Every 15 minutes so
+// every timezone offset is met; idempotent and retried until it succeeds.
+Schedule::command('pmm:generate-snapshots')->everyFifteenMinutes()->withoutOverlapping()->onOneServer();

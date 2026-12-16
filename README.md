@@ -8,7 +8,84 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 11 status — awaiting local runtime verification
+## Phase 12 status — awaiting local runtime verification
+
+Phase 12 is **Financial Snapshot & What If Simulator**, as set by the approved roadmap (MRD Part 34). The owner confirmed this on 16 Dec 2026. The Phase 12 prompt asked for "Complete Financial Dashboard & Analytics", but the dashboard was built in Phase 10 and reports in Phase 11.
+
+**Added:**
+
+- **Financial Snapshot Dashboard** (`/my/snapshots`; MRD Part 18, A1-10, D-11, D-20, U-1, U-7):
+  - **Monthly only.** One snapshot per user per month, with the reference `SNP-000001`.
+  - **What it holds:** activity (income, gross expense, refunds, net expense, savings, savings rate, by category and by payment method); the position at month end (each account, card, loan and EMI line, and net worth); obligations in the month (EMI principal and interest, loan repayments, subscription payments, overdue items); and planning (each budget's period, each goal's saved amount).
+  - **Calculation:** the same shared services as everywhere else. Net worth at month end comes from `NetWorth::at()`.
+  - **Live Data:** before a month's snapshot exists, the page shows its Live Data, worked out the same way and labelled "Live data — not yet frozen". Nothing is stored for it.
+  - **Automatic snapshots:** `pmm:generate-snapshots` runs every 15 minutes and creates last month's snapshot from 02:00 on the 5th in each user's timezone. It is written in one transaction after every figure is calculated. It never replaces an existing snapshot, and a failed run is tried again.
+  - **Making one yourself:** you can freeze any completed month that has no snapshot (needs `snapshots.create`).
+  - **Changed source data:** the fingerprint of the month's source rows and month-end balances is checked each time you open the snapshot. If they changed, you see "Source data has changed since this snapshot was created".
+  - **Controlled recalculation:** owner only, with `snapshots.edit`, after confirming, with an optional reason. The full previous figures go to `snapshot_revisions` (append-only), the version goes up and the activity log records it. You can view earlier versions side by side; they can't be restored or edited.
+  - **Permanent deletion (D-20):** permanently deleting an account, card, loan, EMI plan, goal or budget removes the lines that name it from your snapshots. Totals stay as frozen, and a revision is recorded that holds no values.
+  - **History and export:** a list of your snapshot history, and an Export button (`snapshots.export`, CSV/Excel/PDF through the Phase 11 exports).
+- **What If simulator** (`/my/simulator`; MRD Part 19). It covers saved scenarios with the Recycle Bin, the `simulator.*` keys and export.
+  - **Starting point:** the average of the last 3 completed months (income, net expense) plus your current cash, net worth, active EMI plans and active goals.
+  - **What you can change:** income and expenses by a percentage and/or a monthly amount, a one-off EMI prepayment (keep the EMI or keep the tenure; the schedule is regenerated), and extra money each month for a goal.
+  - **The projection** runs month by month for up to 60 months. It shows savings, cash, net worth, EMI payoff dates and goal dates, side by side with the current path (no changes).
+  - **Read only:** the simulator writes only `what_if_scenarios`. It never creates a transaction, reminder, alert or notification, and never changes a balance, goal or net worth.
+
+**Database:** no migrations; it uses the approved `financial_snapshots`, `snapshot_revisions` and `what_if_scenarios` tables. **Dependencies:** none. **Permission keys:** the existing `snapshots.*` and `simulator.*` keys.
+
+**Verified in the build environment:**
+
+- `php -l` passes; all 167 Blade templates compile; `pint --test`, `npm run lint` and `npm run build` pass.
+- `SimulatorRulesTest`: 27 of 27. This covers the EMI schedule of the rules example (installment 1: interest ₹3,750.00, principal ₹6,629.18), Scenario L, both prepayment choices, goal timing, and the validation.
+- `ReportingRulesTest`: 25 of 25.
+- On MariaDB with sample rows:
+  - building and fingerprinting a snapshot (the fingerprint is stable)
+  - generating once, and returning the existing snapshot on a second try
+  - an edit sets the "changed" flag while the frozen figures stay
+  - recalculation gives version 2 with a revision
+  - D-20 removes the line and keeps the total
+  - the current month is refused
+  - the scheduled run skips 01:30 IST and creates the snapshot at 02:01 IST on the 5th, then creates nothing more
+  - the snapshot export builds
+
+**Pending your local run:** `php artisan test`, which adds `SnapshotsAndSimulatorTest` (8 tests) and `SimulatorRulesTest`; then `pint --test` and the checklist below.
+
+## Update a Phase 11 install to Phase 12 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-12, pull. Then in the repository folder:
+php artisan config:clear
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:clear
+php artisan test
+vendor\bin\pint --test
+php artisan schedule:list
+```
+
+`schedule:list` should now show `pmm:generate-snapshots` (every 15 minutes). Keep `php artisan schedule:work` and `php artisan queue:work` running in their own terminals; stop either with Ctrl+C. There are no migrations. Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 12 manual testing checklist
+
+1. **Live data.** Open Financial snapshots. Last month shows "Live data — not yet frozen", and its figures match Smart reports for that month.
+2. **Freeze.** Click "Freeze … now" for last month. The page shows "Frozen snapshot", SNP-000001, version 1. A second try does not create another.
+3. **Source changed.** Edit one of last month's expenses. The snapshot keeps its figures and shows "Source data has changed since this snapshot was created".
+4. **Recalculate.** Tick the confirmation, give a reason and recalculate:
+   - The snapshot becomes version 2.
+   - The Revision history lists the change, with Compare.
+   - My activity shows the recalculation.
+5. **Older months.** Choose an earlier month from the list. It shows Live data, or the frozen snapshot if one exists.
+6. **D-20.** Freeze a month that includes a spare account with no entries. Delete that account permanently. Its line is gone from the snapshot, but the totals are unchanged.
+7. **Schedule.** `php artisan pmm:generate-snapshots` prints counts. Last month's snapshot appears only after 02:00 on the 5th in your timezone.
+8. **Simulator.** Create a scenario: income +₹25,000 a month, expenses −₹10,000 a month, a prepayment on an EMI plan, and extra money for a goal.
+   - The projection, the payoff dates and the goal dates show against the current path.
+   - Your transactions, balances, goals and net worth are unchanged.
+9. **Scenario actions.** Run the scenario on today's figures, edit it, delete it, restore it, and delete it permanently.
+10. **Export.** Export a snapshot and a scenario (CSV, Excel or PDF), with `queue:work` running.
+11. **Privacy.** Sign in as another user or an administrator. You see none of the first user's snapshots or scenarios, and their links answer "not found".
+
+## Phase 11 status — merged into development
 
 Phase 11 is **Reports, Analytics & Financial Reviews**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 16 Dec 2026. The Phase 11 prompt asked for central reminders, notifications and escalation, but the roadmap places the Reminder System in Phase 13.
 
@@ -65,7 +142,7 @@ Phase 11 is **Reports, Analytics & Financial Reviews**, as set by the approved r
   - HTML in names is escaped
   - a remote image is not loaded
 
-**Pending your local run:** the Laravel test suite needs PHP 8.4 or later. Run `php artisan test`, which adds `ReportsAndExportsTest`, then `pint --test` and the checklist below.
+**Your local run (16 Dec 2026):** `php artisan test` gave 265 passed after the statement-export fix in 9650e55. Merged as PR #13.
 
 ## Update a Phase 10 install to Phase 11 (Windows 11 + XAMPP)
 
