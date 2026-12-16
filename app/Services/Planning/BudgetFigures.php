@@ -5,6 +5,7 @@ namespace App\Services\Planning;
 use App\Models\Budget;
 use App\Models\User;
 use App\Services\Finance\CategoryTotals;
+use App\Services\Obligations\Clock;
 use App\Support\Money;
 use App\Support\Period;
 use App\Support\UserTime;
@@ -134,6 +135,6 @@ final class BudgetFigures
 
     private function timezone(string $userId): string
     {
-        return (string) (DB::table('user_settings')->where('user_id', $userId)->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $userId);
     }
 }

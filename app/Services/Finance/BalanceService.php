@@ -2,6 +2,7 @@
 
 namespace App\Services\Finance;
 
+use App\Services\Obligations\Clock;
 use App\Support\UserTime;
 use Illuminate\Support\Facades\DB;
 use LogicException;
@@ -153,7 +154,7 @@ final class BalanceService
 
     private function timezoneOf(string $userId): string
     {
-        return (string) (DB::table('user_settings')->where('user_id', $userId)->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $userId);
     }
 
     /** @param  list<string|null>  $ids @return list<string> */

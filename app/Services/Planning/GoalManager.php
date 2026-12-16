@@ -11,6 +11,7 @@ use App\Services\Finance\FinanceHistory;
 use App\Services\Finance\FinanceRuleViolation;
 use App\Services\Finance\RecordLifecycle;
 use App\Services\Finance\TransactionManager;
+use App\Services\Obligations\Clock;
 use App\Services\References\ReferenceAllocator;
 use App\Support\Money;
 use App\Support\UserTime;
@@ -298,6 +299,6 @@ final class GoalManager
     {
         $id = $user instanceof User ? (string) $user->getKey() : $user;
 
-        return (string) (DB::table('user_settings')->where('user_id', $id)->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $id);
     }
 }

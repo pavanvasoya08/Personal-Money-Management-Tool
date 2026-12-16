@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Workspace;
 
 use App\Http\Controllers\Controller;
 use App\Models\Transaction;
+use App\Services\Finance\PeriodTotals;
 use App\Services\Obligations\ObligationOverview;
 use App\Services\Reporting\CurrentPosition;
 use App\Services\Reporting\LifetimeFigures;
@@ -19,14 +20,32 @@ use Illuminate\View\View;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, ObligationOverview $overview, LifetimeFigures $lifetime, CurrentPosition $position): View
+    public function __invoke(Request $request, ObligationOverview $overview, LifetimeFigures $lifetime, CurrentPosition $position, PeriodTotals $totals): View
     {
         $user = $request->user();
         $grouping = array_key_exists((string) $request->query('trend'), LifetimeFigures::GROUPINGS) ? (string) $request->query('trend') : 'month';
         $canTransactions = $user->can('transactions.view');
 
+        $userId = (string) $user->getKey();
+        $month = $totals->currentMonth($user);
+        // UX-005: the first steps, ticked from what the user already has (nothing is stored; the card disappears
+        // once the two required steps are done). Each step is offered only with its create permission.
+        $has = fn (string $table) => DB::table($table)->where('user_id', $userId)->whereNull('deleted_at')->exists();
+        $steps = array_values(array_filter([
+            $user->can('accounts.create') || $has('accounts') ? ['Add a bank or cash account with its balance on a start date', $has('accounts'), 'workspace.accounts.create', true] : null,
+            $user->can('transactions.create') || $has('transactions') ? ['Record your first income or expense', $has('transactions'), 'workspace.transactions.create', true] : null,
+            $user->can('cards.create') ? ['Add a credit card, if you use one', $has('cards'), 'workspace.cards.create', false] : null,
+            $user->can('budgets.create') ? ['Set a monthly budget', $has('budgets'), 'workspace.budgets.create', false] : null,
+            $user->can('goals.create') ? ['Start a savings goal', $has('goals'), 'workspace.goals.create', false] : null,
+        ]));
+        $required = array_filter($steps, fn ($step) => $step[3]);
+        $showSteps = $required !== [] && collect($required)->contains(fn ($step) => ! $step[1]);
+
         return view('workspace.dashboard', [
             'user' => $user,
+            // UX-006: this month at the top (same PeriodTotals as the Transactions page), above the lifetime figures.
+            'month' => $user->can('transactions.view') ? $month + $totals->forPeriod($user, $month['from'], $month['to']) : null,
+            'steps' => $showSteps ? $steps : [],
             'overview' => $overview->for($user),
             'lifetime' => $lifetime->for($user),
             'trend' => $lifetime->trend($user, $grouping),

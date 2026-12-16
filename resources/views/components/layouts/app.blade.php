@@ -36,7 +36,7 @@
         <x-layout.sidebar :sections="$navigation['sections']" :workspace="$workspace" :home="$navigation['home']" :switcher="$navigation['switcher']" />
         <div class="pmm-sidebar-scrim" data-close-sidebar></div>
         <div class="pmm-main">
-            <x-layout.header :account="$account" :search="$navigation['search']" :help="$navigation['help']">
+            <x-layout.header :account="$account" :search="$navigation['search']" :help="$navigation['help']" :quick-add="$workspace === 'personal'">
                 {{ $headerActions ?? '' }}
             </x-layout.header>
             <main class="pmm-content" id="pmm-main" tabindex="-1">

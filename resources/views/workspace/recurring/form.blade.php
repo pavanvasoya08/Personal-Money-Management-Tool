@@ -11,7 +11,7 @@
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Recurring transactions', 'href' => route('workspace.recurring.index')], $editing ? ['label' => $rule->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])"
         subtitle="On each due date it waits for you to confirm the actual amount and date. Nothing is recorded automatically." />
 
-    <form method="POST" action="{{ $editing ? route('workspace.recurring.update', $rule->reference) : route('workspace.recurring.store') }}" novalidate data-obligation-form>
+    <form method="POST" action="{{ $editing ? route('workspace.recurring.update', $rule->reference) : route('workspace.recurring.store') }}" novalidate data-warn-unsaved data-obligation-form>
         @csrf
         @if ($editing) @method('PUT') @endif
         <div class="row g-3">

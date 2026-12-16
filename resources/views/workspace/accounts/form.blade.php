@@ -13,7 +13,7 @@
         <x-alert tone="warning">Add the bank first: <a href="{{ route('workspace.banks.create') }}">add a bank</a>, then come back to add the account.</x-alert>
     @endif
 
-    <form method="POST" action="{{ $editing ? route('workspace.accounts.update', $account->reference) : route('workspace.accounts.store') }}" novalidate>
+    <form method="POST" action="{{ $editing ? route('workspace.accounts.update', $account->reference) : route('workspace.accounts.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @else <input type="hidden" name="account_type" value="{{ $type }}"> @endif
         <x-section title="Account details" class="mb-3">

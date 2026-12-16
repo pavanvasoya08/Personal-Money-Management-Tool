@@ -25,9 +25,9 @@
   /* Typography */
   --pmm-font-family: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --pmm-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --pmm-fs-xs: 0.75rem;      /* 12px  badges, captions */
-  --pmm-fs-sm: 0.8125rem;    /* 13px  table, helper, labels */
-  --pmm-fs-base: 0.875rem;   /* 14px  body */
+  --pmm-fs-xs: 0.8125rem;    /* 13px  badges, captions (was 12px) */
+  --pmm-fs-sm: 0.875rem;     /* 14px  table, helper, labels (was 13px) */
+  --pmm-fs-base: 0.9375rem;  /* 15px  body (was 14px) */
   --pmm-fs-md: 1rem;         /* 16px  section headings */
   --pmm-fs-lg: 1.125rem;     /* 18px  card titles */
   --pmm-fs-xl: 1.5rem;       /* 24px  page headings */
@@ -41,9 +41,9 @@
   --pmm-lh-base: 1.5;
 
   /* Brand and semantic colours */
-  --pmm-primary: #2a85ff;
-  --pmm-primary-hover: #1f74e8;
-  --pmm-primary-active: #1a63c7;
+  --pmm-primary: #1a66d1;         /* 5.4:1 with white text (WCAG AA); was #2a85ff (3.6:1) */
+  --pmm-primary-hover: #1557b3;
+  --pmm-primary-active: #124a99;
   --pmm-primary-subtle: #eaf3ff;
   --pmm-primary-border: #bcd9ff;
   --pmm-secondary: #64748b;
@@ -79,8 +79,8 @@
   /* Interaction states */
   --pmm-hover-bg: #f3f4f6;
   --pmm-active-bg: #eaf3ff;
-  --pmm-active-text: #2a85ff;
-  --pmm-focus-ring: 0 0 0 3px rgba(42, 133, 255, 0.25);
+  --pmm-active-text: #1a66d1;
+  --pmm-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1a66d1; /* 3:1+ against white and the page background */
   --pmm-disabled-bg: #f3f4f6;
   --pmm-disabled-text: #9ca3af;
   --pmm-scrim: rgba(17, 24, 39, 0.45);
@@ -168,15 +168,15 @@
   --bs-border-radius-lg: var(--pmm-radius-lg);
   --bs-border-radius-sm: var(--pmm-radius-sm);
   --bs-primary: var(--pmm-primary);
-  --bs-primary-rgb: 42, 133, 255;
+  --bs-primary-rgb: 26, 102, 209;
   --bs-success: var(--pmm-success);
   --bs-danger: var(--pmm-danger);
   --bs-warning: var(--pmm-warning);
   --bs-info: var(--pmm-info);
   --bs-link-color: var(--pmm-primary);
-  --bs-link-color-rgb: 42, 133, 255;
+  --bs-link-color-rgb: 26, 102, 209;
   --bs-link-hover-color: var(--pmm-primary-hover);
-  --bs-focus-ring-color: rgba(42, 133, 255, 0.25);
+  --bs-focus-ring-color: #1a66d1;
   --bs-emphasis-color: var(--pmm-text);
 }
 

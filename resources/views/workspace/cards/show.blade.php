@@ -7,7 +7,7 @@
                 @can('transactions.create')
                     <x-button :href="route('workspace.transactions.create', ['type' => 'expense', 'holding' => 'card:'.$card->id])" icon="icon-plus">Add expense</x-button>
                     @if ($card->card_type !== 'debit')
-                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">{{ $card->card_type === 'credit' ? 'Pay bill' : 'Load card' }}</x-button>
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer', 'to' => 'card:'.$card->id])" variant="default" icon="icon-arrow-left-right">{{ $card->card_type === 'credit' ? 'Pay bill' : 'Load card' }}</x-button>
                     @endif
                 @endcan
             @endif
@@ -54,6 +54,11 @@
                     @if ($card->card_type === 'credit')
                         <dt>Statement day</dt><dd>{{ $card->statement_day ?? '—' }}</dd>
                         <dt>Payment due day</dt><dd>{{ $card->payment_due_day ?? '—' }}</dd>
+                        @php $due = \App\View\CardDue::next($card->payment_due_day, \App\Services\Obligations\Clock::today((string) $card->user_id)); @endphp
+                        @if ($due && $card->status === 'active')
+                            <dt>Next payment due</dt>
+                            <dd>{{ \App\View\Display::calendarDate($due['date']) }} · <span @class(['text-danger fw-semibold' => $due['days'] <= 3])>{{ $due['days'] === 0 ? 'today' : 'in '.$due['days'].' '.($due['days'] === 1 ? 'day' : 'days') }}</span></dd>
+                        @endif
                     @endif
                     <dt>Status</dt><dd><x-status-badge :status="$card->status" /></dd>
                     <dt>Added on</dt><dd>{{ \App\View\Display::dateTime($card->created_at) }}</dd>

@@ -1,6 +1,6 @@
 {{--
     Cards (prototype: Cards). Credit cards show outstanding against the limit; prepaid cards their available
-    balance; debit cards the account they spend from. Billing cycles and dues come in a later phase.
+    balance; debit cards the account they spend from.
 --}}
 <x-layouts.app title="Cards">
     <x-page-header title="Cards" subtitle="Only the last four digits are kept — never the full number, expiry date, CVV or PIN.">

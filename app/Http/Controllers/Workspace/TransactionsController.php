@@ -14,9 +14,12 @@ use App\Models\User;
 use App\Services\Finance\PeriodTotals;
 use App\Services\Finance\PossibleDuplicate;
 use App\Services\Finance\ReconciliationStatus;
+use App\Services\Finance\RunningBalance;
 use App\Services\Finance\TransactionFilters;
 use App\Services\Finance\TransactionManager;
 use App\Services\Finance\TransactionTypeRules;
+use App\Services\Notes\TagSync;
+use App\Services\Obligations\Clock;
 use App\Services\Obligations\ObligationLinks;
 use App\Services\Planning\BudgetFigures;
 use App\Services\Planning\PeriodCalculator;
@@ -27,6 +30,7 @@ use DateTimeZone;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
@@ -51,6 +55,14 @@ class TransactionsController extends Controller
         $filters = $this->applyFilters($request, $user, $query);
         $transactions = $query->orderBy($sorts[$sort], $dir)->orderBy('id', $dir)->paginate($this->perPage($request))->withQueryString();
 
+        // NEW-001: "Balance after" when the list shows one account only, by date, newest first, with no other
+        // filter (so the rows are one unbroken sequence and each figure matches BalanceService).
+        $running = null;
+        $others = array_filter(Arr::except($filters, ['holding']), fn ($v) => $v !== null && $v !== '');
+        if (! $bin && $sort === 'date' && $dir === 'desc' && $others === [] && str_starts_with((string) $filters['holding'], 'account:')) {
+            $running = app(RunningBalance::class)->after((string) $user->getKey(), substr((string) $filters['holding'], 8), $transactions->getCollection());
+        }
+
         // Summary period (Financial year management, D-13): this month, quarter, financial year or calendar year.
         $summary = array_key_exists((string) $request->query('summary'), self::SUMMARY_PERIODS) ? (string) $request->query('summary') : 'month';
         $month = $this->summaryPeriod($user, $summary);
@@ -59,6 +71,7 @@ class TransactionsController extends Controller
             'summary' => $summary,
             'transactions' => $transactions,
             'bin' => $bin,
+            'running' => $running,
             'filters' => $filters,
             'activeFilters' => count(array_filter($filters, fn ($v) => $v !== null && $v !== '')),
             'month' => $month,
@@ -76,6 +89,7 @@ class TransactionsController extends Controller
 
         return view('workspace.transactions.show', [
             'transaction' => $transaction,
+            'tags' => TagSync::namesFor((string) $request->user()->getKey(), 'transaction', [(string) $transaction->getKey()])[(string) $transaction->getKey()] ?? [],
             'refundState' => $transaction->type->value === 'expense' ? $transactions->refundState($transaction) : null,
             'corrections' => DB::table('transaction_corrections')->where('user_id', $request->user()->getKey())
                 ->where('transaction_id', $transaction->getKey())->orderByDesc('created_at')->orderByDesc('id')->get(),
@@ -111,13 +125,16 @@ class TransactionsController extends Controller
 
         $type = in_array($request->query('type'), TransactionTypeRules::PHASE_TYPES, true) ? (string) $request->query('type') : 'expense';
         $holding = is_string($request->query('holding')) ? $request->query('holding') : null;
+        // UX-002: "Pay bill" / "Load card" open a transfer with the card already chosen as its destination. The
+        // value is only a preselection; the store rules check that it is one of the user's own places.
+        $to = is_string($request->query('to')) && preg_match('/^(account|card):[0-9A-Za-z]{26}$/', $request->query('to')) === 1 ? $request->query('to') : null;
 
         return view('workspace.transactions.form', [
             'transaction' => null,
             'original' => null,
             'values' => [
                 'type' => $type, 'status' => 'completed', 'occurred_at' => $now,
-                'holding' => $type !== 'transfer' ? $holding : null, 'from' => $type === 'transfer' ? $holding : null,
+                'holding' => $type !== 'transfer' ? $holding : null, 'from' => $type === 'transfer' ? $holding : null, 'to' => $type === 'transfer' ? $to : null,
                 'split' => false, 'splits' => [],
             ],
         ] + $this->formOptions($user, null));
@@ -158,6 +175,7 @@ class TransactionsController extends Controller
             'occurred_at' => UserTime::toLocal($transaction->occurred_at, $this->tz($user))->format('Y-m-d\TH:i'),
             'holding' => null, 'from' => null, 'to' => null,
             'split' => (bool) $transaction->is_split,
+            'tags' => implode(', ', TagSync::namesFor((string) $user->getKey(), 'transaction', [(string) $transaction->getKey()])[(string) $transaction->getKey()] ?? []),
             'splits' => $transaction->is_split ? DB::table('transaction_splits')->where('user_id', $user->getKey())->where('transaction_id', $transaction->getKey())
                 ->orderBy('created_at')->orderBy('id')->get(['category_id', 'amount', 'note'])->map(fn ($s) => (array) $s)->all() : [],
         ];
@@ -241,6 +259,10 @@ class TransactionsController extends Controller
             'holdingOptions' => $this->holdingGroups($user, null, includeInactive: true),
             'categoryOptions' => $this->categoryOptions($user, null, includeArchived: true),
             'contactOptions' => Contact::query()->ownedBy($user)->orderBy('name')->pluck('name', 'id')->all(),
+            // MIS-001: the user's tags used on transactions, by name (the filter matches names).
+            'tagOptions' => DB::table('tags')->where('tags.user_id', $user->getKey())->whereNull('tags.deleted_at')
+                ->whereExists(fn ($q) => $q->from('taggables')->whereColumn('taggables.tag_id', 'tags.id')->where('taggables.taggable_type', 'transaction'))
+                ->orderBy('name')->pluck('name', 'name')->all(),
             'methodOptions' => PaymentMethod::query()->orderBy('sort_order')->orderBy('name')->pluck('name', 'id')->all(),
         ];
     }
@@ -346,7 +368,7 @@ class TransactionsController extends Controller
 
     private function tz(User $user): string
     {
-        return (string) (DB::table('user_settings')->where('user_id', $user->getKey())->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $user->getKey());
     }
 
     /** @return array<string, mixed> */
@@ -372,6 +394,7 @@ class TransactionsController extends Controller
             'payment_method_id' => ['nullable', 'string', 'size:26'],
             'description' => ['nullable', 'string', 'max:255'],
             'notes' => ['nullable', 'string', 'max:5000'],
+            'tags' => ['nullable', 'string', 'max:700'],
         ];
     }
 

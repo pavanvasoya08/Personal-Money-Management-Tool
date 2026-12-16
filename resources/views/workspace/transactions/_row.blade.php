@@ -24,6 +24,9 @@
     <td data-label="Type"><x-txn-type-badge :type="$t->type" /></td>
     <td data-label="Status"><x-status-badge :status="$t->status" /></td>
     <td data-label="Amount" class="text-end text-nowrap"><x-money :amount="(string) $t->amount" :type="$t->type" /></td>
+    @if ($showBalance ?? false)
+        <td data-label="Balance after" class="text-end text-nowrap">@if ($balanceAfter !== null)<x-money :amount="$balanceAfter" />@endif</td>
+    @endif
     @if ($actions ?? true)
         <td class="col-actions">
             @if ($trashed)

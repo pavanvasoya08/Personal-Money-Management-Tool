@@ -52,7 +52,7 @@
         </x-alert>
     @endif
 
-    <form method="POST" action="{{ $editing ? route('workspace.transactions.update', $transaction->reference) : route('workspace.transactions.store') }}" novalidate data-txn-form>
+    <form method="POST" action="{{ $editing ? route('workspace.transactions.update', $transaction->reference) : route('workspace.transactions.store') }}" novalidate data-warn-unsaved data-txn-form>
         @csrf
         @if ($editing) @method('PUT') @endif
 
@@ -116,7 +116,7 @@
                     </div>
 
                     @if ($isRefund)
-                        <x-form.select name="holding" label="Refunded to" :required="true" placeholder="Choose an account or card" :value="$selectedHolding"
+                        <x-form.select name="holding" data-searchable label="Refunded to" :required="true" placeholder="Choose an account or card" :value="$selectedHolding"
                             help="Usually the card or account that paid. It can be another of your accounts or cards.">
                             @foreach ($holdingGroups as $group => $options)
                                 @if ($options)
@@ -140,7 +140,7 @@
                         </div>
                     @else
                         <div data-show-for="expense income">
-                            <x-form.select name="holding" label="Paid from / received in" :required="true" placeholder="Choose an account or card" :value="$selectedHolding"
+                            <x-form.select name="holding" data-searchable label="Paid from / received in" :required="true" placeholder="Choose an account or card" :value="$selectedHolding"
                                 help="Income goes into an account. A debit-card spend is taken from the card's linked bank account.">
                                 @foreach ($holdingGroups as $group => $options)
                                     @if ($options)
@@ -157,7 +157,7 @@
                                 help="For example one supermarket bill: part groceries, part household." />
 
                             <div data-split-off>
-                                <x-form.select name="category_id" label="Category" :required="true" placeholder="Choose a category" :value="$selectedCategory" data-category-select>
+                                <x-form.select name="category_id" data-searchable label="Category" :required="true" placeholder="Choose a category" :value="$selectedCategory" data-category-select>
                                     @foreach ($categoryOptions as $option)
                                         <option value="{{ $option['value'] }}" data-kind="{{ $option['kind'] }}" @selected($selectedCategory === $option['value'])>{{ $option['label'] }}</option>
                                     @endforeach
@@ -188,12 +188,12 @@
                         </div>
 
                         <div class="row g-3" data-show-for="transfer">
-                            <x-form.select name="from" label="From account" :required="true" placeholder="Choose an account" :value="$selectedFrom" col="col-md-6">
+                            <x-form.select name="from" data-searchable label="From account" :required="true" placeholder="Choose an account" :value="$selectedFrom" col="col-md-6">
                                 @foreach ($holdingGroups['Accounts'] as $option)
                                     <option value="{{ $option['value'] }}" @selected($selectedFrom === $option['value'])>{{ $option['label'] }}</option>
                                 @endforeach
                             </x-form.select>
-                            <x-form.select name="to" label="To" :required="true" placeholder="Choose an account or card" :value="$selectedTo" col="col-md-6"
+                            <x-form.select name="to" data-searchable label="To" :required="true" placeholder="Choose an account or card" :value="$selectedTo" col="col-md-6"
                                 help="Paying a credit card bill or loading a prepaid card is a transfer.">
                                 <optgroup label="Accounts">
                                     @foreach ($holdingGroups['Accounts'] as $option)
@@ -214,14 +214,15 @@
 
                     <x-form.input name="description" label="Description" :value="$transaction?->description ?? ($values['description'] ?? null)" maxlength="255" placeholder="For example: Weekly groceries" />
                     <x-form.textarea name="notes" label="Notes" :value="$transaction?->notes" rows="3" />
+                    <x-form.input name="tags" label="Tags" :value="old('tags', $values['tags'] ?? '')" maxlength="700" placeholder="trip, office, gift" help="Optional labels, separated by commas. Tags never change balances or totals." />
                 </x-section>
             </div>
             <div class="col-lg-4">
                 <x-section title="More">
                     <x-form.select name="status" label="Status" :options="\App\Services\Finance\TransactionTypeRules::STATUSES" :value="old('status', $values['status'])" :placeholder="null" :required="true" />
-                    <x-form.select name="contact_id" label="Payee or payer" :options="$contactOptions" :value="$transaction?->contact_id ?? ($values['contact_id'] ?? null)" placeholder="None" />
+                    <x-form.select name="contact_id" data-searchable label="Payee or payer" :options="$contactOptions" :value="$transaction?->contact_id ?? ($values['contact_id'] ?? null)" placeholder="None" />
                     <div @unless ($isRefund) data-show-for="expense income" @endunless>
-                        <x-form.select name="payment_method_id" label="Payment method" :options="$methodOptions" :value="$transaction?->payment_method_id ?? ($values['payment_method_id'] ?? null)" placeholder="Not recorded" />
+                        <x-form.select name="payment_method_id" data-searchable label="Payment method" :options="$methodOptions" :value="$transaction?->payment_method_id ?? ($values['payment_method_id'] ?? null)" placeholder="Not recorded" />
                     </div>
                     @if ($editing)
                         <dl class="pmm-meta fs-sm mb-0">

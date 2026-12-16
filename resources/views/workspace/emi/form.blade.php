@@ -13,7 +13,7 @@
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'EMI', 'href' => route('workspace.emi.index')], $editing ? ['label' => $emi->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])"
         :subtitle="$editing ? 'The loan terms and schedule stay as set. Use prepayment or foreclosure on the plan page to change them.' : 'The installments are worked out with the reducing-balance method Indian lenders use.'" />
 
-    <form method="POST" action="{{ $editing ? route('workspace.emi.update', $emi->reference) : route('workspace.emi.store') }}" novalidate data-obligation-form data-emi-form data-calculate-url="{{ $editing ? '' : route('workspace.emi.calculate') }}">
+    <form method="POST" action="{{ $editing ? route('workspace.emi.update', $emi->reference) : route('workspace.emi.store') }}" novalidate data-warn-unsaved data-obligation-form data-emi-form data-calculate-url="{{ $editing ? '' : route('workspace.emi.calculate') }}">
         @csrf
         @if ($editing) @method('PUT') @endif
         @include('workspace._duplicate-warning', ['cancel' => $cancel])

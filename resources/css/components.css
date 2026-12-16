@@ -11,7 +11,9 @@ body {
 }
 a { color: var(--pmm-primary); text-decoration: none; }
 a:hover { color: var(--pmm-primary-hover); }
-:focus-visible { outline: none; box-shadow: var(--pmm-focus-ring) !important; border-radius: var(--pmm-radius-sm); }
+/* ACC-001: a clearly visible focus indicator (2px outline, 3:1+ contrast) for keyboard users. */
+:focus-visible { outline: 2px solid var(--pmm-primary); outline-offset: 2px; border-radius: var(--pmm-radius-sm); }
+.form-control:focus-visible, .form-select:focus-visible, .form-check-input:focus-visible { outline: none; box-shadow: var(--pmm-focus-ring) !important; }
 .visually-hidden { display: none !important; }
 .visually-hidden-focusable:focus { position: fixed !important; top: .5rem; left: .5rem; z-index: 2000; background: var(--pmm-surface); padding: .5rem 1rem; }
 .text-muted, .pmm-muted { color: var(--pmm-text-muted) !important; }
@@ -585,3 +587,33 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 /* Phase 15: PWA "new version" notice (bottom centre, above content, never blocks the page). */
 .pmm-update-notice { position: fixed; left: 50%; bottom: 1rem; transform: translateX(-50%); z-index: 1090; display: flex; gap: .75rem; align-items: center; flex-wrap: wrap;
     background: var(--pmm-surface, #fff); border: 1px solid var(--pmm-border, #e6e8ec); border-radius: 12px; box-shadow: 0 8px 24px rgba(0,0,0,.12); padding: .6rem .9rem; max-width: calc(100vw - 2rem); }
+
+/* UX-008: active filter chips under a table toolbar. */
+.pmm-active-filters { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: .25rem 0 .5rem; }
+.pmm-filter-chip { display: inline-flex; align-items: center; gap: .35rem; min-height: 32px; padding: .2rem .65rem; border: 1px solid var(--pmm-primary-border);
+    background: var(--pmm-primary-subtle); color: var(--pmm-text); border-radius: 999px; font-size: var(--pmm-fs-sm); }
+.pmm-filter-chip:hover, .pmm-filter-chip:focus-visible { border-color: var(--pmm-primary); color: var(--pmm-text); }
+.pmm-filter-chip i { color: var(--pmm-text-muted); }
+
+/* UX-014: a completed transaction's effect on balances, in words. */
+.pmm-effect { font-size: var(--pmm-fs-sm); color: var(--pmm-text-secondary, var(--pmm-text-muted)); background: var(--pmm-surface-sunken, #f5f6f8); border-radius: var(--pmm-radius-sm); padding: .5rem .75rem; }
+
+/* UX-005: "Start here" steps on the dashboard. */
+.pmm-steps { list-style: none; padding: 0; display: grid; gap: .5rem; }
+.pmm-steps li { display: flex; align-items: center; gap: .5rem; }
+.pmm-steps li i { color: var(--pmm-text-muted); }
+.pmm-steps li.is-done { color: var(--pmm-text-muted); text-decoration: line-through; }
+.pmm-steps li.is-done i { color: var(--pmm-success, #15803d); }
+
+/* UX-013: the (?) after a money word. */
+.pmm-term { display: inline-flex; align-items: center; margin-left: .25rem; color: var(--pmm-text-muted); cursor: help; vertical-align: middle; }
+.pmm-term i { font-size: .9em; }
+.pmm-term:hover, .pmm-term:focus-visible { color: var(--pmm-primary); }
+
+/* NEW-002: import steps. */
+.pmm-import-steps { display: flex; flex-wrap: wrap; gap: .5rem 1.25rem; list-style: none; padding: 0; counter-reset: step; font-size: var(--pmm-fs-sm); color: var(--pmm-text-muted); }
+.pmm-import-steps li { counter-increment: step; display: flex; align-items: center; gap: .4rem; }
+.pmm-import-steps li::before { content: counter(step); display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; border: 1px solid var(--pmm-border); font-weight: var(--pmm-fw-semibold); }
+.pmm-import-steps li.is-current { color: var(--pmm-text); font-weight: var(--pmm-fw-semibold); }
+.pmm-import-steps li.is-current::before { background: var(--pmm-primary); border-color: var(--pmm-primary); color: #fff; }
+.pmm-import-steps li.is-done::before { content: "✓"; background: var(--pmm-primary-subtle); border-color: var(--pmm-primary-border); color: var(--pmm-primary); }

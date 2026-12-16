@@ -28,6 +28,8 @@ use App\Http\Controllers\Workspace\SearchController;
 use App\Http\Controllers\Workspace\SimulatorController;
 use App\Http\Controllers\Workspace\SnapshotsController;
 use App\Http\Controllers\Workspace\SubscriptionsController;
+use App\Http\Controllers\Workspace\TagsController;
+use App\Http\Controllers\Workspace\TransactionImportController;
 use App\Http\Controllers\Workspace\TransactionsController;
 use Illuminate\Support\Facades\Route;
 
@@ -92,7 +94,26 @@ $module('cards', 'cards', CardsController::class, 'cards', 'reference', $referen
 $module('contacts', 'contacts', ContactsController::class, 'contacts', 'reference', $reference, show: false);
 $module('categories', 'categories', CategoriesController::class, 'categories', 'id', $ulid, show: false);
 Route::post('/categories/{id}/archive', [CategoriesController::class, 'archive'])->middleware('permission:categories.edit')->name('categories.archive')->where('id', $ulid);
+// Product review MIS-001: tags (labels on transactions and notes) use the categories.* keys ("Categories and tags").
+Route::prefix('tags')->name('tags.')->controller(TagsController::class)->group(function () use ($ulid): void {
+    Route::get('/', 'index')->middleware('permission:categories.view')->name('index');
+    Route::put('/{id}', 'update')->middleware('permission:categories.edit')->where('id', $ulid)->name('update');
+    Route::delete('/{id}', 'destroy')->middleware('permission:categories.delete')->where('id', $ulid)->name('destroy');
+    Route::post('/{id}/restore', 'restore')->middleware('permission:categories.restore')->where('id', $ulid)->name('restore');
+    Route::delete('/{id}/permanent', 'forceDelete')->middleware('permission:categories.perm_delete')->where('id', $ulid)->name('force-delete');
+});
 $module('transactions', 'transactions', TransactionsController::class, 'transactions', 'reference', $reference);
+// Product review NEW-002: statement CSV import (transactions.create). Every row is confirmed by the user on the
+// review page; nothing is created automatically.
+Route::prefix('transactions/import')->name('transactions.import.')->controller(TransactionImportController::class)->middleware('permission:transactions.create')->group(function (): void {
+    Route::get('/', 'create')->name('create');
+    Route::post('/', 'upload')->middleware('throttle:20,1')->name('upload');
+    Route::get('/columns', 'map')->name('map');
+    Route::post('/columns', 'review')->name('review');
+    Route::get('/review', 'reviewPage')->name('review-page');
+    Route::post('/review', 'store')->name('store');
+    Route::post('/cancel', 'cancel')->name('cancel');
+});
 
 // Account reconciliation (Phase 7): addressed by id, as reconciliations have no display reference.
 $module('reconciliations', 'reconciliations', ReconciliationsController::class, 'reconciliation', 'id', $ulid);

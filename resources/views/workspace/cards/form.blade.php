@@ -20,7 +20,7 @@
         <x-alert tone="warning">A debit card spends from a bank account. <a href="{{ route('workspace.accounts.create') }}">Add the bank account</a> first.</x-alert>
     @endif
 
-    <form method="POST" action="{{ $editing ? route('workspace.cards.update', $card->reference) : route('workspace.cards.store') }}" novalidate>
+    <form method="POST" action="{{ $editing ? route('workspace.cards.update', $card->reference) : route('workspace.cards.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @else <input type="hidden" name="card_type" value="{{ $type }}"> @endif
         <x-section title="Card details" subtitle="Only the last 4 digits are kept, to help you recognise the card." class="mb-3">
@@ -43,7 +43,7 @@
                     <x-form.currency name="opening_outstanding" label="Opening outstanding" :value="$card ? (string) $card->opening_outstanding : '0.00'" :required="true" col="col-md-4" />
                     <x-form.input type="date" name="opening_outstanding_date" label="On date" :value="$card?->opening_outstanding_date?->format('Y-m-d') ?? \App\View\Display::today()" :required="true" col="col-md-4" />
                     <x-form.input type="number" name="statement_day" label="Statement day" :value="$card?->statement_day" min="1" max="31" col="col-md-4" help="Day of the month (1–31). Optional." />
-                    <x-form.input type="number" name="payment_due_day" label="Payment due day" :value="$card?->payment_due_day" min="1" max="31" col="col-md-4" help="Bill reminders come in a later phase." />
+                    <x-form.input type="number" name="payment_due_day" label="Payment due day" :value="$card?->payment_due_day" min="1" max="31" col="col-md-4" help="Day of the month (1–31). Used for the bill reminder and the next due date." />
                 </div>
             </x-section>
         @elseif ($type === 'prepaid')

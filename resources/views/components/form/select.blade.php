@@ -1,7 +1,7 @@
 {{--
     Select. :options is value => label, or group label => [value => label] for option groups (or pass <option>
-    elements in the slot). Add data-searchable for long
-    lists (searchable select behaviour arrives with the modules that need it).
+    elements in the slot). Lists of 9 or more options get a search box;
+    data-searchable adds it from 5 options (select.js).
 --}}
 @props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => 'Select…', 'required' => false, 'help' => null, 'id' => null, 'col' => 'mb-3', 'size' => null])
 @php

@@ -7,7 +7,7 @@
 <x-layouts.app :title="$title">
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Financial goals', 'href' => route('workspace.goals.index')], $editing ? ['label' => $goal->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])" />
 
-    <form method="POST" action="{{ $editing ? route('workspace.goals.update', $goal->reference) : route('workspace.goals.store') }}" novalidate>
+    <form method="POST" action="{{ $editing ? route('workspace.goals.update', $goal->reference) : route('workspace.goals.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @endif
         <div class="row g-3">

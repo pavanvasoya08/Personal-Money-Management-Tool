@@ -7,7 +7,7 @@
 <x-layouts.app :title="$title">
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Subscriptions', 'href' => route('workspace.subscriptions.index')], $editing ? ['label' => $subscription->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])" />
 
-    <form method="POST" action="{{ $editing ? route('workspace.subscriptions.update', $subscription->reference) : route('workspace.subscriptions.store') }}" novalidate data-obligation-form>
+    <form method="POST" action="{{ $editing ? route('workspace.subscriptions.update', $subscription->reference) : route('workspace.subscriptions.store') }}" novalidate data-warn-unsaved data-obligation-form>
         @csrf
         @if ($editing) @method('PUT') @endif
         <div class="row g-3">

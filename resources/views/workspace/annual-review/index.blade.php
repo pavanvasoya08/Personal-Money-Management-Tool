@@ -15,6 +15,7 @@
             @include('workspace.reports._export', ['module' => 'annual_review', 'report' => 'annual_review', 'params' => $params])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <x-section class="mb-3">
         <div class="d-flex flex-wrap align-items-center gap-3">

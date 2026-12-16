@@ -50,6 +50,17 @@ final class Display
         return \DateTimeImmutable::createFromFormat('!Y-m-d', $day)->format($format);
     }
 
+    /** The month of a UTC moment in the signed-in user's timezone, e.g. "May 2026" (UX-014). */
+    public static function monthYear(DateTimeInterface|string|null $utc): string
+    {
+        if ($utc === null || $utc === '') {
+            return '—';
+        }
+        [$tz] = self::prefs();
+
+        return UserTime::toLocal($utc, $tz)->format('F Y');
+    }
+
     /** Today's date (Y-m-d) in the signed-in user's timezone, for date field defaults. */
     public static function today(): string
     {

@@ -10,6 +10,8 @@
  * option (or filters, when the list has a search box). Opt out with data-native on a select.
  */
 const SEARCH_FROM = 9;
+// data-searchable (UX-004): lists people pick from often (category, account or card, payee) search from 5.
+const SEARCH_FROM_SEARCHABLE = 5;
 const states = new WeakMap();
 let open = null;
 let uid = 0;
@@ -120,7 +122,7 @@ function show(state) {
     state.panel = panel;
 
     const visible = [...state.select.options].filter((o) => !o.hidden && !o.parentElement.hidden);
-    if (visible.length >= SEARCH_FROM) {
+    if (visible.length >= ('searchable' in state.select.dataset ? SEARCH_FROM_SEARCHABLE : SEARCH_FROM)) {
         const search = document.createElement('input');
         search.type = 'search';
         search.className = 'form-control pmm-select-search';

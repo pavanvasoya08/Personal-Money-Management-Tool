@@ -3,6 +3,7 @@
 namespace App\Services\Finance;
 
 use App\Models\User;
+use App\Services\Obligations\Clock;
 use App\Support\Money;
 use App\Support\UserTime;
 use DateTimeImmutable;
@@ -77,6 +78,6 @@ final class PeriodTotals
 
     private function timezone(User $user): string
     {
-        return (string) (DB::table('user_settings')->where('user_id', $user->getKey())->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $user->getKey());
     }
 }

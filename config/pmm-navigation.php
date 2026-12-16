@@ -9,6 +9,7 @@
 return [
 
     'personal' => [
+        // UX-009 (owner-approved product review): everyday money first, bills together, setup last.
         ['label' => 'Overview', 'items' => [
             ['label' => 'Dashboard', 'icon' => 'icon-layout-dashboard', 'route' => 'workspace.dashboard', 'permission' => 'dashboard.view'],
             ['label' => 'Financial calendar', 'icon' => 'icon-calendar', 'route' => 'workspace.calendar', 'permission' => 'calendar.view'],
@@ -17,35 +18,41 @@ return [
             ['label' => 'Transactions', 'icon' => 'icon-arrow-left-right', 'route' => 'workspace.transactions.index', 'permission' => 'transactions.view'],
             ['label' => 'Accounts', 'icon' => 'icon-landmark', 'route' => 'workspace.accounts.index', 'permission' => 'accounts.view'],
             ['label' => 'Cards', 'icon' => 'icon-credit-card', 'route' => 'workspace.cards.index', 'permission' => 'cards.view'],
-            ['label' => 'Payees and payers', 'icon' => 'icon-contact', 'route' => 'workspace.contacts.index', 'permission' => 'contacts.view'],
-            ['label' => 'Categories and tags', 'icon' => 'icon-tags', 'route' => 'workspace.categories.index', 'permission' => 'categories.view'],
+            ['label' => 'Reconciliation', 'icon' => 'icon-square-check', 'route' => 'workspace.reconciliations.index', 'permission' => 'reconciliation.view'],
+        ]],
+        ['label' => 'Bills and repayments', 'items' => [
+            ['label' => 'Subscriptions', 'icon' => 'icon-tv', 'route' => 'workspace.subscriptions.index', 'permission' => 'subscriptions.view'],
+            ['label' => 'EMI', 'icon' => 'icon-hand-coins', 'route' => 'workspace.emi.index', 'permission' => 'emi.view'],
             ['label' => 'Recurring', 'icon' => 'icon-repeat', 'route' => 'workspace.recurring.index', 'permission' => 'recurring.view'],
+            ['label' => 'Lending and borrowing', 'icon' => 'icon-users', 'route' => 'workspace.loans.index', 'permission' => 'loans.view'],
+            ['label' => 'Reminders', 'icon' => 'icon-bell', 'route' => 'workspace.reminders.index', 'permission' => 'reminders.view'],
         ]],
         ['label' => 'Planning', 'items' => [
             ['label' => 'Budgets', 'icon' => 'icon-chart-pie', 'route' => 'workspace.budgets.index', 'permission' => 'budgets.view'],
             ['label' => 'Financial goals', 'icon' => 'icon-trophy', 'route' => 'workspace.goals.index', 'permission' => 'goals.view'],
             ['label' => 'Net worth', 'icon' => 'icon-trending-up', 'route' => 'workspace.net-worth', 'permission' => 'net_worth.view'],
-        ]],
-        ['label' => 'Obligations', 'items' => [
-            ['label' => 'Lending and borrowing', 'icon' => 'icon-users', 'route' => 'workspace.loans.index', 'permission' => 'loans.view'],
-            ['label' => 'EMI', 'icon' => 'icon-hand-coins', 'route' => 'workspace.emi.index', 'permission' => 'emi.view'],
-            ['label' => 'Subscriptions', 'icon' => 'icon-tv', 'route' => 'workspace.subscriptions.index', 'permission' => 'subscriptions.view'],
-            ['label' => 'Reminders', 'icon' => 'icon-bell', 'route' => 'workspace.reminders.index', 'permission' => 'reminders.view'],
-        ]],
-        ['label' => 'Insights', 'items' => [
-            ['label' => 'Financial snapshots', 'icon' => 'icon-camera', 'route' => 'workspace.snapshots.index', 'permission' => 'snapshots.view'],
-            ['label' => 'Smart reports', 'icon' => 'icon-file-chart-column', 'route' => 'workspace.reports', 'permission' => 'reports.view'],
-            ['label' => 'Expense analytics', 'icon' => 'icon-chart-column', 'route' => 'workspace.analytics', 'permission' => 'analytics.view'],
-            ['label' => 'Month-to-month', 'icon' => 'icon-columns-2', 'route' => 'workspace.month-comparison', 'permission' => 'month_comparison.view'],
-            ['label' => 'Annual review', 'icon' => 'icon-calendar-range', 'route' => 'workspace.annual-review', 'permission' => 'annual_review.view'],
-            ['label' => 'My exports', 'icon' => 'icon-download', 'route' => 'workspace.exports.index', 'permission' => null],
             ['label' => 'What If simulator', 'icon' => 'icon-sliders-horizontal', 'route' => 'workspace.simulator.index', 'permission' => 'simulator.view'],
         ]],
+        // SIM-001: one "Reports" entry; its pages share a tab strip (workspace.reports._hub). [route, permission, tab label]
+        ['label' => 'Reports', 'items' => [
+            ['label' => 'Reports', 'icon' => 'icon-file-chart-column', 'route' => 'workspace.reports', 'permission' => null, 'hub' => [
+                ['workspace.reports', 'reports.view', 'Smart reports'],
+                ['workspace.analytics', 'analytics.view', 'Expense analytics'],
+                ['workspace.month-comparison', 'month_comparison.view', 'Month-to-month'],
+                ['workspace.annual-review', 'annual_review.view', 'Annual review'],
+                ['workspace.snapshots.index', 'snapshots.view', 'Snapshots'],
+            ]],
+            ['label' => 'My exports', 'icon' => 'icon-download', 'route' => 'workspace.exports.index', 'permission' => null],
+        ]],
         ['label' => 'Records', 'items' => [
-            ['label' => 'Reconciliation', 'icon' => 'icon-square-check', 'route' => 'workspace.reconciliations.index', 'permission' => 'reconciliation.view'],
             ['label' => 'Notes', 'icon' => 'icon-notebook-text', 'route' => 'workspace.notes.index', 'permission' => 'notes.view'],
             ['label' => 'Documents', 'icon' => 'icon-paperclip', 'route' => 'workspace.documents.index', 'permission' => 'documents.view'],
             ['label' => 'Recycle Bin', 'icon' => 'icon-trash-2', 'route' => 'workspace.recycle-bin', 'permission' => 'recycle_bin.view'],
+        ]],
+        ['label' => 'Setup', 'items' => [
+            ['label' => 'Categories', 'icon' => 'icon-folder-tree', 'route' => 'workspace.categories.index', 'permission' => 'categories.view'],
+            ['label' => 'Tags', 'icon' => 'icon-tags', 'route' => 'workspace.tags.index', 'permission' => 'categories.view'],
+            ['label' => 'Payees and payers', 'icon' => 'icon-contact', 'route' => 'workspace.contacts.index', 'permission' => 'contacts.view'],
         ]],
         ['label' => 'Support', 'items' => [
             ['label' => 'Help & Guides', 'icon' => 'icon-circle-help', 'route' => 'help.index', 'permission' => 'help.view'],

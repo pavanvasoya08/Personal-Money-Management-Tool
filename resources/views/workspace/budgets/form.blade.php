@@ -17,7 +17,7 @@
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Budgets', 'href' => route('workspace.budgets.index')], $editing ? ['label' => $budget->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])"
         subtitle="Limits only — spending is always worked out from your transactions." />
 
-    <form method="POST" action="{{ $editing ? route('workspace.budgets.update', $budget->reference) : route('workspace.budgets.store') }}" novalidate data-budget-form>
+    <form method="POST" action="{{ $editing ? route('workspace.budgets.update', $budget->reference) : route('workspace.budgets.store') }}" novalidate data-warn-unsaved data-budget-form>
         @csrf
         @if ($editing) @method('PUT') @endif
         <div class="row g-3">

@@ -1,5 +1,5 @@
 {{-- Top header: sidebar toggle, optional global search (own records only), actions slot, notifications, help, account menu. --}}
-@props(['account' => null, 'search' => null, 'help' => null])
+@props(['account' => null, 'search' => null, 'help' => null, 'quickAdd' => false])
 <header class="pmm-header">
     <button class="btn btn-plain btn-icon" type="button" data-toggle-sidebar aria-controls="pmm-sidebar" aria-expanded="true" aria-label="Toggle navigation">
         <i class="icon-menu fs-4" aria-hidden="true"></i>
@@ -13,9 +13,22 @@
     @endif
     <div class="ms-auto d-flex align-items-center gap-1">
         @if ($search)
-            <a href="{{ $search }}" class="btn btn-plain btn-icon d-lg-none" aria-label="Search"><i class="icon-search fs-5" aria-hidden="true"></i></a>
+            <a href="{{ $search }}" class="btn btn-plain btn-icon d-md-none" aria-label="Search"><i class="icon-search fs-5" aria-hidden="true"></i></a>
         @endif
         {{ $slot }}
+        {{-- UX-003: record income, an expense or a transfer from any page (personal workspace, transactions.create). --}}
+        @if ($quickAdd && auth()->user()?->can('transactions.create') && Route::has('workspace.transactions.create'))
+            <div class="dropdown">
+                <button type="button" class="btn btn-primary pmm-quick-add" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Add a transaction">
+                    <i class="icon-plus" aria-hidden="true"></i><span class="d-none d-sm-inline">Add</span>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" href="{{ route('workspace.transactions.create', ['type' => 'expense']) }}"><i class="icon-trending-down me-2" aria-hidden="true"></i>Expense</a></li>
+                    <li><a class="dropdown-item" href="{{ route('workspace.transactions.create', ['type' => 'income']) }}"><i class="icon-trending-up me-2" aria-hidden="true"></i>Income</a></li>
+                    <li><a class="dropdown-item" href="{{ route('workspace.transactions.create', ['type' => 'transfer']) }}"><i class="icon-arrow-left-right me-2" aria-hidden="true"></i>Transfer</a></li>
+                </ul>
+            </div>
+        @endif
         @if ($account)
             <x-layout.notifications :count="$account['unread_notifications'] ?? 0" :href="$account['notifications_url'] ?? null" />
         @endif

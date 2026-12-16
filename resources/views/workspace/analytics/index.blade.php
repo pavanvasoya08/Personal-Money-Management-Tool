@@ -9,6 +9,7 @@
             @include('workspace.reports._export', ['module' => 'analytics', 'report' => 'expense_analytics', 'params' => $period->parameters()])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <x-section class="mb-3">@include('workspace.reports._period', ['period' => $period, 'route' => 'workspace.analytics'])</x-section>
 

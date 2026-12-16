@@ -17,7 +17,34 @@ export function formatInr(raw) {
     return `${negative ? '-' : ''}${grouped}.${paise.padEnd(2, '0')}`;
 }
 
+/*
+ * UX-012: a form marked data-warn-unsaved asks before the page is left with changes that were not saved
+ * (closing the tab, a link, Back). Submitting the form, or the user's own edits being undone, lifts it.
+ */
+function initUnsavedWarning(root) {
+    const dirty = new Set();
+    const snapshot = (form) => new URLSearchParams(new FormData(form)).toString();
+    const initial = new WeakMap();
+    root.querySelectorAll('form[data-warn-unsaved]').forEach((form) => {
+        // Taken after the other form scripts (type switch, splits, selects) have set the form up.
+        setTimeout(() => initial.set(form, snapshot(form)), 0);
+        const check = () => (!initial.has(form) || snapshot(form) === initial.get(form) ? dirty.delete(form) : dirty.add(form));
+        form.addEventListener('input', check);
+        form.addEventListener('change', check);
+        form.addEventListener('submit', () => dirty.delete(form));
+    });
+    if (root.querySelector('form[data-warn-unsaved]')) {
+        window.addEventListener('beforeunload', (event) => {
+            if (dirty.size > 0) {
+                event.preventDefault();
+                event.returnValue = '';
+            }
+        });
+    }
+}
+
 export function initForms(root) {
+    initUnsavedWarning(root);
     // A file or select that submits its own form as soon as it changes (e.g. the profile photo picker).
     root.addEventListener('change', (event) => {
         if (event.target.matches?.('[data-submit-on-change]')) {

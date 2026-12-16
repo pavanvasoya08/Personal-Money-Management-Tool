@@ -13,7 +13,7 @@
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Lending and borrowing', 'href' => route('workspace.loans.index')], $editing ? ['label' => $loan->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])"
         subtitle="The money that changes hands is recorded as a transaction, but it is never income or expense." />
 
-    <form method="POST" action="{{ $editing ? route('workspace.loans.update', $loan->reference) : route('workspace.loans.store') }}" novalidate data-obligation-form>
+    <form method="POST" action="{{ $editing ? route('workspace.loans.update', $loan->reference) : route('workspace.loans.store') }}" novalidate data-warn-unsaved data-obligation-form>
         @csrf
         @if ($editing) @method('PUT') @endif
         @include('workspace._duplicate-warning', ['cancel' => $cancel])

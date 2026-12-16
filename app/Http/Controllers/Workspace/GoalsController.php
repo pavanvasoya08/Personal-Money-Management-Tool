@@ -7,6 +7,7 @@ use App\Http\Controllers\Workspace\Concerns\HandlesFinanceRecords;
 use App\Models\Account;
 use App\Models\Goal;
 use App\Models\GoalContribution;
+use App\Services\Obligations\Clock;
 use App\Services\Planning\GoalManager;
 use App\Support\MoneyInput;
 use App\Support\UserTime;
@@ -47,7 +48,7 @@ class GoalsController extends Controller
             ->orderByDesc('occurred_at')->orderByDesc('id')->get();
         $transfers = DB::table('transactions')->where('user_id', $user->getKey())->whereIn('id', $entries->pluck('transaction_id')->filter())
             ->pluck('reference', 'id');
-        $tz = (string) (DB::table('user_settings')->where('user_id', $user->getKey())->value('timezone') ?: config('pmm.default_user_timezone'));
+        $tz = Clock::timezone((string) $user->getKey());
 
         return view('workspace.goals.show', [
             'goal' => $goal,

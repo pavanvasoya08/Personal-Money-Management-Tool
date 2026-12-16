@@ -15,6 +15,7 @@
             @include('workspace.reports._export', ['module' => 'snapshots', 'report' => 'financial_snapshot', 'params' => ['month' => $month]])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <x-section class="mb-3">
         <div class="d-flex flex-wrap align-items-end justify-content-between gap-3">

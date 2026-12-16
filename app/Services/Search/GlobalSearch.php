@@ -39,6 +39,7 @@ final class GlobalSearch
         'notes' => ['Notes', 'notes', 'notes', ['reference', 'title', 'body_text'], 'r.title', 'workspace.notes.show', 'reference'],
         'documents' => ['Documents', 'documents', 'attachments', ['reference', 'title', 'original_filename'], 'r.title', 'workspace.documents.show', 'reference'],
         'reminders' => ['Reminders', 'reminders', 'reminders', ['reference', 'title'], 'r.title', 'workspace.reminders.index', null],
+        'tags' => ['Tags', 'categories', 'tags', ['name'], 'r.name', 'workspace.tags.index', null],
     ];
 
     public function __construct(private readonly HelpLibrary $help) {}
@@ -106,7 +107,7 @@ final class GlobalSearch
     private function moreUrl(string $module, string $term): ?string
     {
         $routes = ['transactions' => 'workspace.transactions.index', 'contacts' => 'workspace.contacts.index', 'categories' => 'workspace.categories.index',
-            'notes' => 'workspace.notes.index', 'documents' => 'workspace.documents.index', 'reminders' => 'workspace.reminders.index',
+            'notes' => 'workspace.notes.index', 'documents' => 'workspace.documents.index', 'reminders' => 'workspace.reminders.index', 'tags' => 'workspace.tags.index',
             'accounts' => 'workspace.accounts.index', 'cards' => 'workspace.cards.index'];
 
         return isset($routes[$module]) ? route($routes[$module], ['q' => $term] + ($module === 'documents' ? ['show' => 'all'] : [])) : null;

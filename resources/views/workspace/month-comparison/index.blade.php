@@ -15,6 +15,7 @@
             @include('workspace.reports._export', ['module' => 'month_comparison', 'report' => 'month_comparison', 'params' => $params])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <x-section class="mb-3">
         <form method="GET" action="{{ route('workspace.month-comparison') }}" class="d-flex flex-wrap align-items-end gap-2">

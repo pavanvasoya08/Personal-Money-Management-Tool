@@ -22,6 +22,21 @@ final class Navigation
             foreach (config("pmm-navigation.{$workspace}", []) as $section) {
                 $items = [];
                 foreach ($section['items'] as $item) {
+                    // A hub (SIM-001): one sidebar entry for several pages; it opens the first page the user may see
+                    // and stays active on all of them. Each page still checks its own permission.
+                    if (isset($item['hub'])) {
+                        $pages = array_values(array_filter($item['hub'], fn ($page) => Route::has($page[0]) && ($page[1] === null || Gate::forUser($user)->allows($page[1]))));
+                        if ($pages === []) {
+                            continue;
+                        }
+                        $items[] = [
+                            'label' => $item['label'], 'icon' => $item['icon'], 'href' => route($pages[0][0]),
+                            'active' => collect($pages)->contains(fn ($page) => request()->routeIs($page[0], preg_replace('/\.(index|edit)$/', '', $page[0]).'.*')),
+                            'badge' => null,
+                        ];
+
+                        continue;
+                    }
                     if (! Route::has($item['route']) || ($item['permission'] !== null && ! Gate::forUser($user)->allows($item['permission']))) {
                         continue;
                     }
@@ -52,6 +67,27 @@ final class Navigation
             'search' => $workspace === 'personal' && $user !== null && Gate::forUser($user)->allows('search.view') ? self::routeOrNull('workspace.search') : null,
             'help' => self::routeOrNull('help.index'),
         ];
+    }
+
+    /**
+     * The pages of a hub the user may open, for its tab strip: list of [label, route name, active].
+     *
+     * @return list<array{0: string, 1: string, 2: bool}>
+     */
+    public static function hub(?User $user, string $label): array
+    {
+        foreach (config('pmm-navigation.personal', []) as $section) {
+            foreach ($section['items'] as $item) {
+                if (($item['label'] ?? null) === $label && isset($item['hub']) && $user !== null) {
+                    return array_values(array_map(
+                        fn ($page) => [$page[2], $page[0], request()->routeIs($page[0], preg_replace('/\.(index|edit)$/', '', $page[0]).'.*')],
+                        array_filter($item['hub'], fn ($page) => Route::has($page[0]) && ($page[1] === null || Gate::forUser($user)->allows($page[1]))),
+                    ));
+                }
+            }
+        }
+
+        return [];
     }
 
     private static function routeOrNull(string $name): ?string

@@ -2,7 +2,7 @@
 @php $editing = $note !== null; $title = $editing ? 'Edit note' : 'Add note'; @endphp
 <x-layouts.app :title="$title">
     <x-page-header :title="$title" :breadcrumbs="[['label' => 'Notes', 'href' => route('workspace.notes.index')], ['label' => $editing ? $note->reference : 'New']]" />
-    <form method="POST" action="{{ $editing ? route('workspace.notes.update', $note->reference) : route('workspace.notes.store') }}" novalidate>
+    <form method="POST" action="{{ $editing ? route('workspace.notes.update', $note->reference) : route('workspace.notes.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @endif
         @if ($link)<input type="hidden" name="link" value="{{ $link }}">@endif

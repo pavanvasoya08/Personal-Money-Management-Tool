@@ -35,7 +35,7 @@ return [
 
     // Browser UI colour for the PWA manifest and <meta name="theme-color">; mirrors --pmm-primary in
     // resources/css/tokens.css (the only place colours are defined for the interface itself).
-    'theme_color' => '#2a85ff',
+    'theme_color' => '#1a66d1',
 
     'date_format' => 'd M Y',
     'time_format' => 'h:i A',

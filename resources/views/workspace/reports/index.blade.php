@@ -15,6 +15,7 @@
             @include('workspace.reports._export', ['module' => 'reports', 'report' => $kind === 'summary' ? 'smart_report_summary' : 'smart_report_statement', 'params' => $params])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <ul class="nav nav-tabs">
         @foreach (\App\Services\Reporting\SmartReport::KINDS as $key => $label)

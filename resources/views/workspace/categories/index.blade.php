@@ -1,6 +1,6 @@
 {{--
     Income and expense categories with one level of subcategories. System categories (lock badge) are used by
-    the calculation rules: they can be renamed, never archived or deleted. Tags arrive in a later phase.
+    the calculation rules: they can be renamed, never archived or deleted. Tags have their own page (Tags).
 --}}
 <x-layouts.app title="Categories">
     <x-page-header title="Categories" subtitle="Group your income and expenses. Archive a category to hide it from new entries while keeping it on old ones.">

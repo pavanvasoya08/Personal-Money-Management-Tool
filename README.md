@@ -8,6 +8,99 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
+## Product review improvements — awaiting local runtime verification
+
+The owner approved every recommendation of the product review (16 Dec 2026). This work is on branch `product-review`, which was created from `phase-15` because it builds on Global Search, the Transactions export and the PWA. Its PR goes to `development` after PR #17.
+
+**Fixes and accessibility**
+
+- **UX-001:** the Type filter now shows "Loan / EMI out" and "Loan / EMI in" instead of the raw values.
+- **PEN-002:** removed the old "Attachments arrive in a later phase" and "Bill reminders come in a later phase" texts.
+- **ACC-001:** focus is now a 2px outline, clearly visible for keyboard users.
+- **ACC-002:** the primary colour is darker (`#1a66d1`, 5.4:1 with white text; the old colour was 3.6:1).
+- **ACC-004:** text sizes went up by one step: body 15px, tables 14px, captions 13px.
+- **UX-010:** the search box and the search icon no longer both appear on tablets.
+- **ACC-003:** needed no change; the sidebar already set `aria-current`.
+
+**Daily use**
+
+- **UX-002:** "Pay bill" and "Load card" open the transfer with the card already chosen.
+- **UX-003:** a **+ Add** menu (Expense, Income, Transfer) in the header of every page.
+- **UX-004:** the transaction form's account, category, payee and method lists get a search box from 5 options. Lists of 9 or more already had one.
+- **UX-007:** the dashboard's "to confirm", "to pay", "due" and "overdue" badges open their lists.
+- **UX-008:** active filters show as removable chips on Transactions (reusable `<x-table.active-filters>`).
+- **UX-012:** a warning before leaving the account, card, transaction, budget, goal, loan, EMI, subscription, recurring and note forms with unsaved changes.
+- **UX-014:** a completed transaction's page says what it did, for example "Took ₹500.00 out of HDFC. It counts as an expense for May 2026."
+- **MOB-001:** needed no change; the Save bar was already sticky.
+
+**Dashboard, navigation and Help**
+
+- **UX-005:** a **Start here** card until an account and a first transaction exist. Nothing is stored; it is worked out from your records.
+- **UX-006:** this month's income, expenses and savings at the top, then "Waiting and coming up", then the lifetime figures (MRD Part 13 kept).
+- **SIM-002:** the detailed position and the lifetime totals are moved lower.
+- **UX-009:** new sidebar: Overview · Money · Bills and repayments · Planning · Reports · Records · Setup · Support.
+- **SIM-001:** one **Reports** entry; its five pages (Smart reports, Expense analytics, Month-to-month, Annual review, Snapshots) share a tab strip.
+- **HELP-001:** 8 new guides (21 in all): First steps; Credit cards; Reconciliation; Net worth; Financial calendar; Search and installing the app; Password, sign-in codes and security; Glossary.
+- **HELP-002:** contextual Help links on about 45 more pages.
+- **UX-013:** a (?) with the plain meaning next to the main money terms (`<x-term>`, `App\View\Terms`).
+
+**Features**
+
+- **MIS-001, tags on transactions:**
+  - A Tags field on the transaction form; tags show on the detail page.
+  - A Tag filter (the export follows it) and a Tags column in the Transactions export.
+  - A **Tags** page under Setup: rename, Recycle Bin, restore and permanent delete.
+  - Uses the `categories.*` keys ("Categories and tags"). Tags never change balances or totals.
+  - Permanently deleting a transaction removes its tag links.
+- **UX-011:** a credit card shows its next payment due date and the days left. The optional "spent since the last statement" figure was not built: its calculation rule is not approved.
+- **NEW-001:** a "Balance after" column on Transactions. It shows only when the list is filtered to one account and sorted by date, newest first, with no other filter. It uses the same rule as the balance.
+- **NEW-002, CSV import (Transactions → Import CSV):**
+  - Steps: upload, choose columns, review, save.
+  - Every row starts unticked. A possible duplicate needs a second "Save it anyway" tick.
+  - Each row is saved through the normal transaction rules.
+  - Money into a card is not imported. The file is never stored.
+
+**Technical**
+
+- **TECH-001:** `laravel/fortify` `^1.44` and `barryvdh/laravel-dompdf` `^3.1.2`, so patch releases can install. Run `composer update --lock` once.
+- **TECH-002:** the user's timezone is read only through `Clock::timezone`.
+- **TECH-003:** measured with 20,000 transactions: about 190 ms with 5,000 matches, 3 ms for an exact reference, 20 ms with no match. No FULLTEXT change.
+- **TECH-004:** `.github/workflows/tests.yml` runs Pint, lint, build, the tests and both audits on every PR. It uses a throwaway MariaDB container and no secrets.
+
+**Not changed:** no migrations, no new permission keys, no new dependencies.
+
+**Verified in the build environment:**
+
+- `php -l` passes; 194 Blade templates compile; Pint, lint and build pass.
+- MariaDB harness 19 of 19:
+  - tags on create and update, the filter, rename, the bin, restore and permanent delete
+  - search and export with tags
+  - running balance equal to BalanceService on 30 rows
+  - the import save path, duplicates, category kind and another user's account
+- The Phase 13–15 harnesses still pass.
+- PHP checks of the CSV parser and the due-date maths.
+
+**Pending your local run:**
+
+- `php artisan test` (new: `tests/Feature/Review/ProductReviewTest.php`; `HelpCenterTest` now expects 21 guides)
+- `php artisan pmm:help-guides` (adds the 8 new guides)
+- `composer update --lock`
+
+**Checklist:**
+
+1. On any page, **+ Add** → Expense opens the form.
+2. On a card, **Pay bill**: the card is already chosen.
+3. Add tags "trip, office" to a transaction, then:
+   - open it and click a tag: the list is filtered
+   - **Setup → Tags**: rename, delete and restore
+4. Filter Transactions by one bank account: the **Balance after** column ends at the account's balance.
+5. **Import CSV** with a small bank CSV:
+   - choose the columns, tick a few rows, then save
+   - only the ticked rows are saved
+6. New user: the dashboard shows **Start here**. After an account and one transaction, it is gone.
+7. Tab through a form: the focus outline is clearly visible.
+8. **Reports** in the sidebar opens with tabs.
+
 ## Phase 15 status — awaiting local runtime verification
 
 Phase 15 is **Final Application Testing, Financial Accuracy Audit, Security Audit, Bug Fixing, Code Quality & Performance**. It also builds the three approved missing items: **PWA** (MRD Part 31), **Global Search** (MRD Part 26) and **direct export from the Transactions page**. Production deployment is not part of this phase. D-03, D-19 and OM-02 stay deferred.
@@ -87,8 +180,8 @@ npm audit
    - Try Excel and PDF.
 5. **PWA install.** Open `http://localhost:8000` in Chrome or Edge, then use **Install app** in the address bar. The app opens in its own window with the PMM icon.
 6. **Offline.** DevTools → Application → Service Workers shows `sw.js` running. Tick **Offline** and open any page: "You are offline". Untick it and **Try again**.
-7. **Cache contents.** DevTools → Application → Cache Storage → `pmm-static-v1` lists build files, icons, the manifest and `offline.html` only, with no `/my/` pages.
-8. **Update notice.** Change `VERSION` in `public/sw.js` to `pmm-static-v2` (locally only, then undo it), and reload. The notice shows; **Later** hides it, and **Reload** loads the new version.
+7. **Cache contents.** DevTools → Application → Cache Storage → `pmm-static-v2` lists build files, icons, the manifest and `offline.html` only, with no `/my/` pages.
+8. **Update notice.** Change `VERSION` in `public/sw.js` to `pmm-static-v3` (locally only, then undo it), and reload. The notice shows; **Later** hides it, and **Reload** loads the new version.
 
 ## Phase 14 status — merged into development (PR #16)
 

@@ -7,6 +7,7 @@
     <x-page-header title="Transactions" subtitle="Income, expenses, transfers and refunds. Only completed entries change balances and totals.">
         @can('transactions.create')
             <x-slot:actions>
+                <x-button :href="route('workspace.transactions.import.create')" variant="default" icon="icon-upload">Import CSV</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="icon-plus">Income</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" icon="icon-plus">Expense</x-button>
@@ -41,11 +42,11 @@
     <x-table label="Transactions" :empty="$transactions->isEmpty()">
         <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.transactions.index', 'label' => 'All transactions', 'module' => 'transactions'])</x-slot:tabs>
         <x-slot:toolbar>
-            <x-table.toolbar placeholder="Search description, notes or reference…" :keep="['sort', 'dir', 'per_page', 'view', 'holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max']">
+            <x-table.toolbar placeholder="Search description, notes or reference…" :keep="['sort', 'dir', 'per_page', 'view', 'holding', 'category', 'tag', 'contact', 'method', 'from', 'to', 'min', 'max']">
                 <select name="type" class="form-select w-auto" aria-label="Type" data-auto-submit>
                     <option value="">Type: All</option>
                     @foreach (\App\Services\Finance\TransactionTypeRules::LIST_TYPES as $type)
-                        <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ ucfirst($type) }}</option>
+                        <option value="{{ $type }}" @selected($filters['type'] === $type)>{{ \App\Enums\TransactionType::from($type)->label() }}</option>
                     @endforeach
                 </select>
                 <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
@@ -56,13 +57,32 @@
                 </select>
                 <button type="button" class="btn btn-default" data-bs-toggle="offcanvas" data-bs-target="#txn-filters">
                     <i class="icon-sliders-horizontal" aria-hidden="true"></i><span>More filters</span>
-                    @php $more = count(array_filter(\Illuminate\Support\Arr::only($filters, ['holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max']))); @endphp
+                    @php $more = count(array_filter(\Illuminate\Support\Arr::only($filters, ['holding', 'category', 'tag', 'contact', 'method', 'from', 'to', 'min', 'max']))); @endphp
                     @if ($more)<span class="badge text-bg-primary ms-1">{{ $more }}</span>@endif
                 </button>
                 @if ($activeFilters)
                     <a class="btn btn-plain" href="{{ route('workspace.transactions.index', $bin ? ['view' => 'deleted'] : []) }}">Clear</a>
                 @endif
             </x-table.toolbar>
+            @php
+                $holdingLabel = collect($holdingOptions)->flatten(1)->firstWhere('value', $filters['holding'])['label'] ?? null;
+                $categoryLabel = collect($categoryOptions)->firstWhere('value', $filters['category'])['label'] ?? null;
+                $money = fn ($v) => $v !== null ? \App\Support\Money::format($v) : null;
+            @endphp
+            <x-table.active-filters :chips="[
+                ['q', 'Search', $filters['q']],
+                ['type', 'Type', $filters['type'] ? \App\Enums\TransactionType::from($filters['type'])->label() : null],
+                ['status', 'Status', $filters['status'] ? ucfirst($filters['status']) : null],
+                ['holding', 'Account or card', $holdingLabel],
+                ['category', 'Category', $categoryLabel ? trim(str_replace('—', '', $categoryLabel)) : null],
+                ['tag', 'Tag', $filters['tag']],
+                ['contact', 'Payee or payer', $contactOptions[$filters['contact']] ?? null],
+                ['method', 'Method', $methodOptions[$filters['method']] ?? null],
+                ['from', 'From', $filters['from'] ? \App\View\Display::calendarDate($filters['from']) : null],
+                ['to', 'To', $filters['to'] ? \App\View\Display::calendarDate($filters['to']) : null],
+                ['min', 'Amount from', $money($filters['min'])],
+                ['max', 'Amount to', $money($filters['max'])],
+            ]" />
             @unless ($bin)
                 {{-- Phase 15: direct export of exactly what this list shows (its filters), CSV / Excel / PDF. --}}
                 @include('workspace.reports._export', ['module' => 'transactions', 'report' => 'transactions', 'params' => array_filter($filters, fn ($v) => $v !== null && $v !== '')])
@@ -76,10 +96,11 @@
             <th scope="col">Type</th>
             <th scope="col">Status</th>
             <x-table.sort column="amount" align="end">Amount</x-table.sort>
+            @if ($running !== null)<th scope="col" class="text-end">Balance after <x-term name="current_balance" /></th>@endif
             <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
         </x-slot:head>
         @foreach ($transactions as $transaction)
-            @include('workspace.transactions._row', ['transaction' => $transaction])
+            @include('workspace.transactions._row', ['transaction' => $transaction, 'balanceAfter' => $running[$transaction->id] ?? null, 'showBalance' => $running !== null])
         @endforeach
         <x-slot:emptyState>
             @if ($activeFilters)
@@ -125,6 +146,9 @@
                         </optgroup>
                     @endforeach
                 </x-form.select>
+                @if ($tagOptions !== [])
+                    <x-form.select name="tag" label="Tag" :options="$tagOptions" :value="$filters['tag']" placeholder="Any" />
+                @endif
                 <x-form.select name="contact" label="Payee or payer" :options="$contactOptions" :value="$filters['contact']" placeholder="Any" />
                 <x-form.select name="method" label="Payment method" :options="$methodOptions" :value="$filters['method']" placeholder="Any" />
                 <div class="row g-2">
