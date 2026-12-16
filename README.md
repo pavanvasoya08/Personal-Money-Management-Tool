@@ -8,7 +8,89 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 14 status — awaiting local runtime verification
+## Phase 15 status — awaiting local runtime verification
+
+Phase 15 is **Final Application Testing, Financial Accuracy Audit, Security Audit, Bug Fixing, Code Quality & Performance**. It also builds the three approved missing items: **PWA** (MRD Part 31), **Global Search** (MRD Part 26) and **direct export from the Transactions page**. Production deployment is not part of this phase. D-03, D-19 and OM-02 stay deferred.
+
+**Added:**
+
+- **Security headers** (`App\Http\Middleware\PrivateResponses`, on every web response):
+  - Pages of a signed-in user are sent with `Cache-Control: no-store`. After you sign out, the Back button cannot show a financial page again. File downloads keep their own headers.
+  - Signing out sends `Clear-Site-Data: "cache", "storage"`, which empties the browser's copy of this site, including the PWA cache and browser storage (for example the remembered sidebar state).
+  - `X-Frame-Options: SAMEORIGIN`, `X-Content-Type-Options: nosniff` and `Referrer-Policy: same-origin`.
+- **Global Search** (`/my/search`, `search.view`; the header search box):
+  - Searches your own records that are not deleted: transactions, accounts, cards, payees, categories, lending and borrowing, EMI plans, subscriptions, recurring rules, budgets, goals, notes, documents and reminders.
+  - It also searches the Help guides you may read.
+  - Each module is searched only if you hold its view key. Matches are counted per module, with the first five shown and a "See all" link.
+  - A full reference (for example `TXN-000012`) finds exactly that record.
+  - Records in the Recycle Bin and other users' records are never searched, Super Admin included.
+  - Limited to 60 searches a minute.
+- **Transactions export:** the Transactions list has an **Export** control (CSV, Excel or PDF, `transactions.export`).
+  - The file holds exactly the rows the list shows with its current filters (search, type, status, account or card, category, payee, method, dates, amounts), newest first.
+  - It also has totals of completed transactions by type.
+  - The list and the export share one filter service (`App\Services\Finance\TransactionFilters`). Only checked filter values are stored with the export, never ids from the browser beyond your own records.
+- **PWA** (MRD Part 31):
+  - `public/sw.js` caches only static files: build assets, icons, the manifest and `offline.html`.
+  - Pages, forms, exports, downloads and previews always go to the network and are never stored on the device.
+  - Without a connection, a static "You are offline" page is shown. Nothing is queued or synced offline. There are no push notifications.
+  - When a new version is installed, a small notice offers **Reload** or **Later**. Nothing reloads by itself.
+  - The manifest gains an `id` and a 180×180 Apple touch icon.
+  - The browser registers the service worker only over HTTPS or on `localhost`/`127.0.0.1`.
+- **Regression tests:** `tests/Feature/Regression/FinancialScenariosTest.php`, scenarios A–T. They cover:
+  - balances, pending, failed and cancelled entries, and edits
+  - Recycle Bin delete and restore
+  - credit card spend and payment, card refunds, splits, refunds by month and the refund limit
+  - transfers, the timezone month boundary and net worth
+  - the export matching the list and the totals, export parameter filtering and ownership
+  - Global Search scope, exact decimals, other users' transactions (404), and the security headers
+- `npm run lint` now also checks `public/sw.js`.
+
+**No migrations, no permission-key changes and no new dependencies.**
+
+**Audit findings:**
+
+- Raw HTML output is only the purified note and Help bodies.
+- Raw SQL uses internal constants only, sort keys are whitelisted, and no mass assignment from request data was found.
+- `npm audit` reports 1 low advisory: Quill 2.0.3, XSS through its HTML export. The app does not use that export, and saved HTML is cleaned by HTMLPurifier on the server.
+
+**Verified in the build environment:**
+
+- `php -l` passes; all 186 Blade templates compile; `pint --test`, `npm run lint` and `npm run build` pass.
+- MariaDB harness, 14 of 14: search scope (own rows only; deleted and other users' rows hidden, including by exact reference), the permission gate, LIKE wildcards escaped, filter normalisation and the date range, export parameter whitelisting, and export rows and totals.
+- Headless Chrome against a mock server: the service worker caches only static files; a no-store private page is never cached; the offline page appears without a connection; the update notice appears and **Reload** switches to the new cache and removes the old one.
+
+**Pending your local run:** `php artisan test` (new: `FinancialScenariosTest`), then the checklist below. Not measured here: real page timings, and real browsers on phones.
+
+## Update a Phase 14 install to Phase 15 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-15, pull. Then in the repository folder:
+npm run build
+php artisan optimize:clear
+php artisan test
+vendor\bin\pint --test
+composer audit
+npm audit
+```
+
+## Phase 15 manual testing checklist
+
+1. **Back after sign-out.** Open a few pages, sign out, then press Back. You get the sign-in page, not your data.
+2. **Headers.** In DevTools → Network, any `/my/...` page shows `Cache-Control: no-store, private, max-age=0`. The logout request shows `Clear-Site-Data`.
+3. **Global Search.** Type a payee, an account name or a description in the header box:
+   - Results are grouped by module, and each item opens the record.
+   - A full reference such as `TXN-000005` finds exactly that record.
+   - A deleted record does not appear.
+   - Signed in as another user, none of the first user's results appear.
+4. **Transactions export.** On Transactions, filter by type Expense and a month, then **Export → CSV**:
+   - Under Exports, download the file. It has the same rows as the list, plus totals by type.
+   - Try Excel and PDF.
+5. **PWA install.** Open `http://localhost:8000` in Chrome or Edge, then use **Install app** in the address bar. The app opens in its own window with the PMM icon.
+6. **Offline.** DevTools → Application → Service Workers shows `sw.js` running. Tick **Offline** and open any page: "You are offline". Untick it and **Try again**.
+7. **Cache contents.** DevTools → Application → Cache Storage → `pmm-static-v1` lists build files, icons, the manifest and `offline.html` only, with no `/my/` pages.
+8. **Update notice.** Change `VERSION` in `public/sw.js` to `pmm-static-v2` (locally only, then undo it), and reload. The notice shows; **Later** hides it, and **Reload** loads the new version.
+
+## Phase 14 status — merged into development (PR #16)
 
 Phase 14 follows the approved roadmap (MRD Part 34): **Activity Logs, Recycle Bin & Data Integrity**. The Phase 14 prompt itself says to follow the roadmap where they differ. Its Help Center part was built in Phase 13. PWA is Phase 15 in the roadmap. Settings and preferences already exist and were not rebuilt.
 

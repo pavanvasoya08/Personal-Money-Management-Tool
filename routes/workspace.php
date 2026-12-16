@@ -24,6 +24,7 @@ use App\Http\Controllers\Workspace\RecurringController;
 use App\Http\Controllers\Workspace\RecycleBinController;
 use App\Http\Controllers\Workspace\RemindersController;
 use App\Http\Controllers\Workspace\ReportsController;
+use App\Http\Controllers\Workspace\SearchController;
 use App\Http\Controllers\Workspace\SimulatorController;
 use App\Http\Controllers\Workspace\SnapshotsController;
 use App\Http\Controllers\Workspace\SubscriptionsController;
@@ -40,6 +41,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::get('/dashboard', DashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
 Route::get('/net-worth', NetWorthController::class)->middleware('permission:net_worth.view')->name('net-worth');
+// Phase 15: global search (MRD Part 26), own records of modules the user may view, rate-limited.
+Route::get('/search', SearchController::class)->middleware(['permission:search.view', 'throttle:60,1'])->name('search');
 Route::get('/calendar', CalendarController::class)->middleware('permission:calendar.view')->name('calendar');
 
 // Phase 11: reports, analytics and reviews (view keys), and the user's own background exports (R-8). Each export

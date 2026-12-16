@@ -18,6 +18,7 @@ import { initReconciliation } from './modules/reconciliation.js';
 import { initPlanning } from './modules/planning.js';
 import { initObligations } from './modules/obligations.js';
 import { initReports } from './modules/reports.js';
+import { initPwa } from './modules/pwa.js';
 
 function boot() {
     document.documentElement.classList.add('js');
@@ -35,6 +36,7 @@ function boot() {
     initPlanning(document);
     initObligations(document);
     initReports(document);
+    initPwa();
 
     if (document.querySelector('[data-bin-select-matching], #bin-bulk-restore, #bin-bulk-delete')) {
         import('./modules/recycle-bin.js').then(({ initRecycleBin }) => initRecycleBin(document));

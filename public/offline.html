@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#2a85ff">
+    <title>Offline · Personal Money Management</title>
+    <link rel="icon" href="/icons/icon-192.png" type="image/png">
+    <style>
+        body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #f5f6f8; color: #1a1d1f;
+               font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+        main { max-width: 26rem; padding: 2rem; text-align: center; background: #fff; border-radius: 16px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        img { width: 56px; height: 56px; border-radius: 14px; }
+        h1 { font-size: 1.25rem; margin: 1rem 0 .5rem; }
+        p { color: #6f767e; line-height: 1.5; margin: 0 0 1.25rem; }
+        button { background: #2a85ff; color: #fff; border: 0; border-radius: 10px; padding: .65rem 1.25rem; font: inherit; font-weight: 600; cursor: pointer; }
+        button:focus-visible { outline: 3px solid #9cc4ff; outline-offset: 2px; }
+    </style>
+</head>
+<body>
+<main>
+    <img src="/icons/icon-192.png" alt="">
+    <h1>You are offline</h1>
+    <p>Personal Money Management needs a connection to show your records. Nothing is saved on this device while
+        offline, and no changes are queued — please try again when you are back online.</p>
+    <button type="button" onclick="location.reload()">Try again</button>
+</main>
+</body>
+</html>
