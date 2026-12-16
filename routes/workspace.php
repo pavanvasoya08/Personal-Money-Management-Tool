@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Controllers\Workspace\AccountsController;
+use App\Http\Controllers\Workspace\AnalyticsController;
+use App\Http\Controllers\Workspace\AnnualReviewController;
 use App\Http\Controllers\Workspace\BankInstitutionsController;
 use App\Http\Controllers\Workspace\BudgetsController;
 use App\Http\Controllers\Workspace\CalendarController;
@@ -9,11 +11,14 @@ use App\Http\Controllers\Workspace\CategoriesController;
 use App\Http\Controllers\Workspace\ContactsController;
 use App\Http\Controllers\Workspace\DashboardController;
 use App\Http\Controllers\Workspace\EmiController;
+use App\Http\Controllers\Workspace\ExportsController;
 use App\Http\Controllers\Workspace\GoalsController;
 use App\Http\Controllers\Workspace\LoansController;
+use App\Http\Controllers\Workspace\MonthComparisonController;
 use App\Http\Controllers\Workspace\NetWorthController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\RecurringController;
+use App\Http\Controllers\Workspace\ReportsController;
 use App\Http\Controllers\Workspace\SubscriptionsController;
 use App\Http\Controllers\Workspace\TransactionsController;
 use Illuminate\Support\Facades\Route;
@@ -29,6 +34,16 @@ use Illuminate\Support\Facades\Route;
 Route::get('/dashboard', DashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
 Route::get('/net-worth', NetWorthController::class)->middleware('permission:net_worth.view')->name('net-worth');
 Route::get('/calendar', CalendarController::class)->middleware('permission:calendar.view')->name('calendar');
+
+// Phase 11: reports, analytics and reviews (view keys), and the user's own background exports (R-8). Each export
+// request and download checks the report's own <module>.export key in the Exporter.
+Route::get('/reports', ReportsController::class)->middleware('permission:reports.view')->name('reports');
+Route::get('/analytics', AnalyticsController::class)->middleware('permission:analytics.view')->name('analytics');
+Route::get('/month-comparison', MonthComparisonController::class)->middleware('permission:month_comparison.view')->name('month-comparison');
+Route::get('/annual-review', AnnualReviewController::class)->middleware('permission:annual_review.view')->name('annual-review');
+Route::get('/exports', [ExportsController::class, 'index'])->name('exports.index');
+Route::post('/exports', [ExportsController::class, 'store'])->middleware('throttle:20,1')->name('exports.store');
+Route::get('/exports/{id}/download', [ExportsController::class, 'download'])->where('id', '[0-9A-Za-z]{26}')->name('exports.download');
 
 /**
  * The standard routes of one module: list, create, show, edit, delete (Recycle Bin), restore and permanent

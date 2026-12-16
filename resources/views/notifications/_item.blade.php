@@ -6,6 +6,7 @@
         str_ends_with($kind, '_overdue') => ['icon-clock-alert', 'expense'],
         str_ends_with($kind, '_due') => ['icon-calendar-clock', 'info'],
         $kind === 'recurring_pending' => ['icon-repeat', 'info'],
+        $kind === 'export_ready' => ['icon-download', 'info'],
         default => ['icon-chart-pie', 'warning'],
     };
 @endphp

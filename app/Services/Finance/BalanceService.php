@@ -78,23 +78,27 @@ final class BalanceService
         }
     }
 
-    /** The balance as it should be, straight from the transactions (used by the nightly check). Decimal string. */
-    public function expectedAccountBalance(string $accountId): ?string
+    /**
+     * The balance as it should be, straight from the transactions (used by the nightly check). Decimal string.
+     * With $untilUtc (exclusive, 'Y-m-d H:i:s' UTC) the same formula gives the balance as it stood just before
+     * that moment — the reports' "as of" figures (Phase 11), so there is still one balance formula.
+     */
+    public function expectedAccountBalance(string $accountId, ?string $untilUtc = null): ?string
     {
-        [$sql, $bindings] = $this->accountExpression($accountId);
+        [$sql, $bindings] = $this->accountExpression($accountId, $untilUtc);
 
         return $sql === null ? null : (string) DB::selectOne("SELECT ({$sql}) AS v", $bindings)->v;
     }
 
-    public function expectedCardOutstanding(string $cardId): ?string
+    public function expectedCardOutstanding(string $cardId, ?string $untilUtc = null): ?string
     {
-        [$sql, $bindings] = $this->cardExpression($cardId);
+        [$sql, $bindings] = $this->cardExpression($cardId, $untilUtc);
 
         return $sql === null ? null : (string) DB::selectOne("SELECT ({$sql}) AS v", $bindings)->v;
     }
 
     /** @return array{0: ?string, 1: list<mixed>} */
-    private function accountExpression(string $accountId): array
+    private function accountExpression(string $accountId, ?string $untilUtc = null): array
     {
         $account = DB::table('accounts')->where('id', $accountId)->first(['user_id', 'opening_balance', 'opening_balance_date']);
         if ($account === null) {
@@ -110,15 +114,15 @@ final class BalanceService
                     WHEN t.type = 'transfer' AND t.source_account_id = ? THEN -t.amount
                     ELSE 0 END)
                 FROM transactions t
-                WHERE t.user_id = ? AND t.status = 'completed' AND t.deleted_at IS NULL AND t.occurred_at >= ?
+                WHERE t.user_id = ? AND t.status = 'completed' AND t.deleted_at IS NULL AND t.occurred_at >= ?".($untilUtc !== null ? ' AND t.occurred_at < ?' : '').'
                   AND (t.source_account_id = ? OR t.destination_account_id = ?)
-            ), 0) FROM accounts a2 WHERE a2.id = ?";
+            ), 0) FROM accounts a2 WHERE a2.id = ?';
 
-        return [$sql, [$accountId, $accountId, $accountId, $accountId, $account->user_id, $from, $accountId, $accountId, $accountId]];
+        return [$sql, [$accountId, $accountId, $accountId, $accountId, $account->user_id, $from, ...($untilUtc !== null ? [$untilUtc] : []), $accountId, $accountId, $accountId]];
     }
 
     /** @return array{0: ?string, 1: list<mixed>} */
-    private function cardExpression(string $cardId): array
+    private function cardExpression(string $cardId, ?string $untilUtc = null): array
     {
         $card = DB::table('cards')->where('id', $cardId)->first(['user_id', 'opening_outstanding_date']);
         if ($card === null) {
@@ -140,11 +144,11 @@ final class BalanceService
                     WHEN t.type = 'transfer' AND t.destination_card_id = ? THEN -t.amount
                     ELSE 0 END)
                 FROM transactions t
-                WHERE t.user_id = ? AND t.status = 'completed' AND t.deleted_at IS NULL AND t.occurred_at >= ?
+                WHERE t.user_id = ? AND t.status = 'completed' AND t.deleted_at IS NULL AND t.occurred_at >= ?".($untilUtc !== null ? ' AND t.occurred_at < ?' : '').'
                   AND (t.source_card_id = ? OR t.destination_card_id = ?)
-            ), 0) FROM cards c2 WHERE c2.id = ?";
+            ), 0) FROM cards c2 WHERE c2.id = ?';
 
-        return [$sql, [$cardId, $cardId, $cardId, $cardId, $card->user_id, $from, $cardId, $cardId, $cardId]];
+        return [$sql, [$cardId, $cardId, $cardId, $cardId, $card->user_id, $from, ...($untilUtc !== null ? [$untilUtc] : []), $cardId, $cardId, $cardId]];
     }
 
     private function timezoneOf(string $userId): string

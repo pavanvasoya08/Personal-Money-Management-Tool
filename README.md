@@ -8,7 +8,104 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 10 status — awaiting local runtime verification
+## Phase 11 status — awaiting local runtime verification
+
+Phase 11 is **Reports, Analytics & Financial Reviews**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 16 Dec 2026. The Phase 11 prompt asked for central reminders, notifications and escalation, but the roadmap places the Reminder System in Phase 13.
+
+**Main rule: one set of figures.** Every report is built from the shared services that the dashboard and the calendar already use: `PeriodTotals`, `CategoryTotals` and `BalanceService`. On top of them sits one new grouping service, `Breakdown`. The grouped rows of any report always add up to the period's income or net expense. Reports and exports never change a record.
+
+**Added:**
+
+- **Smart reports** (`/my/reports`, `reports.view`):
+  - A period can be a month, a quarter, a financial year (your start month), a calendar year or a custom range, with previous and next.
+  - Summary: income, expenses (gross − refunds), savings and pending count. It also groups income and expenses by main category, subcategory, account or card, payee or payer, or payment method, each with its share.
+  - Statement: the period's completed and pending entries, oldest first.
+- **Expense analytics** (`/my/analytics`, `analytics.view`):
+  - A month-by-month chart of your top 5 categories, with the figures underneath.
+  - Expenses by main category, subcategory, payment method, and account or card.
+  - The 10 largest expenses.
+- **Month-to-month comparison** (`/my/month-comparison`, `month_comparison.view`). It compares any two months: income, net expense, savings, every category used in either month, and the number of entries by type.
+  - Change = this month − comparison month.
+  - % change = change ÷ |comparison month| × 100, rounded half up to one decimal. It shows "new" when the comparison month is ₹0.
+- **Annual financial review** (`/my/annual-review`, `annual_review.view`). It covers a financial or calendar year and is worked out live:
+  - totals and the month-by-month trend
+  - top expense and income categories
+  - net worth at the start and at the end of the year (or today, while the year is still running)
+  - debt paid down, interest and fees paid, and interest received
+  - goals: saved by the year end and added during the year
+  - every budget period inside the year
+- **Net worth on a date:** `NetWorth::at()` reuses the balance formula with an end time. With no opening-balance changes, the change in net worth over the year equals savings.
+- **Exports** (`/my/exports`; CSV, Excel and PDF; R-8):
+  - Each report page has an Export button, shown only with that report's `*.export` key. The key is checked again when the file is built and when it is downloaded.
+  - The file is built in the background by `php artisan queue:work`. You then get one dashboard notification (U-5).
+  - The file can be downloaded by you only, for exactly 24 hours. `pmm:expire-exports` then deletes it (hourly, through `schedule:work`).
+  - Permanently deleting any record deletes all your unexpired export files. Deleting the account deletes them too.
+  - Only the report type, the format and the period are stored, never figures or names.
+  - The activity log records `report_exported`, with the report code (for example `smart_report_summary.xlsx`) as its only reference.
+  - CSV and Excel text that a spreadsheet would run as a formula is neutralised.
+  - PDFs are rendered only from the application's own view, with remote resources, PHP and JavaScript turned off and file access limited to `resources/views/exports` (`config/dompdf.php`).
+
+**Dependencies (D-18, approved):** `barryvdh/laravel-dompdf` ^3.1.2 (the first release that supports Laravel 13) and `openspout/openspout` ^5.16. The build environment cannot reach Packagist, so **you add them with Composer** (see below). OpenSpout needs PHP's `zip` extension.
+
+**Database:** no migrations. The existing `exports` table is used as approved. No new permission keys.
+
+**Verified in the build environment:**
+
+- `php -l` passes; all 163 Blade templates compile; `pint --test`, `npm run lint` and `npm run build` pass.
+- `ReportingRulesTest`: 25 of 25. This covers percentage change (including "new"), formula-safe text, the monthly cost and the calendar grid.
+- On MariaDB with sample rows:
+  - Each of the 5 groupings adds up to income and net expense, for both kinds (10 of 10 checks).
+  - The comparison, annual review and analytics figures match.
+  - All 5 report types build.
+- The CSV and Excel files were written with OpenSpout 5.16 and read back:
+  - amounts are numbers with ₹ formatting
+  - `=HYPERLINK(...)` stays text
+- The PDF view was rendered with DomPDF 3.1.6 using the hardened options:
+  - ₹ shows in DejaVu Sans
+  - HTML in names is escaped
+  - a remote image is not loaded
+
+**Pending your local run:** the Laravel test suite needs PHP 8.4 or later. Run `php artisan test`, which adds `ReportsAndExportsTest`, then `pint --test` and the checklist below.
+
+## Update a Phase 10 install to Phase 11 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-11, pull. Then in the repository folder:
+# 1. Make sure C:\xampp\php\php.ini has  extension=zip  (remove the leading ; if present), then restart the terminal.
+php -m | findstr /i "zip dom mbstring"
+# 2. Add the two approved packages (updates composer.json and composer.lock):
+composer require "barryvdh/laravel-dompdf:^3.1.2" "openspout/openspout:^5.16"
+# 3. Commit composer.json and composer.lock to phase-11 in GitHub Desktop ("Phase 11: add DomPDF and OpenSpout") and push.
+php artisan config:clear
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:clear
+php artisan test
+vendor\bin\pint --test
+```
+
+Keep `php artisan queue:work` (it builds the files) and `php artisan schedule:work` (it removes old files) running in their own terminals, as in earlier phases. Stop either one with Ctrl+C. There are no migrations. Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 11 manual testing checklist
+
+1. **Smart report.** Open Smart reports for this month. Income, expenses and savings match the Transactions "Summary for" month. Switch "Group by" through all five choices: each list adds up to the expense total.
+2. **Refund and split.** A refund reduces the category, payee and payment method of the expense it refunds. A split expense appears under each of its categories.
+3. **Periods.** Try quarter, financial year, calendar year and a custom range, with previous and next. A pending entry is listed on the Statement tab but never counted.
+4. **Analytics.** The chart's "Show the figures" rows add up to the net expense card. The largest expenses link to their transactions.
+5. **Month-to-month.** Compare this month with last month. Check one category's change and % by hand. Compare with an empty month: the % shows "new".
+6. **Annual review.** Open this financial year:
+   - The start and end net worth match Net worth (today's figure).
+   - Without new accounts or opening-balance changes in the year, the change in net worth equals savings.
+   - Switch to a calendar year, and to the previous year.
+7. **Exports.** With `queue:work` running, export a report as CSV, Excel and PDF:
+   - Each file appears in My exports, and a notification says it is ready.
+   - Open the files: amounts are right and ₹ shows.
+8. **24 hours and privacy.** Downloads work only for you. A file is gone after 24 hours. Permanently deleting any record removes your export files.
+9. **Nothing changes.** Viewing and exporting reports creates no transaction and changes no balance.
+10. **Other accounts.** Sign in as another user or an administrator. Their reports show only their own records, and the first user's export links answer "not found".
+
+## Phase 10 status — merged into development
 
 Phase 10 is **Main Dashboard, Net Worth & Financial Calendar**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 16 Dec 2026. Budgets and goals were delivered in Phase 8. The What If simulator belongs to Phase 12.
 
@@ -54,11 +151,7 @@ Phase 10 is **Main Dashboard, Net Worth & Financial Calendar**, as set by the ap
   - The payment-method breakdown adds up to net expense, with a refund counted under its expense's payment method.
   - The monthly buckets add up to the lifetime totals. A late-evening UTC entry falls on the right local day.
 
-**Pending your local run:** the Laravel test suite cannot run in the build environment (it needs PHP 8.4 or later).
-
-- `php artisan test`, which adds `DashboardReportingTest` and `ReportingRulesTest`
-- `pint --test`
-- the checklist below
+**Your local run (16 Dec 2026):** `php artisan test` gave 255 passed after the test fix in 8a99d55, and `pint --test` passed. Merged as PR #12.
 
 ## Update a Phase 9 install to Phase 10 (Windows 11 + XAMPP)
 

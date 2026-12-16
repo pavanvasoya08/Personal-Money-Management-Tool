@@ -3,6 +3,7 @@
 namespace App\Services\Finance;
 
 use App\Models\User;
+use App\Services\Exports\Exporter;
 use App\Services\Logging\ActivityLogger;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
@@ -43,6 +44,9 @@ final class FinanceHistory
         DB::statement('CALL pmm_redact_record_history(?, ?, ?)', [
             (string) $record->getAttribute('user_id'), $this->recordType($record), (string) $record->getKey(),
         ]);
+        // Unexpired export files may hold the deleted values: all of the user's are deleted (Schema, `exports`).
+        $userId = (string) $record->getAttribute('user_id');
+        DB::afterCommit(fn () => app(Exporter::class)->discardUnexpired($userId));
     }
 
     private function recordType(Model $record): string

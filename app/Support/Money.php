@@ -105,6 +105,23 @@ final class Money
         return intdiv($tenths, 10).'.'.($tenths % 10);
     }
 
+    /**
+     * Percentage change for comparisons (Financial Calculation Rules, "Month-to-month comparison"): change ÷
+     * |comparison| × 100, one decimal, half up, signed like the change ("-12.5", "4.0"). Null when the comparison
+     * amount is zero: the figure is then shown as "new".
+     */
+    public static function percentChange(string|int $change, string|int $comparison): ?string
+    {
+        $base = abs(self::paise($comparison));
+        if ($base === 0) {
+            return null;
+        }
+        $delta = self::paise($change);
+        $tenths = self::mulDivRound(abs($delta), 1000, $base);
+
+        return ($delta < 0 && $tenths > 0 ? '-' : '').intdiv($tenths, 10).'.'.($tenths % 10);
+    }
+
     /** $a − $b exactly (integer paise), for display figures such as available credit = limit − outstanding. */
     public static function subtract(string|int $a, string|int $b): string
     {

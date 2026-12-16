@@ -38,6 +38,7 @@ return [
             ['label' => 'Expense analytics', 'icon' => 'icon-chart-column', 'route' => 'workspace.analytics', 'permission' => 'analytics.view'],
             ['label' => 'Month-to-month', 'icon' => 'icon-columns-2', 'route' => 'workspace.month-comparison', 'permission' => 'month_comparison.view'],
             ['label' => 'Annual review', 'icon' => 'icon-calendar-range', 'route' => 'workspace.annual-review', 'permission' => 'annual_review.view'],
+            ['label' => 'My exports', 'icon' => 'icon-download', 'route' => 'workspace.exports.index', 'permission' => null],
             ['label' => 'What If simulator', 'icon' => 'icon-sliders-horizontal', 'route' => 'workspace.simulator.index', 'permission' => 'simulator.view'],
         ]],
         ['label' => 'Records', 'items' => [
