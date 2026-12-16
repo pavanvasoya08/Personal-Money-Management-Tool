@@ -16,6 +16,7 @@ use App\Services\Finance\PossibleDuplicate;
 use App\Services\Finance\ReconciliationStatus;
 use App\Services\Finance\TransactionManager;
 use App\Services\Finance\TransactionTypeRules;
+use App\Services\Obligations\ObligationLinks;
 use App\Services\Planning\BudgetFigures;
 use App\Services\Planning\PeriodCalculator;
 use App\Support\MoneyInput;
@@ -144,10 +145,13 @@ class TransactionsController extends Controller
         }
     }
 
-    public function edit(Request $request, TransactionManager $transactions, ReconciliationStatus $reconciled, string $reference): View
+    public function edit(Request $request, TransactionManager $transactions, ReconciliationStatus $reconciled, string $reference): View|RedirectResponse
     {
         $user = $request->user();
         $transaction = $this->owned($request, Transaction::class, $reference, 'update');
+        if (($owner = ObligationLinks::ownerOf($transaction)) !== null) {
+            return $this->done('workspace.transactions.show', $transaction->reference, 'Change it from '.$owner, 'This entry belongs to '.$owner.'.', 'warning');
+        }
         $values = [
             'type' => $transaction->type->value, 'status' => $transaction->status->value,
             'occurred_at' => UserTime::toLocal($transaction->occurred_at, $this->tz($user))->format('Y-m-d\TH:i'),
@@ -351,7 +355,7 @@ class TransactionsController extends Controller
         $periods = app(PeriodCalculator::class);
         $figures = app(BudgetFigures::class);
         $today = $figures->today((string) $user->getKey());
-        $type = ['month' => 'monthly', 'quarter' => 'quarterly', 'fy' => 'financial_year', 'year' => 'calendar_year'][$summary];
+        $type = ['month' => 'monthly', 'quarter' => 'quarterly', 'fy' => 'financial_year', 'year' => 'yearly'][$summary];
         $period = $periods->containing($type, $today, $figures->fyStart((string) $user->getKey()));
 
         return ['from' => $period->start, 'to' => $period->end, 'label' => $period->label];

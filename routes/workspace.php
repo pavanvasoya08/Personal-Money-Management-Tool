@@ -7,8 +7,12 @@ use App\Http\Controllers\Workspace\CardsController;
 use App\Http\Controllers\Workspace\CategoriesController;
 use App\Http\Controllers\Workspace\ContactsController;
 use App\Http\Controllers\Workspace\DashboardController;
+use App\Http\Controllers\Workspace\EmiController;
 use App\Http\Controllers\Workspace\GoalsController;
+use App\Http\Controllers\Workspace\LoansController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
+use App\Http\Controllers\Workspace\RecurringController;
+use App\Http\Controllers\Workspace\SubscriptionsController;
 use App\Http\Controllers\Workspace\TransactionsController;
 use Illuminate\Support\Facades\Route;
 
@@ -62,3 +66,34 @@ $module('budgets', 'budgets', BudgetsController::class, 'budgets', 'reference', 
 $module('goals', 'goals', GoalsController::class, 'goals', 'reference', $reference);
 Route::post('/goals/{reference}/entries', [GoalsController::class, 'contribute'])->middleware('permission:goals.edit')->name('goals.entries.store')->where('reference', $reference);
 Route::delete('/goals/{reference}/entries/{entry}', [GoalsController::class, 'removeEntry'])->middleware('permission:goals.edit')->name('goals.entries.destroy')->where(['reference' => $reference, 'entry' => $ulid]);
+
+// Lending and borrowing, EMI, subscriptions and recurring transactions (Phase 9). Recording a payment,
+// confirming or skipping an occurrence and changing a status are edits of the record they belong to.
+$module('loans', 'loans', LoansController::class, 'loans', 'reference', $reference);
+Route::prefix('loans/{reference}')->name('loans.')->controller(LoansController::class)->middleware('permission:loans.edit')->where(['reference' => $reference])->group(function (): void {
+    Route::post('/repayments', 'repay')->name('repay');
+    Route::post('/write-off', 'writeOff')->name('write-off');
+});
+
+Route::get('/emi/calculate', [EmiController::class, 'calculate'])->middleware('permission:emi.create')->name('emi.calculate');
+$module('emi', 'emi', EmiController::class, 'emi', 'reference', $reference);
+Route::prefix('emi/{reference}')->name('emi.')->controller(EmiController::class)->middleware('permission:emi.edit')->where(['reference' => $reference])->group(function (): void {
+    Route::post('/payments', 'pay')->name('pay');
+    Route::post('/prepayments', 'prepay')->name('prepay');
+    Route::post('/foreclosure', 'foreclose')->name('foreclose');
+});
+
+$module('subscriptions', 'subscriptions', SubscriptionsController::class, 'subscriptions', 'reference', $reference);
+Route::prefix('subscriptions/{reference}')->name('subscriptions.')->controller(SubscriptionsController::class)->middleware('permission:subscriptions.edit')->where(['reference' => $reference])->group(function () use ($ulid): void {
+    Route::post('/payments', 'pay')->name('pay');
+    Route::post('/charges/{charge}/skip', 'skip')->name('skip')->where('charge', $ulid);
+    Route::post('/status/{action}', 'status')->name('status')->where('action', 'pause|resume|cancel');
+});
+
+$module('recurring', 'recurring', RecurringController::class, 'recurring', 'reference', $reference);
+Route::prefix('recurring/{reference}')->name('recurring.')->controller(RecurringController::class)->middleware('permission:recurring.edit')->where(['reference' => $reference])->group(function () use ($ulid): void {
+    Route::get('/occurrences/{occurrence}/confirm', 'confirmForm')->name('confirm-form')->where('occurrence', $ulid);
+    Route::post('/occurrences/{occurrence}/confirm', 'confirm')->name('confirm')->where('occurrence', $ulid);
+    Route::post('/occurrences/{occurrence}/skip', 'skip')->name('skip')->where('occurrence', $ulid);
+    Route::post('/status/{action}', 'status')->name('status')->where('action', 'pause|resume|end');
+});

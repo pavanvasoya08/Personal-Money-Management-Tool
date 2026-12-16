@@ -33,6 +33,13 @@ return [
     // New users start their financial year in April; each user can change it (D-13).
     'default_fy_start_month' => 4,
 
+    // System defaults for payment reminders (Phase 9), used when the user leaves "Reminder timing" empty in
+    // Preferences: tell the user this many days before a due date, and repeat while overdue this often.
+    'reminders' => [
+        'lead_days' => 3,
+        'overdue_repeat_days' => 3,
+    ],
+
     // Browser UI colour for the PWA manifest and <meta name="theme-color">; mirrors --pmm-primary in
     // resources/css/tokens.css (the only place colours are defined for the interface itself).
     'theme_color' => '#2a85ff',

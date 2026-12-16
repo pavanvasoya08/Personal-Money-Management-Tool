@@ -30,7 +30,7 @@ class PeriodCalculatorTest extends TestCase
         $this->assertSame(['2027-01-01', '2027-03-31', 'Q4 FY 2026-27'], $this->parts($p->containing('quarterly', '2027-02-14', 4)));
         $this->assertSame(['2026-04-01', '2026-06-30', 'Q1 FY 2026-27'], $this->parts($p->containing('quarterly', '2026-06-30', 4)));
         $this->assertSame('2026-07-01', $p->next('quarterly', $p->containing('quarterly', '2026-05-01', 4), 4)->start);
-        $this->assertSame(['2026-01-01', '2026-12-31', '2026'], $this->parts($p->containing('calendar_year', '2026-08-08', 4)));
+        $this->assertSame(['2026-01-01', '2026-12-31', '2026'], $this->parts($p->containing('yearly', '2026-08-08', 4)));
     }
 
     public function test_progress_is_rounded_half_up_to_one_decimal(): void

@@ -14,3 +14,7 @@ Schedule::command('pmm:verify-balances')->dailyAt('02:15')->withoutOverlapping()
 
 // Budget history for ended periods and budget alerts (Phase 8). Safe to repeat: once per period.
 Schedule::command('pmm:planning-daily')->dailyAt('00:20')->withoutOverlapping()->onOneServer();
+
+// Phase 9: subscription charges, recurring occurrences, due/overdue states and payment reminders. Hourly, so each
+// account's own midnight is picked up; idempotent, and it never records a transaction.
+Schedule::command('pmm:obligations-daily')->hourlyAt(25)->withoutOverlapping()->onOneServer();

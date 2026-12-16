@@ -22,6 +22,10 @@
         {{ $name($t->debitCard) }} <span class="text-muted">· {{ $name($t->sourceAccount) }}</span>
     @elseif ($t->source_card_id)
         {{ $name($t->sourceCard) }}
+    @elseif ($t->funding_emi_id)
+        <span class="text-muted">Paid by the lender (EMI plan); no account balance changed</span>
+    @elseif ($t->write_off_loan_id)
+        <span class="text-muted">Write-off; no account balance changed</span>
     @else
         {{ $name($t->sourceAccount) }}
     @endif

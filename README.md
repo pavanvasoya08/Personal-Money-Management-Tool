@@ -8,7 +8,106 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 8 status — awaiting local runtime verification
+## Phase 9 status — awaiting local runtime verification
+
+Phase 9 is **Lending, EMI, Cards & Subscriptions**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 14 Dec 2026. It covers lending, borrowing, EMI, subscriptions, recurring transactions and their reminders and calculations.
+
+**Main rule: nothing is recorded automatically.** No schedule, reminder, daily job or "renews automatically" setting creates a transaction or moves a balance. A transaction is created only when you record a payment or confirm an occurrence.
+
+**Added:**
+
+- **Lending and borrowing** (`/my/loans`, LND / BRW):
+  - Recording money lent or borrowed moves the account balance. It is never income or expense.
+  - Repayments are split interest first, unless you enter the split yourself. Partial repayments are allowed, and the repayment that clears the loan is recorded as the settlement.
+  - Interest can be none, simple (% a year to the due date) or a fixed amount.
+  - Write-off (D-09) records the remaining principal as Loans Written Off (money lent) or Debt Forgiven (money borrowed). No balance moves.
+  - A loan's history shows every entry with its principal, interest and fee.
+- **EMI** (`/my/emi`):
+  - Plans can be a bank loan, another lender or a credit card EMI.
+  - The money can be paid into your account, paid straight to the seller (D-07), or already be on the card.
+  - The schedule uses the reducing-balance method. The calculated EMI can be overridden with the lender's figure.
+  - You can pay an installment in full or in part, and fees count as expense.
+  - Prepayment lets you keep the EMI and finish sooner, or keep the tenure and lower the EMI.
+  - Foreclosure pays off the remaining principal.
+  - A card EMI installment adds only its interest and fees to the card.
+- **Subscriptions** (`/my/subscriptions`):
+  - The overview shows the expected monthly cost (an estimate), what you paid this month (actual payments only), renewals in the next 30 days and recent payments.
+  - A renewal opens the reminder lead time before its date. A payment from an account or a card is recorded as one ordinary expense.
+  - You can skip a renewal, and pause, resume or cancel a subscription.
+  - A price change affects only later renewals. Month-end dates keep their day.
+- **Recurring transactions** (`/my/recurring`):
+  - Recurring income, expense and transfer.
+  - Each due date waits for you as "Waiting for you". You can confirm it, changing the amount, date, account or category if needed, or skip it.
+  - An occurrence can be confirmed only once. The next 30 days are shown as a forecast.
+- **Payment reminders:**
+  - A dashboard notification and an email are sent for subscription renewals, EMI installments, loan due dates and recurring entries waiting for you.
+  - Each reminder is sent once when the date is near, then repeated while it is overdue.
+  - Timing comes from Preferences, or the system default of 3 days.
+- **Dashboard:** a "Waiting and coming up" panel, with expected amounts kept apart from actual figures.
+- **Transactions:**
+  - Loan and EMI entries show which loan or plan they belong to, and they are changed from that loan or plan.
+  - A confirmed recurring entry shows its rule.
+- **Job `pmm:obligations-daily`:** runs hourly (`schedule:work`), is idempotent and never records a transaction.
+- **Totals:**
+  - Only interest received counts as income, and only interest and fees paid count as expense. Principal never counts.
+  - These parts are reported under Interest Paid, Loan Fees and Interest Received.
+  - Card outstanding follows the card EMI rule.
+- **Account deletion** also purges loans, EMI plans, subscriptions and recurring rules.
+
+**Database:**
+
+- One data-only migration: `2026_12_14_000001_use_schema_value_for_yearly_budgets` renames the Phase 8 budget period value `calendar_year` to the Schema value `yearly`.
+- No table changes. No new permission keys: the existing `loans.*`, `emi.*`, `subscriptions.*` and `recurring.*` keys are used.
+
+**Verified in the build environment:**
+
+- `php -l` passes on every PHP file.
+- All 151 Blade templates compile.
+- `npm run lint` and `npm run build` pass.
+- The SQL schema suite passes 189 of 189.
+- The schedule and EMI arithmetic matches every Financial Calculation Rules example: the EMI table, the prepayment choices, the card EMI table, the simple-interest loan and the subscription monthly cost. That is 28 of 28 checks, plus Phase 8's 19 of 19.
+- The card-outstanding SQL gives ₹50,307.97 for the card EMI example.
+
+**Pending your local run:** the Laravel test suite cannot run in the build environment (it needs PHP 8.4 or later).
+
+- `php artisan test`, which adds `LoansTest`, `EmiTest`, `SubscriptionsTest`, `RecurringTest` and `RecurrenceAndAmortizationTest`
+- `pint --test`
+- the checklist below
+
+## Update a Phase 8 install to Phase 9 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-9, pull. Then in the repository folder:
+php artisan config:clear
+php artisan migrate          # one small data migration (budget period value)
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:clear
+php artisan test
+vendor\bin\pint --test
+php artisan pmm:obligations-daily   # safe to run any time; it never records a transaction
+```
+
+Keep `php artisan schedule:work` running, as in earlier phases, so renewals, occurrences and reminders appear on their own. Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 9 manual testing checklist
+
+1. **Lending.** Record that you lent ₹20,000 from your savings. Savings falls by ₹20,000, and income and expenses do not change. Record ₹8,000 received back: outstanding is ₹12,000. Record the rest: the loan shows Settled.
+2. **Borrowing.** Borrow ₹50,000 with simple interest and no due date. Repay ₹10,300 entering principal ₹10,000 and interest ₹300: only ₹300 appears as an expense.
+3. **Write-off.** On a lent loan, use Write off: the remaining principal becomes an expense in Loans Written Off and no balance changes.
+4. **EMI paid into an account.** Create ₹5,00,000 at 9% for 60 months: the EMI is ₹10,379.18 and installment 1 has ₹3,750 interest. Pay installment 1: expenses rise by ₹3,750 only.
+5. **Prepayment.** On that plan, prepay ₹50,000 with "Keep the EMI": the schedule now ends after 53 installments in total.
+6. **Card EMI.** Buy something for ₹60,000 on a credit card, then add a Credit card EMI plan for it (15%, 6 months). Pay installment 1 with interest ₹750 and fees ₹369.82: the card outstanding rises by ₹1,119.82 only.
+7. **Subscription (Scenario A).** Add a ₹499 monthly subscription renewing tomorrow. It shows as waiting, with no transaction and no balance change. Record the payment: one expense of ₹499, and the next renewal moves one month on.
+8. **Credit card subscription (Scenario B).** Pay a ₹999 renewal by credit card: the card outstanding rises by ₹999 and your bank does not change. Paying the card bill later adds nothing to expenses.
+9. **Price change and cancel (F, G).** Change the price to ₹599: the next renewal asks for ₹599 and the earlier ₹499 payment stays. Cancel: no new renewals open and nothing is refunded.
+10. **Recurring salary (C, H).** Add monthly recurring income of ₹50,000 starting tomorrow. Run `php artisan pmm:obligations-daily` twice: one occurrence is waiting, and income and balance are unchanged. Confirm it: income is ₹50,000.
+11. **Actual amount and duplicates (D, E).** Confirm a ₹2,000 expected expense as ₹2,350: ₹2,350 is recorded. Try to confirm it again, for example with the browser's back button: it is refused.
+12. **Reminders.** The bell shows the renewal, installment and recurring reminders, and you get the emails. Reading them records nothing.
+13. **Privacy.** Sign in as another user or an administrator and open a loan, EMI, subscription or recurring URL of the first user: you get "not found".
+
+## Phase 8 status — merged into development
 
 Phase 8 is **Budgets, Goals and Financial Planning**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 13 Dec 2026. Lending, borrowing, loans, EMI, subscriptions and recurring entries stay in Phase 9.
 

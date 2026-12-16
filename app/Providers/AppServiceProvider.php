@@ -13,8 +13,12 @@ use App\Models\Budget;
 use App\Models\Card;
 use App\Models\Category;
 use App\Models\Contact;
+use App\Models\Emi;
 use App\Models\Goal;
+use App\Models\Loan;
 use App\Models\Reconciliation;
+use App\Models\RecurringRule;
+use App\Models\Subscription;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Policies\AccountPolicy;
@@ -23,8 +27,12 @@ use App\Policies\BudgetPolicy;
 use App\Policies\CardPolicy;
 use App\Policies\CategoryPolicy;
 use App\Policies\ContactPolicy;
+use App\Policies\EmiPolicy;
 use App\Policies\GoalPolicy;
+use App\Policies\LoanPolicy;
 use App\Policies\ReconciliationPolicy;
+use App\Policies\RecurringRulePolicy;
+use App\Policies\SubscriptionPolicy;
 use App\Policies\TransactionPolicy;
 use App\Policies\UserAccountPolicy;
 use App\Services\Authorization\PermissionService;
@@ -129,6 +137,10 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Reconciliation::class, ReconciliationPolicy::class);
         Gate::policy(Budget::class, BudgetPolicy::class);
         Gate::policy(Goal::class, GoalPolicy::class);
+        Gate::policy(Loan::class, LoanPolicy::class);
+        Gate::policy(Emi::class, EmiPolicy::class);
+        Gate::policy(Subscription::class, SubscriptionPolicy::class);
+        Gate::policy(RecurringRule::class, RecurringRulePolicy::class);
 
         // New passwords: at least password.min_length characters (10), letters and numbers.
         Password::defaults(fn () => Password::min(max(8, AppSettings::int('password.min_length')))->letters()->numbers());

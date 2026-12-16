@@ -9,6 +9,8 @@ use App\Models\Contact;
 use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Obligations\ObligationLinks;
+use App\Services\Obligations\ObligationSync;
 use App\Services\Planning\BudgetAlerts;
 use App\Services\References\ReferenceAllocator;
 use App\Support\Money;
@@ -92,6 +94,51 @@ final class TransactionManager
         });
     }
 
+    /**
+     * Phase 9: a transaction whose attributes the Lending, EMI, Subscription or Recurring module has already
+     * worked out (obligation_out and obligation_in, write-offs, expenses funded by an EMI plan, subscription
+     * payments). Same locking, checks, reference, balances, history and correction history as create(); the
+     * caller writes its obligation link in the same database transaction.
+     *
+     * @param  array<string, mixed>  $attributes  type, status, occurred_at (UTC), amount and the holding columns
+     *
+     * @throws PossibleDuplicate unless $confirmDuplicate
+     */
+    public function record(User $owner, array $attributes, bool $confirmDuplicate = false): Transaction
+    {
+        $attributes += [
+            'status' => 'completed', 'source_account_id' => null, 'source_card_id' => null, 'debit_card_id' => null,
+            'destination_account_id' => null, 'destination_card_id' => null, 'category_id' => null, 'is_split' => false,
+            'refund_of_transaction_id' => null, 'contact_id' => null, 'payment_method_id' => null, 'description' => null,
+            'notes' => null, 'funding_emi_id' => null, 'write_off_loan_id' => null, 'recurring_occurrence_id' => null,
+        ];
+        $attributes['amount'] = Money::normalize((string) $attributes['amount']);
+
+        return DB::transaction(function () use ($owner, $attributes, $confirmDuplicate): Transaction {
+            $this->balances->lock(...$this->holdings($attributes));
+            $this->assertHoldingsUsable($owner, $attributes, null);
+
+            $matches = $attributes['write_off_loan_id'] || $attributes['funding_emi_id'] ? [] : $this->duplicates->matches($owner, $attributes);
+            if ($matches !== [] && ! $confirmDuplicate) {
+                throw new PossibleDuplicate($matches);
+            }
+            $attributes['duplicate_warning_overridden'] = $matches !== [];
+
+            $transaction = Transaction::newForOwner($owner);
+            $transaction->forceFill($attributes);
+            $transaction->reference = $this->references->next($owner, 'TXN');
+            $transaction->created_by = $owner->getKey();
+            $transaction->save();
+
+            $this->balances->recalculate(...$this->holdings($attributes));
+            $this->history->record($owner, 'transactions.created', 'transactions', TransactionTypeRules::label($attributes['type']).' recorded', $transaction);
+            $this->corrections->created($owner, $transaction, $this->corrections->snapshot($transaction->getKey()));
+            $this->checkBudgetsAfterCommit($owner);
+
+            return $transaction->refresh();
+        });
+    }
+
     public function update(User $actor, Transaction $transaction, array $data): Transaction
     {
         return DB::transaction(function () use ($actor, $transaction, $data): Transaction {
@@ -105,6 +152,9 @@ final class TransactionManager
             $locked = Transaction::query()->ownedBy($actor)->whereKey($transaction->getKey())->lockForUpdate()->first();
             if ($locked === null) {
                 throw new FinanceRuleViolation('This transaction no longer exists.');
+            }
+            if (($owner = ObligationLinks::ownerOf($locked)) !== null) {
+                throw new FinanceRuleViolation('This entry belongs to '.$owner.'. Change it there: remove the payment and record it again.');
             }
             $this->assertHoldingsUsable($actor, $attributes, $locked);
             $this->assertRefundFits($actor, $attributes, $original, $locked);
@@ -133,6 +183,9 @@ final class TransactionManager
 
     public function delete(User $actor, Transaction $transaction): void
     {
+        if (($blocked = ObligationLinks::deletableOnlyWithOwner($transaction)) !== null) {
+            throw new FinanceRuleViolation('This entry is part of '.$blocked.'. Delete '.$blocked.' instead; its entries go to the Recycle Bin with it.');
+        }
         DB::transaction(function () use ($actor, $transaction): void {
             [$accounts, $cards] = $this->holdings($this->current($transaction));
             $this->balances->lock($accounts, $cards);
@@ -143,10 +196,14 @@ final class TransactionManager
                     $parent = DB::table('transactions')->where('id', $transaction->getKey())->first(['deleted_at', 'deleted_by', 'deletion_batch_id']);
                     DB::table('transaction_splits')->where('user_id', $transaction->user_id)->where('transaction_id', $transaction->getKey())->whereNull('deleted_at')
                         ->update(['deleted_at' => $parent->deleted_at, 'deleted_by' => $parent->deleted_by, 'deletion_batch_id' => $parent->deletion_batch_id, 'updated_at' => $parent->deleted_at]);
+                    // Obligation links (Phase 9) go with it; the loan, installment or charge is worked out again.
+                    DB::table('obligation_payments')->where('user_id', $transaction->user_id)->where('transaction_id', $transaction->getKey())->whereNull('deleted_at')
+                        ->update(['deleted_at' => $parent->deleted_at, 'deleted_by' => $parent->deleted_by, 'deletion_batch_id' => $parent->deletion_batch_id, 'updated_at' => $parent->deleted_at]);
                     $this->balances->recalculate($accounts, $cards);
                     $this->corrections->event($actor, $transaction, 'deleted');
+                    app(ObligationSync::class)->afterTransactionChange($transaction);
                 },
-                ignoreUses: ['transaction_splits']);
+                ignoreUses: ['transaction_splits', 'obligation_payments']);
         });
     }
 
@@ -178,6 +235,7 @@ final class TransactionManager
                     if ($missing !== []) {
                         throw new FinanceRuleViolation('Restore the '.implode(' and ', $missing).' this transaction uses first.');
                     }
+                    app(ObligationSync::class)->assertRestorable($actor, $transaction, $batch);
                     if ($transaction->refund_of_transaction_id) {
                         $original = Transaction::query()->ownedBy($actor)->whereKey($transaction->refund_of_transaction_id)->lockForUpdate()->first();
                         if ($original === null) {
@@ -190,8 +248,12 @@ final class TransactionManager
                     DB::table('transaction_splits')->where('user_id', $actor->getKey())->where('transaction_id', $transaction->getKey())
                         ->when($batch, fn ($q, $b) => $q->where('deletion_batch_id', $b))
                         ->update(['deleted_at' => null, 'deleted_by' => null, 'deletion_batch_id' => null, 'updated_at' => now('UTC')]);
+                    DB::table('obligation_payments')->where('user_id', $actor->getKey())->where('transaction_id', $transaction->getKey())
+                        ->when($batch, fn ($q, $b) => $q->where('deletion_batch_id', $b))
+                        ->update(['deleted_at' => null, 'deleted_by' => null, 'deletion_batch_id' => null, 'updated_at' => now('UTC')]);
                     $this->balances->recalculate($accounts, $cards);
                     $this->corrections->event($actor, $transaction, 'restored');
+                    app(ObligationSync::class)->afterTransactionChange($transaction);
                     $this->checkBudgetsAfterCommit($actor);
                 });
         });
@@ -199,9 +261,12 @@ final class TransactionManager
 
     public function forceDelete(User $actor, Transaction $transaction): void
     {
+        if (($blocked = ObligationLinks::deletableOnlyWithOwner($transaction)) !== null) {
+            throw new FinanceRuleViolation('This entry is part of '.$blocked.'. Delete '.$blocked.' permanently instead.');
+        }
         // A deleted transaction no longer counts, so no balance changes here. Split rows cascade with it.
         $this->lifecycle->forceDelete($actor, $transaction, 'transactions', 'this transaction',
-            ignoreUses: ['transaction_splits'],
+            ignoreUses: ['transaction_splits', 'obligation_payments'],
             beforeRedact: fn () => $this->corrections->event($actor, $transaction, 'permanently_deleted'));
     }
 

@@ -14,7 +14,7 @@ use InvalidArgumentException;
  * - monthly: the 1st to the last day of a calendar month (any month length, February and leap years).
  * - quarterly: financial-year quarters; Q1 is the first three months from the user's start month.
  * - financial_year: from the 1st of the user's start month for one year ("FY 2026-27"; "FY 2026" for January).
- * - calendar_year: 1 January to 31 December.
+ * - yearly (Schema value; shown as "Calendar year"): 1 January to 31 December.
  * - custom: two dates chosen by the user; it never repeats.
  *
  * A change of the financial-year start month applies to periods worked out after it (the current and later
@@ -26,7 +26,7 @@ final class PeriodCalculator
         'monthly' => 'Monthly',
         'quarterly' => 'Quarterly (financial-year quarters)',
         'financial_year' => 'Financial year',
-        'calendar_year' => 'Calendar year',
+        'yearly' => 'Calendar year',
         'custom' => 'Custom dates (one period)',
     ];
 
@@ -57,7 +57,7 @@ final class PeriodCalculator
 
                 return new Period($fy->start->format('Y-m-d'), $fy->end->format('Y-m-d'), $fy->label());
 
-            case 'calendar_year':
+            case 'yearly':
                 return new Period("{$year}-01-01", "{$year}-12-31", (string) $year);
         }
 

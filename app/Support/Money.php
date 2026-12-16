@@ -88,6 +88,23 @@ final class Money
         return intdiv(max(0, self::paise($part)) * 100, $wholePaise);
     }
 
+    /**
+     * Percentage of $part in $whole to one decimal place, rounded half up (Financial Calculation Rules:
+     * percentages are shown to 1 decimal place), in integer paise. "0.0" when $whole is not positive or $part
+     * is negative.
+     */
+    public static function percentOfDecimal(string|int $part, string|int $whole): string
+    {
+        $wholePaise = self::paise($whole);
+        $partPaise = self::paise($part);
+        if ($wholePaise <= 0 || $partPaise <= 0) {
+            return '0.0';
+        }
+        $tenths = intdiv($partPaise * 2000 + $wholePaise, $wholePaise * 2);
+
+        return intdiv($tenths, 10).'.'.($tenths % 10);
+    }
+
     /** $a − $b exactly (integer paise), for display figures such as available credit = limit − outstanding. */
     public static function subtract(string|int $a, string|int $b): string
     {
