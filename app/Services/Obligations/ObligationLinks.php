@@ -3,6 +3,7 @@
 namespace App\Services\Obligations;
 
 use App\Models\Transaction;
+use App\Services\Finance\BalanceService;
 use App\Support\Money;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Facades\DB;
@@ -30,6 +31,12 @@ final class ObligationLinks
             'interest_part' => Money::normalize($interest), 'fee_part' => Money::normalize($fee),
             'created_by' => $transaction->user_id, 'updated_by' => $transaction->user_id, 'created_at' => $now, 'updated_at' => $now,
         ]);
+        // A card EMI link changes what the entry adds to the card (interest and fees only), so the balances of
+        // its account or card are worked out again now that the link exists.
+        app(BalanceService::class)->recalculate(
+            array_filter([$transaction->source_account_id, $transaction->destination_account_id]),
+            array_filter([$transaction->source_card_id, $transaction->destination_card_id]),
+        );
     }
 
     /** Links that count: not deleted, on a completed transaction that is not deleted. */

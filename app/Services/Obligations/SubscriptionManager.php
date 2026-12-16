@@ -114,7 +114,8 @@ final class SubscriptionManager
                 'description' => filled($data['description'] ?? null) ? (string) $data['description'] : $subscription->name.' · '.Display::calendarDate($locked->period_start->format('Y-m-d')),
                 'notes' => $data['notes'] ?? null, 'confirm_duplicate' => $data['confirm_duplicate'] ?? null,
             ]);
-            ObligationLinks::add($transaction, 'charge_payment', 'subscription_charge_id', $locked->getKey(), $amount);
+            // The whole payment is the charge itself (no interest or fees): parts must add up to the amount (Schema CHECK).
+            ObligationLinks::add($transaction, 'charge_payment', 'subscription_charge_id', $locked->getKey(), $amount, $amount);
             SubscriptionLedger::refreshCharge($locked->getKey());
             $this->history->record($actor, 'subscriptions.payment_recorded', 'subscriptions', 'Subscription payment recorded', $subscription);
             $this->openDue($subscription->refresh());
