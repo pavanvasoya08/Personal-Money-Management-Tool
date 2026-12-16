@@ -73,6 +73,8 @@ final class RichText
         }
         $config->set('Cache.SerializerPath', $cache !== null && is_dir($cache) && is_writable($cache) ? $cache : null);
         $config->set('Core.Encoding', 'UTF-8');
+        // The same line breaks on every server (the default is PHP_EOL, \r\n on Windows).
+        $config->set('Output.Newline', "\n");
         $config->set('HTML.Doctype', 'HTML 4.01 Transitional');
         $config->set('HTML.Allowed', self::ALLOWED.($profile === 'help' ? ',img[src|alt]' : ''));
         $config->set('URI.AllowedSchemes', ['http' => true, 'https' => true, 'mailto' => true]);
