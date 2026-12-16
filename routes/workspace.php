@@ -3,6 +3,7 @@
 use App\Http\Controllers\Workspace\AccountsController;
 use App\Http\Controllers\Workspace\BankInstitutionsController;
 use App\Http\Controllers\Workspace\BudgetsController;
+use App\Http\Controllers\Workspace\CalendarController;
 use App\Http\Controllers\Workspace\CardsController;
 use App\Http\Controllers\Workspace\CategoriesController;
 use App\Http\Controllers\Workspace\ContactsController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Workspace\DashboardController;
 use App\Http\Controllers\Workspace\EmiController;
 use App\Http\Controllers\Workspace\GoalsController;
 use App\Http\Controllers\Workspace\LoansController;
+use App\Http\Controllers\Workspace\NetWorthController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\RecurringController;
 use App\Http\Controllers\Workspace\SubscriptionsController;
@@ -25,6 +27,8 @@ use Illuminate\Support\Facades\Route;
 */
 
 Route::get('/dashboard', DashboardController::class)->middleware('permission:dashboard.view')->name('dashboard');
+Route::get('/net-worth', NetWorthController::class)->middleware('permission:net_worth.view')->name('net-worth');
+Route::get('/calendar', CalendarController::class)->middleware('permission:calendar.view')->name('calendar');
 
 /**
  * The standard routes of one module: list, create, show, edit, delete (Recycle Bin), restore and permanent
