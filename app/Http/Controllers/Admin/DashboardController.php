@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Services\Authorization\PermissionService;
+use App\Services\Logging\LogQueries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
@@ -15,7 +16,7 @@ use Illuminate\View\View;
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, PermissionService $permissions): View
+    public function __invoke(Request $request, PermissionService $permissions, LogQueries $logs): View
     {
         $actor = $request->user();
         $super = $actor->isSuperAdmin();
@@ -49,7 +50,11 @@ class DashboardController extends Controller
                 ->select('v.event', 'v.user_reference', 'v.user_full_name', 'v.created_at', 'v.safe_reference')->orderByDesc('v.created_at')->limit(6)->get()
             : null;
 
+        // Phase 14: the user activity and security summary (event counts only; admin views, A1-14).
+        $summary = $logs->summary($actor, 7, Gate::allows('admin.activity.view'), Gate::allows('admin.login_history.view'));
+
         return view('admin.dashboard', [
+            'summary' => $summary,
             'actor' => $actor,
             'super' => $super,
             'stats' => $stats,

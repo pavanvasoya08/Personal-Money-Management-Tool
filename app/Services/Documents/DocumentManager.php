@@ -7,6 +7,7 @@ use App\Models\User;
 use App\Services\Finance\FinanceHistory;
 use App\Services\Finance\FinanceRuleViolation;
 use App\Services\Finance\RecordLifecycle;
+use App\Services\Logging\ActivityLogger;
 use App\Services\Records\RecordTargets;
 use App\Services\References\ReferenceAllocator;
 use App\Support\AppSettings;
@@ -30,7 +31,8 @@ use Throwable;
  *   shows in the Financial Documents library when is_financial_document is set (always for standalone files).
  * - Recycle Bin: the file stays on disk until permanent deletion, which removes it (LinkedRecords). Files attached to
  *   a record are removed when that record is deleted permanently.
- * - Uploads, changes and downloads are in the owner's activity log by reference only, never the contents.
+ * - Uploads, changes and downloads are in the owner's activity log by reference only, never the contents;
+ *   downloads also reach the administrators' activity view as event and file type (MRD Part 24).
  */
 final class DocumentManager
 {
@@ -147,7 +149,11 @@ final class DocumentManager
         }
         $inline = $inline && str_starts_with($attachment->mime_type, 'image/');
         if (! $inline) {
-            $this->history->record($actor, 'documents.downloaded', 'documents', 'Document downloaded', $attachment);
+            // MRD Part 24: downloads reach the user activity dashboard as an event and a safe reference (the file
+            // type), never the title or filename.
+            app(ActivityLogger::class)->log((string) $attachment->user_id, 'documents.downloaded', 'documents', 'Document downloaded', $actor,
+                adminVisible: true, safeReference: 'document.'.(self::MIME_TYPES[$attachment->mime_type] ?? 'file'),
+                recordType: 'attachments', recordId: (string) $attachment->getKey(), recordReference: $attachment->reference);
         }
         $headers = [
             'Content-Type' => $attachment->mime_type,

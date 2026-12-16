@@ -45,9 +45,9 @@ class HelpCenterTest extends DatabaseTestCase
     public function test_starter_guides_install_once_and_readers_see_only_what_they_may_read(): void
     {
         Artisan::call('pmm:help-guides');
-        $this->assertSame(11, HelpArticle::query()->where('status', 'published')->count());
+        $this->assertSame(13, HelpArticle::query()->where('status', 'published')->count());
         Artisan::call('pmm:help-guides');
-        $this->assertSame(11, HelpArticle::query()->count(), 'Running it again adds nothing.');
+        $this->assertSame(13, HelpArticle::query()->count(), 'Running it again adds nothing.');
         $this->assertSame(1, DB::table('audit_logs')->where('event', 'help.guides_installed')->count());
 
         $reader = $this->readerWithout('loans.view');
@@ -62,7 +62,7 @@ class HelpCenterTest extends DatabaseTestCase
         $this->get('/help/reminders')->assertNotFound();
         HelpCategory::query()->where('slug', 'money-in-and-out')->update(['is_visible' => false]);
         $this->get('/help/recording-transactions')->assertNotFound();
-        $this->assertSame(11, HelpArticle::query()->count());
+        $this->assertSame(13, HelpArticle::query()->count());
 
         // Contextual help on a module page, only when the guide is readable.
         $this->get('/my/notes')->assertOk()->assertSee('/help/notes-and-documents', false);

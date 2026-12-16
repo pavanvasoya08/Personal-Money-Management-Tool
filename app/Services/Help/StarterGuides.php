@@ -24,6 +24,7 @@ final class StarterGuides
         'obligations' => ['Loans, EMI and bills', 40],
         'reports' => ['Reports and reviews', 50],
         'notes-and-reminders' => ['Notes, documents and reminders', 60],
+        'account-and-data' => ['Your account and data', 70],
     ];
 
     public function __construct(private readonly AuditLogger $audit) {}
@@ -160,6 +161,20 @@ HTML),
 <p>Each one appears in your notifications and is emailed to you. A reminder stops by itself once the payment is recorded.</p>
 <h2>Timing</h2>
 <p>Set your usual timing in <strong>Preferences</strong>. A single reminder can have its own timing, which wins over your usual setting.</p>
+HTML),
+            'recycle-bin' => $guide('account-and-data', 'Recycle Bin', 'Bring back deleted records, or delete them for good.', 'recycle_bin.view', ['activity-and-history'], <<<'HTML'
+<p>When you delete a transaction, account, card, budget, goal, loan, note, document or any other record, it moves to the <strong>Recycle Bin</strong>. It no longer counts in balances, reports or budgets.</p>
+<h2>Steps</h2>
+<ol><li>Open <strong>Recycle Bin</strong> from the menu.</li><li>Filter by module or by the date you deleted it, or search by name or reference.</li><li>Choose <strong>Restore</strong> to bring a record back with its entries, or <strong>Delete permanently</strong>.</li><li>Select several records, or <strong>Select all</strong>, to restore or delete them together. Deleting several needs you to type DELETE.</li></ol>
+<h2>Good to know</h2>
+<ul><li>Records stay for 60 days, then they are deleted permanently by themselves. Each row shows the date.</li><li>A record that needs something still in the Recycle Bin (a transaction on a deleted account, for example) cannot come back first: restore the account, then the transaction.</li><li>Permanent deletion also removes the files and note links of the record. Its reference number is never used again.</li><li>Monthly snapshots keep their totals; the deleted record's own line is removed from them.</li></ul>
+HTML),
+            'activity-and-history' => $guide('account-and-data', 'Activity log and sign-in history', 'See what changed in your account, and where you signed in.', 'my_activity.view', ['recycle-bin'], <<<'HTML'
+<p>Under <strong>My account</strong>, <strong>My activity</strong> lists what you did: records added, changed, deleted and restored, exports, downloads and security changes. <strong>Login history</strong> lists your sign-ins, sign-outs and failed attempts.</p>
+<h2>Tips</h2>
+<ul><li>Filter by area, result and dates, or search for a reference such as TXN-000012.</li><li>Only which fields changed is kept, never the amounts or text you typed.</li><li>Choose <strong>Export</strong> for a CSV, Excel or PDF copy.</li><li>Activity is kept for 5 years and sign-in history for 2 years.</li></ul>
+<h2>FAQ</h2>
+<p><strong>Can an administrator see my activity?</strong> Administrators see only account and security events (for example a sign-in or an export) with the time, never your financial records, amounts or descriptions.</p>
 HTML),
         ];
     }

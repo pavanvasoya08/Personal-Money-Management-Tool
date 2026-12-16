@@ -4,6 +4,8 @@ namespace App\Services\Exports;
 
 use App\Models\User;
 use App\Models\WhatIfScenario;
+use App\Services\Logging\AuditLogger;
+use App\Services\Logging\LogQueries;
 use App\Services\Obligations\Clock;
 use App\Services\Reporting\AnnualReview;
 use App\Services\Reporting\Breakdown;
@@ -15,6 +17,7 @@ use App\Services\Snapshots\SnapshotFigures;
 use App\Services\Snapshots\SnapshotManager;
 use App\Support\Money;
 use App\Support\UserTime;
+use App\View\Display;
 use InvalidArgumentException;
 
 /**
@@ -34,6 +37,10 @@ final class ReportDocuments
         'annual_review' => ['annual_review', 'Annual financial review'],
         'financial_snapshot' => ['snapshots', 'Financial snapshot'],
         'what_if_scenario' => ['simulator', 'What If scenario'],
+        // Phase 14: logs. The same queries as the screens (LogQueries); administrators get the approved four fields.
+        'my_activity' => ['my_activity', 'My Activity Log'],
+        'admin_activity' => ['admin.activity', 'User activity log'],
+        'admin_audit' => ['admin.audit', 'Audit log'],
     ];
 
     public const FORMATS = ['csv' => 'CSV', 'xlsx' => 'Excel', 'pdf' => 'PDF'];
@@ -48,11 +55,13 @@ final class ReportDocuments
             'annual_review' => ['type', 'year'],
             'financial_snapshot' => ['month'],
             'what_if_scenario' => ['scenario'],
+            'my_activity' => ['area', 'result', 'from', 'to'],
+            'admin_activity', 'admin_audit' => ['event', 'from', 'to'],
             default => throw new InvalidArgumentException('Unknown report type.'),
         };
         $out = [];
         foreach ($keep as $key) {
-            if (isset($input[$key]) && is_scalar($input[$key]) && preg_match('/^[A-Za-z0-9_\-]{1,26}$/', (string) $input[$key])) {
+            if (isset($input[$key]) && is_scalar($input[$key]) && preg_match('/^[A-Za-z0-9_.\-]{1,60}$/', (string) $input[$key])) {
                 $out[$key] = (string) $input[$key];
             }
         }
@@ -72,6 +81,9 @@ final class ReportDocuments
             'annual_review' => $this->review($user, $parameters),
             'financial_snapshot' => $this->snapshot($user, (string) ($parameters['month'] ?? '')),
             'what_if_scenario' => $this->scenario($user, (string) ($parameters['scenario'] ?? '')),
+            'my_activity' => $this->myActivity($user, $parameters),
+            'admin_activity' => $this->adminActivity($user, $parameters),
+            'admin_audit' => $this->adminAudit($user, $parameters),
             default => throw new InvalidArgumentException('Unknown report type.'),
         };
     }
@@ -225,5 +237,61 @@ final class ReportDocuments
         return (new ExportDocument('What If scenario: '.$scenario->name, 'Hypothetical projection — not real figures'))
             ->section('This scenario', $cols, $rows('scenario'), 'A projection only: no real record was created or changed.')
             ->section('Current path (no changes)', $cols, $rows('current'));
+    }
+
+    private function myActivity(User $user, array $parameters): ExportDocument
+    {
+        $tz = Clock::timezone((string) $user->getKey());
+        $rows = [];
+        foreach (app(LogQueries::class)->myActivity($user, $parameters)->orderByDesc('created_at')->orderByDesc('seq')->lazy(500) as $r) {
+            $fields = json_decode((string) $r->changes, true)['fields'] ?? [];
+            $rows[] = [UserTime::toLocal((string) $r->created_at, $tz)->format('Y-m-d H:i'), (string) $r->reference, ucfirst(str_replace(['_', '.'], ' ', (string) $r->module)),
+                (string) $r->description, (string) ($r->record_reference ?? ''), implode(', ', (array) $fields), ucfirst((string) $r->result), (string) ($r->ip_address ?? '')];
+        }
+
+        return (new ExportDocument('My Activity Log', self::range($parameters)))
+            ->section('Activity', [['When', 'text'], ['Reference', 'text'], ['Area', 'text'], ['Activity', 'text'], ['Record', 'text'], ['Fields changed', 'text'], ['Result', 'text'], ['IP address', 'text']], $rows,
+                'Times are in your timezone ('.$tz.'). Values are never stored in the log, only which fields changed.');
+    }
+
+    /** The approved four fields only (A1-14): event, user, time, safe reference. */
+    private function adminActivity(User $user, array $parameters): ExportDocument
+    {
+        $tz = Clock::timezone((string) $user->getKey());
+        $rows = [];
+        foreach (app(LogQueries::class)->adminActivity($user, $parameters)->orderByDesc('v.created_at')->lazy(500) as $r) {
+            $rows[] = [UserTime::toLocal((string) $r->created_at, $tz)->format('Y-m-d H:i'), Display::event((string) $r->event), (string) $r->user_reference, (string) $r->user_full_name, (string) ($r->safe_reference ?? '')];
+        }
+        app(AuditLogger::class)->log('admin.activity_exported', $user, null, 'logs', ['rows' => count($rows)]);
+
+        return (new ExportDocument('User activity log', self::range($parameters)))
+            ->section('Events', [['When', 'text'], ['Event', 'text'], ['Account reference', 'text'], ['Account name', 'text'], ['Record', 'text']], $rows, 'Times are in your timezone ('.$tz.').');
+    }
+
+    private function adminAudit(User $user, array $parameters): ExportDocument
+    {
+        $tz = Clock::timezone((string) $user->getKey());
+        $rows = [];
+        foreach (app(LogQueries::class)->adminAudit($user, $parameters)->orderByDesc('a.created_at')->lazy(500) as $r) {
+            $rows[] = [UserTime::toLocal((string) $r->created_at, $tz)->format('Y-m-d H:i'), (string) $r->reference, Display::event((string) $r->event),
+                trim(($r->actor_name ?? ($r->actor_type === 'system' ? 'System' : '')).' '.($r->actor_reference ?? '')), trim(($r->subject_name ?? '').' '.($r->subject_reference ?? '')), (string) ($r->record_reference ?? '')];
+        }
+        app(AuditLogger::class)->log('admin.audit_exported', $user, null, 'logs', ['rows' => count($rows)]);
+
+        return (new ExportDocument('Audit log', self::range($parameters)))
+            ->section('Entries', [['When', 'text'], ['Reference', 'text'], ['Event', 'text'], ['By', 'text'], ['Account', 'text'], ['Record', 'text']], $rows, 'Times are in your timezone ('.$tz.').');
+    }
+
+    private static function range(array $parameters): string
+    {
+        $from = $parameters['from'] ?? null;
+        $to = $parameters['to'] ?? null;
+
+        return match (true) {
+            $from && $to => $from.' to '.$to,
+            (bool) $from => 'From '.$from,
+            (bool) $to => 'Up to '.$to,
+            default => 'All dates',
+        };
     }
 }

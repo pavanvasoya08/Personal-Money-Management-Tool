@@ -11,6 +11,7 @@ use App\Notifications\Security\ResetPasswordLink;
 use App\Services\Logging\AuditLogger;
 use App\Services\Logging\LoginHistoryRecorder;
 use App\Services\References\ReferenceAllocator;
+use App\Services\Snapshots\SnapshotManager;
 use Illuminate\Notifications\AnonymousNotifiable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
@@ -142,16 +143,23 @@ class AccountActionsTest extends DatabaseTestCase
         $this->assertNull(DB::table('login_histories')->where('user_id', $user->id)->value('ip_address'));
     }
 
-    public function test_the_deletion_job_never_orphans_workspace_records(): void
+    public function test_the_deletion_job_removes_snapshots_scenarios_and_their_history(): void
     {
+        // Phase 14: every module's clean-up is built, so these no longer block the deletion.
+        $this->travelTo(new \DateTimeImmutable('2026-06-15 06:00:00', new \DateTimeZone('UTC')));
         $user = $this->makeUser();
-        // A record of a module whose clean-up is not built yet (What If scenarios; tags are purged since Phase 13).
         DB::table('what_if_scenarios')->insert(['id' => (string) Str::ulid(), 'user_id' => $user->id, 'name' => 'Fixture scenario', 'baseline' => '{}', 'assumptions' => '{}', 'created_at' => now('UTC'), 'updated_at' => now('UTC')]);
+        $snapshot = app(SnapshotManager::class)->generate($user, 2026, 5, 'user');
+        app(SnapshotManager::class)->recalculate($user, $snapshot, 'Fixture');
+        $this->assertGreaterThan(0, DB::table('snapshot_revisions')->where('user_id', $user->id)->count());
 
         (new DeleteUserAccount($user->id, $this->super->id))->handle(app(AuditLogger::class));
 
-        $this->assertDatabaseHas('users', ['id' => $user->id]);
-        $this->assertDatabaseHas('audit_logs', ['event' => 'user.deletion_blocked', 'subject_user_id' => $user->id]);
+        $this->assertDatabaseMissing('users', ['id' => $user->id]);
+        foreach (['what_if_scenarios', 'financial_snapshots', 'snapshot_revisions', 'exports'] as $table) {
+            $this->assertSame(0, DB::table($table)->where('user_id', $user->id)->count(), $table);
+        }
+        $this->assertDatabaseMissing('audit_logs', ['event' => 'user.deletion_blocked', 'subject_user_id' => $user->id]);
     }
 
     public function test_the_deletion_job_removes_phase_6_financial_records_with_the_account(): void

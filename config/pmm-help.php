@@ -27,5 +27,8 @@ return [
         'workspace.notes.index' => 'notes-and-documents',
         'workspace.documents.index' => 'notes-and-documents',
         'workspace.reminders.index' => 'reminders',
+        'workspace.recycle-bin' => 'recycle-bin',
+        'settings.activity' => 'activity-and-history',
+        'settings.login-history' => 'activity-and-history',
     ],
 ];

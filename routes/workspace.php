@@ -21,6 +21,7 @@ use App\Http\Controllers\Workspace\NoteCategoriesController;
 use App\Http\Controllers\Workspace\NotesController;
 use App\Http\Controllers\Workspace\ReconciliationsController;
 use App\Http\Controllers\Workspace\RecurringController;
+use App\Http\Controllers\Workspace\RecycleBinController;
 use App\Http\Controllers\Workspace\RemindersController;
 use App\Http\Controllers\Workspace\ReportsController;
 use App\Http\Controllers\Workspace\SimulatorController;
@@ -159,3 +160,9 @@ Route::post('/reminders/{reference}/done', [RemindersController::class, 'complet
 Route::post('/reminders/{reference}/stop', [RemindersController::class, 'stop'])->middleware('permission:reminders.edit')->where('reference', $reference)->name('reminders.stop');
 Route::post('/reminders/{reference}/resume', [RemindersController::class, 'resume'])->middleware('permission:reminders.edit')->where('reference', $reference)->name('reminders.resume');
 $module('reminders', 'reminders', RemindersController::class, 'reminders', 'reference', $reference, show: false);
+
+// Phase 14: the central Recycle Bin (MRD Part 25). Each action calls the module's own restore / permanent delete.
+Route::get('/recycle-bin', [RecycleBinController::class, 'index'])->middleware('permission:recycle_bin.view')->name('recycle-bin');
+Route::post('/recycle-bin/restore', [RecycleBinController::class, 'restore'])->middleware('permission:recycle_bin.restore')->name('recycle-bin.restore');
+Route::post('/recycle-bin/delete', [RecycleBinController::class, 'destroy'])->middleware('permission:recycle_bin.perm_delete')->name('recycle-bin.delete');
+Route::post('/recycle-bin/empty', [RecycleBinController::class, 'empty'])->middleware('permission:recycle_bin.perm_delete')->name('recycle-bin.empty');

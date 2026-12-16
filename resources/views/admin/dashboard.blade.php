@@ -64,6 +64,29 @@
         @endif
     </div>
 
+    @if ($summary['activity'] !== [] || $summary['logins'] !== [])
+        <x-section title="User activity and security, last 7 days" :subtitle="'Since '.\App\View\Display::calendarDate($summary['from']).'. Event counts only, for the accounts you can see.'" class="mt-3">
+            <div class="row g-3">
+                @foreach (['logins' => ['Sign-in events', 'admin.login-history'], 'activity' => ['Account and security events', 'admin.activity']] as $kind => [$heading, $route])
+                    @if ($summary[$kind] !== [])
+                        <div class="col-lg-6">
+                            <h3 class="pmm-subheading">{{ $heading }}</h3>
+                            <table class="pmm-table compact">
+                                <caption class="visually-hidden">{{ $heading }}, last 7 days</caption>
+                                <thead><tr><th scope="col">Event</th><th scope="col" class="text-end">Count</th></tr></thead>
+                                <tbody>
+                                    @foreach (array_slice($summary[$kind], 0, 8, true) as $event => $n)
+                                        <tr><td><a href="{{ route($route, ['event' => $event, 'from' => $summary['from']]) }}">{{ $kind === 'logins' ? (\App\Http\Controllers\Account\HistoryController::LOGIN_EVENTS[$event][0] ?? \App\View\Display::event($event)) : \App\View\Display::event($event) }}</a></td><td class="text-end">{{ $n }}</td></tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                @endforeach
+            </div>
+        </x-section>
+    @endif
+
     @unless ($super)
         <x-section title="Your administrative permissions" subtitle="Granted by the Super Admin. Ask them if you need more." class="mt-3">
             @forelse ($myGrants as $key)
