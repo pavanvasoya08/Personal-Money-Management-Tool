@@ -8,7 +8,92 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
-## Phase 9 status — awaiting local runtime verification
+## Phase 10 status — awaiting local runtime verification
+
+Phase 10 is **Main Dashboard, Net Worth & Financial Calendar**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 16 Dec 2026. Budgets and goals were delivered in Phase 8. The What If simulator belongs to Phase 12.
+
+**Main rule: one shared reporting service.** Every figure on the dashboard, the Net Worth page and the calendar comes from `App\Services\Reporting\*`, which builds on the same `PeriodTotals` rules as every period total. The views only display figures; they never calculate them. Nothing on these pages creates or changes a record.
+
+**Added:**
+
+- **Dashboard** (`/my/dashboard`, MRD Part 13):
+  - Lifetime income, expenses and savings, from your first completed transaction to today. The report period never changes them.
+  - A lifetime chart by month, calendar year or financial year (your start month). It shows income, net expense and savings, with the figures in a table underneath.
+  - Expenses by payment method: lifetime net expense, net of refunds. It always adds up to the lifetime expense figure.
+  - Current financial position:
+    - cash, bank balances, card outstanding, receivables, payables and EMI principal left
+    - remaining EMI, including future interest, so it is kept apart from net worth
+    - active subscriptions, with an estimated monthly cost
+    - active recurring rules and pending entries
+  - Lifetime totals: money lent and borrowed, EMI paid, interest paid, subscription payments and goal contributions.
+  - "Waiting and coming up" for the next 30 days, from Phase 9.
+  - Budgets this period, each shown on its own, and active goals.
+  - Your 10 latest transactions, recent notifications and recent activity.
+- **Net worth** (`/my/net-worth`, D-10), shown as "Net Worth (Tracked Accounts)":
+  - Assets: bank and cash accounts that count in net worth, prepaid cards, credit cards in credit, and money lent.
+  - Liabilities: card outstanding, money borrowed, and EMI principal except card EMI.
+  - Liabilities count the principal still owed; future interest is not counted.
+  - Each line links to its record. Accounts set not to count are listed apart.
+- **Financial calendar** (`/my/calendar`):
+  - A month view, Monday first, with day and month totals. On phones it becomes a list of busy days.
+  - Dates to watch: EMI installments, subscription charges and expected renewals, recurring entries and expected dates, loan due dates, goal target dates and credit card payment due days.
+  - Each date shows its state: overdue, due, expected, done or skipped.
+  - A day panel lists that day's dates and transactions.
+- **Sidebar:** Net worth and Financial calendar appear as soon as their routes exist, using the existing `net_worth.view` and `calendar.view` keys.
+
+**Database:** no migrations, no table changes, no new permission keys, no new dependencies. Chart.js was already part of the project.
+
+**Verified in the build environment:**
+
+- `php -l` passes on every PHP file, and all 154 Blade templates compile.
+- `pint --test` passes.
+- `npm run lint` and `npm run build` pass.
+- `ReportingRulesTest`: 12 of 12 checks, including the subscription monthly cost (₹811.50) and the calendar grid.
+- The reporting queries were run on MariaDB against the schema with sample rows:
+  - Net worth gives the T-34 line totals: bank ₹91,800, cash ₹10,000, card ₹3,000 and EMI ₹4,93,370.82. A card EMI and an excluded account are left out.
+  - The payment-method breakdown adds up to net expense, with a refund counted under its expense's payment method.
+  - The monthly buckets add up to the lifetime totals. A late-evening UTC entry falls on the right local day.
+
+**Pending your local run:** the Laravel test suite cannot run in the build environment (it needs PHP 8.4 or later).
+
+- `php artisan test`, which adds `DashboardReportingTest` and `ReportingRulesTest`
+- `pint --test`
+- the checklist below
+
+## Update a Phase 9 install to Phase 10 (Windows 11 + XAMPP)
+
+```powershell
+# GitHub Desktop: fetch, switch to phase-10, pull. Then in the repository folder:
+php artisan config:clear
+npm ci
+npm run build
+php artisan view:clear
+php artisan route:clear
+php artisan test
+vendor\bin\pint --test
+```
+
+There are no migrations in this phase. Never run `migrate:fresh`, `db:wipe` or any reset against `pmm_development`.
+
+## Phase 10 manual testing checklist
+
+1. **Dashboard lifetime figures.** Open the Dashboard. Lifetime income, expenses and savings match the sum of your months on the Transactions page ("Summary for" each month).
+2. **Chart groupings.** Switch the chart between By month, By calendar year and By financial year. Open "Show the figures": the rows add up to the lifetime cards.
+3. **Payment methods.** The payment-method list adds up to Lifetime expenses. A refund reduces the method of the expense it refunds.
+4. **Pending entries.** Add a pending expense. The lifetime figures and the balances do not change, and "Pending entries" goes up by one.
+5. **Net worth.** Open Net worth:
+   - Loan principal still owed is counted, but the EMI's future interest is not.
+   - A card EMI plan adds nothing beyond the card outstanding.
+   - Edit an account to untick "include in net worth": it moves to "Not included".
+6. **Rules example (T-34).** In a test workspace, set up savings ₹91,800, cash ₹10,000, money lent ₹12,000, card outstanding ₹3,000 and an EMI with ₹4,93,370.82 principal left. Net worth shows −₹3,82,570.82.
+7. **Calendar.** Open Financial calendar:
+   - Installments, renewals, recurring dates, loan due dates and goal target dates appear on their days. Expected ones are marked "Expected".
+   - Click a day to see its transactions.
+   - Previous and next month work. On a phone, the busy days are listed.
+8. **Nothing is recorded.** Browsing the dashboard, net worth and calendar creates no transaction and changes no balance.
+9. **Privacy.** Sign in as another user or an administrator. Their dashboard, net worth and calendar show only their own records, never the first user's.
+
+## Phase 9 status — merged into development
 
 Phase 9 is **Lending, EMI, Cards & Subscriptions**, as set by the approved roadmap (MRD Part 34). The owner confirmed this scope on 14 Dec 2026. It covers lending, borrowing, EMI, subscriptions, recurring transactions and their reminders and calculations.
 
