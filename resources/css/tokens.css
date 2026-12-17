@@ -62,18 +62,18 @@
   --pmm-info-subtle: #f0f9ff;
 
   /* Surfaces and text */
-  --pmm-app-bg: #f5f5f5;
+  --pmm-app-bg: #f4f6f9;          /* Calm look (owner-picked direction A) */
   --pmm-sidebar-bg: #ffffff;
   --pmm-header-bg: #ffffff;
   --pmm-surface: #ffffff;
   --pmm-surface-muted: #f3f4f6;
   --pmm-surface-sunken: #f9fafb;
-  --pmm-text: #111827;
+  --pmm-text: #0f172a;
   --pmm-text-secondary: #374151;
-  --pmm-text-muted: #6b7280;
+  --pmm-text-muted: #5b6474;      /* 5.5:1 on the page background */
   --pmm-text-inverse: #ffffff;
   --pmm-icon-stroke: 1.5;   /* Lucide icon line thickness (default Lucide is 2; try 1.25 to 2) */
-  --pmm-border: #e5e7eb;
+  --pmm-border: #e6e9ef;
   --pmm-border-strong: #d1d5db;
 
   /* Interaction states */
@@ -128,7 +128,7 @@
   /* Shape and depth */
   --pmm-radius-sm: 8px;
   --pmm-radius: 12px;
-  --pmm-radius-lg: 16px;
+  --pmm-radius-lg: 20px;
   --pmm-radius-pill: 999px;
   --pmm-shadow-sm: 0 1px 2px rgba(16, 24, 40, 0.05);
   --pmm-shadow: 0 4px 12px rgba(16, 24, 40, 0.08);

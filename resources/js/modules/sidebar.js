@@ -30,6 +30,12 @@ export function initSidebar(root) {
     const isMobile = () => window.matchMedia(MOBILE).matches;
 
     app.classList.toggle('sidebar-collapsed', readCollapsed());
+    // The phone tab bar's More button opens the same drawer as the header's menu button.
+    app.addEventListener('click', (event) => {
+        if (event.target.closest('[data-open-sidebar]')) {
+            toggle?.click();
+        }
+    });
 
     const closeDrawer = () => {
         if (app.classList.contains('sidebar-open')) {

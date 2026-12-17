@@ -48,6 +48,7 @@
             </main>
             <x-layout.footer />
         </div>
+        @if ($workspace === 'personal')<x-layout.bottom-nav />@endif
     </div>
     {{ $drawers ?? '' }}
     @stack('modals')

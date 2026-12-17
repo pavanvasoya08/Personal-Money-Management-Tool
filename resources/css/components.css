@@ -651,3 +651,84 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
   .pmm-kpi-grid .pmm-kpi-label { font-size: var(--pmm-fs-xs); }
   .pmm-kpi-grid .pmm-kpi-foot { display: none; }
 }
+
+/* ---------- Calm dashboard (owner-picked design direction A) ---------- */
+.pmm-dash-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; margin-bottom: 1.25rem; }
+.pmm-dash-date { font-size: var(--pmm-fs-sm); color: var(--pmm-text-muted); }
+.pmm-dash-title { margin: .125rem 0 0; font-size: 1.625rem; font-weight: var(--pmm-fw-bold); letter-spacing: -.01em; }
+.pmm-hero { height: 100%; padding: 1.75rem 1.75rem 1.5rem; display: flex; flex-wrap: wrap; align-items: flex-end; gap: 1.5rem 2rem; }
+.pmm-hero-main { flex: 1 1 280px; min-width: 0; }
+.pmm-hero-label { font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-muted); }
+.pmm-hero-value { font-size: clamp(2rem, 4vw, 2.75rem); font-weight: var(--pmm-fw-bold); letter-spacing: -.02em; line-height: 1.15; margin-top: .25rem; font-variant-numeric: tabular-nums; }
+.pmm-hero-value .pmm-amount { color: inherit; }
+.pmm-hero-sub { display: inline-block; margin-top: .375rem; font-size: var(--pmm-fs-sm); color: var(--pmm-text-muted); }
+.pmm-hero-sub:hover { color: var(--pmm-primary); }
+.pmm-hero-month { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; }
+.pmm-hero-month > a, .pmm-hero-month > div { display: flex; flex-direction: column; color: inherit; }
+.pmm-hero-mlabel { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); }
+.pmm-hero-mvalue { font-size: 1.25rem; font-weight: var(--pmm-fw-semibold); margin-top: .125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pmm-hero-mvalue.is-in { color: var(--pmm-income); }
+.pmm-hero-mvalue.is-out { color: var(--pmm-expense); }
+.pmm-hero-note { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); }
+.pmm-quick { height: 100%; padding: 1.25rem; }
+.pmm-quick-title { font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); margin: 0 0 .75rem; }
+.pmm-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }
+.pmm-quick-btn { display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 64px; border-radius: 14px; border: 1px solid var(--pmm-border); background: var(--pmm-surface-sunken); color: var(--pmm-text-secondary); font-weight: var(--pmm-fw-semibold); font-size: var(--pmm-fs-sm); text-align: center; }
+.pmm-quick-btn:hover, .pmm-quick-btn:focus-visible { border-color: currentColor; }
+.pmm-quick-icon { display: none; }
+.pmm-quick-btn.is-expense { background: #fdf3f3; border-color: #f3d9d9; color: #991b1b; }
+.pmm-quick-btn.is-income { background: #f1faf4; border-color: #d6eedd; color: #166534; }
+.pmm-quick-btn.is-transfer { background: #f2f7fe; border-color: #d9e5f7; color: #1e4e9c; }
+.pmm-quick-btn.is-bill { background: #fff7ed; border-color: #fbe3c8; color: #9a3412; }
+.pmm-dash-line { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .625rem 0; border-bottom: 1px solid var(--pmm-border); color: inherit; }
+.pmm-dash-line:last-of-type { border-bottom: 0; }
+.pmm-dash-amount { font-weight: var(--pmm-fw-semibold); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.pmm-dash-meter { padding: .5rem 0; }
+.pmm-dash-subhead { font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); margin: .75rem 0 .25rem; }
+.pmm-dash-accounts { display: flex; flex-direction: column; gap: .5rem; }
+.pmm-dash-account { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem .875rem; border-radius: 14px; background: var(--pmm-surface-sunken); color: inherit; }
+.pmm-dash-account:hover { background: var(--pmm-hover-bg); color: inherit; }
+.pmm-dash-account.is-card { background: #fff7ed; }
+.pmm-dash-account.is-card .pmm-cell-sub, .pmm-dash-account.is-card .pmm-dash-amount { color: #9a3412; }
+.pmm-dash-day { font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-muted); text-transform: uppercase; letter-spacing: .04em; margin: 1rem 0 .125rem; }
+.pmm-dash-day:first-child { margin-top: 0; }
+.pmm-dash-txn { display: flex; align-items: center; gap: .875rem; padding: .625rem 0; border-bottom: 1px solid var(--pmm-border); color: inherit; }
+.pmm-dash-txn:hover { color: inherit; background: var(--pmm-surface-sunken); }
+.pmm-dash-avatar { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: var(--pmm-fw-bold); flex-shrink: 0; }
+
+/* Phone tab bar (direction C). Hidden from 576px up. */
+.pmm-bottom-nav { display: none; }
+@media (max-width: 575.98px) {
+  .pmm-bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 1030; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-items: center;
+    height: calc(64px + env(safe-area-inset-bottom)); padding-bottom: env(safe-area-inset-bottom); background: var(--pmm-surface); border-top: 1px solid var(--pmm-border); }
+  .pmm-bottom-nav > a, .pmm-bottom-nav > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: transparent; color: var(--pmm-text-muted); font-size: 11px; font-weight: var(--pmm-fw-medium); }
+  .pmm-bottom-nav > a i, .pmm-bottom-nav > button i { font-size: 1.25rem; }
+  .pmm-bottom-nav > a.is-active { color: var(--pmm-primary); font-weight: var(--pmm-fw-semibold); }
+  .pmm-bottom-add { display: flex; justify-content: center; }
+  .pmm-bottom-add-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--pmm-primary); color: #fff; display: grid; place-items: center; font-size: 1.5rem; margin-top: -18px; }
+  .pmm-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }
+  .pmm-header .pmm-quick-add { display: none; }
+
+  /* Dashboard on phones (direction C): coloured net worth card, round quick actions, account chips. */
+  .pmm-dash-head { margin-bottom: 1rem; }
+  .pmm-dash-title { font-size: 1.25rem; }
+  .pmm-hero { background: var(--pmm-primary); border-color: var(--pmm-primary); color: #fff; padding: 1.25rem; gap: .875rem; border-radius: 22px; }
+  .pmm-hero-label, .pmm-hero-sub, .pmm-hero-mlabel, .pmm-hero-note { color: #dce6fa; }
+  .pmm-hero-label .pmm-term { color: #dce6fa; }
+  .pmm-hero-value { font-size: 2rem; }
+  .pmm-hero-month { gap: .5rem 1.25rem; }
+  .pmm-hero-mvalue { font-size: 1rem; }
+  .pmm-hero-mvalue.is-in, .pmm-hero-mvalue.is-out { color: #fff; }
+  .pmm-quick { background: transparent; border: 0; padding: 0; }
+  .pmm-quick-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .pmm-quick-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+  .pmm-quick-btn { flex-direction: column; gap: .375rem; min-height: 0; padding: 0; border: 0; background: transparent !important; color: var(--pmm-text-secondary) !important; font-size: 12px; font-weight: var(--pmm-fw-medium); }
+  .pmm-quick-icon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 16px; font-size: 1.25rem; }
+  .pmm-quick-btn.is-expense .pmm-quick-icon { background: #fdecec; color: #b91c1c; }
+  .pmm-quick-btn.is-income .pmm-quick-icon { background: #e7f6ec; color: #15803d; }
+  .pmm-quick-btn.is-transfer .pmm-quick-icon { background: #e8f0fc; color: #1a4fa8; }
+  .pmm-quick-btn.is-bill .pmm-quick-icon { background: #fff1e6; color: #9a3412; }
+  .pmm-dash-trio > .pmm-dash-acc-col { order: -1; }
+  .pmm-dash-accounts { flex-direction: row; overflow-x: auto; gap: .625rem; scroll-snap-type: x mandatory; padding-bottom: .25rem; }
+  .pmm-dash-account { flex: 0 0 150px; flex-direction: column; align-items: flex-start; gap: .25rem; background: var(--pmm-surface-sunken); scroll-snap-align: start; }
+}
