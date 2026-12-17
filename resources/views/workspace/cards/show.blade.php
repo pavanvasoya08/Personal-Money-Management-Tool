@@ -25,7 +25,7 @@
     <div class="row g-3">
         <div class="col-xl-8">
             <x-section class="mb-3"><div class="pmm-holding-card">@include('workspace.cards._figures', ['card' => $card])</div></x-section>
-            <x-table label="Recent transactions" title="Recent transactions" :empty="$recent->isEmpty()" :compact="true">
+            <x-table label="Recent transactions" class="pmm-txn-list" title="Recent transactions" :empty="$recent->isEmpty()" :compact="true">
                 @can('transactions.view')
                     <x-slot:actions><x-button :href="route('workspace.transactions.index', ['holding' => 'card:'.$card->id])" variant="plain" size="sm">View all</x-button></x-slot:actions>
                 @endcan

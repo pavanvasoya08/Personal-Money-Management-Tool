@@ -238,7 +238,7 @@
 
     @can('transactions.view')
         <div class="mb-3">
-            <x-table label="Latest transactions" title="Latest transactions" subtitle="Your 10 most recent entries." :empty="$latest->isEmpty()" :compact="true">
+            <x-table label="Latest transactions" class="pmm-txn-list" title="Latest transactions" subtitle="Your 10 most recent entries." :empty="$latest->isEmpty()" :compact="true">
                 <x-slot:actions><x-button :href="route('workspace.transactions.index')" variant="plain" size="sm">View all</x-button></x-slot:actions>
                 <x-slot:head>
                     <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account or card</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>

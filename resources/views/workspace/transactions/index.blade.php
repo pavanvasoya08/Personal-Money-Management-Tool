@@ -30,17 +30,18 @@
             <span class="fs-sm text-muted">{{ $month['label'] }} · {{ (new \App\Support\Period($month['from'], $month['to'], ''))->range() }}</span>
             <noscript><button type="submit" class="btn btn-default btn-sm">Show</button></noscript>
         </form>
-        <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' : 'Net of refunds' }}</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Net · '.$month['label']" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>In this period, not counted yet</x-slot:foot></x-stat-card></div>
+        {{-- Phones: the four figures as a 2×2 grid (UI review). --}}
+        <div class="row g-2 g-sm-3 mb-3 pmm-kpi-grid">
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' : 'Net of refunds' }}</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Net · '.$month['label']" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>In this period, not counted yet</x-slot:foot></x-stat-card></div>
         </div>
     @endunless
 
     @include('workspace._bin-note')
 
-    <x-table label="Transactions" :empty="$transactions->isEmpty()">
+    <x-table label="Transactions" :empty="$transactions->isEmpty()" class="pmm-txn-list">
         <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.transactions.index', 'label' => 'All transactions', 'module' => 'transactions'])</x-slot:tabs>
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search description, notes or reference…" :keep="['sort', 'dir', 'per_page', 'view', 'holding', 'category', 'tag', 'contact', 'method', 'from', 'to', 'min', 'max']">

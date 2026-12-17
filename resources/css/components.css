@@ -628,3 +628,26 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 /* UI review: a rename field in a table row stays a sensible width. */
 .pmm-inline-rename { max-width: 26rem; }
 .pmm-inline-rename .form-control { min-width: 0; }
+
+/* UI review: compact transaction rows on phones (.pmm-txn-list; cell built in transactions/_row). */
+.pmm-mcell { display: none; }
+.pmm-mrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: .75rem; row-gap: .15rem; align-items: baseline; color: inherit; text-decoration: none; }
+.pmm-mrow:hover, .pmm-mrow:focus-visible { color: inherit; }
+.pmm-mrow-main { display: flex; align-items: center; gap: .4rem; min-width: 0; }
+.pmm-mrow-main .pmm-cell-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmm-mrow-amount { text-align: right; white-space: nowrap; font-weight: var(--pmm-fw-semibold); }
+.pmm-mrow-sub { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pmm-mrow-bal { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); text-align: right; white-space: nowrap; }
+@media (max-width: 575.98px) {
+  .pmm-txn-list .pmm-table-stack tbody tr { display: flex; align-items: center; padding: 0; }
+  .pmm-txn-list .pmm-table-stack tbody td { display: none; }
+  .pmm-txn-list .pmm-table-stack tbody td.pmm-mcell { display: block; flex: 1 1 auto; min-width: 0; padding: .65rem 1rem !important; text-align: left; }
+  .pmm-txn-list .pmm-table-stack tbody td.col-actions { display: block; flex: 0 0 auto; padding: 0 .5rem 0 0 !important; }
+  .pmm-txn-list .pmm-table-stack tbody td.pmm-mcell::before, .pmm-txn-list .pmm-table-stack tbody td.col-actions::before { content: none; }
+  /* The 2×2 summary: smaller figures so ₹1,23,456.00 fits half a phone. */
+  .pmm-kpi-grid .pmm-kpi { padding: .85rem; gap: .25rem; }
+  .pmm-kpi-grid .pmm-kpi-value { font-size: 1.125rem; }
+  .pmm-kpi-grid .pmm-kpi-icon { width: 32px; height: 32px; font-size: 1rem; }
+  .pmm-kpi-grid .pmm-kpi-label { font-size: var(--pmm-fs-xs); }
+  .pmm-kpi-grid .pmm-kpi-foot { display: none; }
+}

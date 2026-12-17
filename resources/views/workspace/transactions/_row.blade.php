@@ -1,6 +1,27 @@
 {{-- One transaction row (list pages and the recent lists of accounts and cards). --}}
 @php $t = $transaction; $trashed = $t->trashed(); @endphp
 <tr>
+    {{--
+        Phones (UI review): one compact cell (with its own link) replaces the stacked cells inside .pmm-txn-list: name and amount,
+        then date · category · account or card. Hidden on larger screens; the other cells are hidden on phones.
+    --}}
+    @php
+        $place = $t->type->value === 'transfer'
+            ? trim(($t->sourceAccount?->name ?? $t->sourceCard?->name ?? '').' → '.($t->destinationAccount?->name ?? $t->destinationCard?->name ?? ''))
+            : ($t->sourceAccount?->name ?? $t->sourceCard?->name ?? '');
+        $what = $t->is_split ? 'Split' : ($t->category?->name ?? ($t->type->value === 'transfer' ? null : $t->type->label()));
+    @endphp
+    <td class="pmm-mcell">
+        <{{ $trashed ? 'span' : 'a' }} class="pmm-mrow" @unless ($trashed) href="{{ route('workspace.transactions.show', $t->reference) }}" @endunless>
+            <span class="pmm-mrow-main">
+                <span class="pmm-cell-title">{{ $t->description ?: $t->type->label() }}</span>
+                @if ($t->status->value !== 'completed')<x-status-badge :status="$t->status" />@endif
+            </span>
+            <span class="pmm-mrow-amount"><x-money :amount="(string) $t->amount" :type="$t->type" /></span>
+            <span class="pmm-mrow-sub">{{ \App\View\Display::date($t->occurred_at) }}{{ $what ? ' · '.$what : '' }}@unless ($hideHolding ?? false){{ $place !== '' ? ' · '.$place : '' }}@endunless</span>
+            @if (($showBalance ?? false) && ($balanceAfter ?? null) !== null)<span class="pmm-mrow-bal">Balance <x-money :amount="$balanceAfter" /></span>@endif
+        </{{ $trashed ? 'span' : 'a' }}>
+    </td>
     <td data-label="Date" class="text-nowrap">{{ \App\View\Display::dateTime($t->occurred_at) }}</td>
     <td data-label="Description">
         @if ($trashed)
