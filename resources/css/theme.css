@@ -400,12 +400,7 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
   /* Transactions: the period picker line is not on the phone screen (the figures show the month). */
   form[aria-label="Summary period"] { display: none !important; }
 
-  /* Dashboard hero: the month figures on one short line. */
-  .pmm-hero-month { flex-direction: row; flex-wrap: wrap; gap: .25rem 1rem; }
-  .pmm-hero-month > * { display: flex; align-items: baseline; gap: .25rem; }
-  .pmm-hero-mlabel { font-size: 12px; }
-  .pmm-hero-mvalue { font-size: .8125rem; font-weight: var(--pmm-fw-semibold); margin: 0; }
-  .pmm-hero-sub { display: none; }
+  /* Dashboard: account chips. */
   .pmm-dash-account { padding: .625rem .75rem; flex: 0 0 140px; }
   .pmm-dash-account .pmm-cell-sub { font-size: 12px; }
 }

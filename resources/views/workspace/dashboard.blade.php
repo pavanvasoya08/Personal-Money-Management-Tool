@@ -45,51 +45,60 @@
     @endif
 
 
+    @php
+        $canAdd = auth()->user()->can('transactions.create');
+        $payBill = route('workspace.transactions.create', ['type' => 'transfer'] + ($payCard ? ['to' => 'card:'.$payCard->id] : []));
+    @endphp
     <div class="row g-3 mb-3">
-        <div class="col-12">
-            <section class="pmm-card pmm-hero" aria-label="Net worth and this month">
+        {{-- Net worth and this month (owner-approved design, 17 Dec 2026), quick actions in their own card beside it. --}}
+        <div @class(['col-lg-8 col-xxl-9' => $canAdd, 'col-12' => ! $canAdd])>
+            <section class="pmm-card pmm-nw" aria-label="Net worth and this month">
                 @can('net_worth.view')
-                    <div class="pmm-hero-main">
-                        <div class="pmm-hero-label">Net worth<x-term name="net_worth" /></div>
-                        <div class="pmm-hero-value"><x-money :amount="$worth['net_worth']" /></div>
-                        <a class="pmm-hero-sub" href="{{ route('workspace.net-worth') }}">Assets {{ Money::format($worth['assets']) }} · Owed {{ Money::format($worth['liabilities']) }}</a>
-                    </div>
+                    <div class="pmm-nw-label">Net worth<x-term name="net_worth" /></div>
+                    <div class="pmm-nw-value"><x-money :amount="$worth['net_worth']" /></div>
+                    <a class="pmm-nw-sub" href="{{ route('workspace.net-worth') }}">Assets {{ Money::format($worth['assets']) }} · Owed {{ Money::format($worth['liabilities']) }}</a>
                 @endcan
                 @if ($month)
-                    <div class="pmm-hero-month">
-                        <a href="{{ route('workspace.transactions.index', ['type' => 'income', 'from' => $month['from'], 'to' => $month['to']]) }}">
-                            <span class="pmm-hero-mlabel">In · {{ $month['label'] }}</span><span class="pmm-hero-mvalue is-in">+{{ Money::format($month['income']) }}</span></a>
-                        <a href="{{ route('workspace.transactions.index', ['type' => 'expense', 'from' => $month['from'], 'to' => $month['to']]) }}">
-                            <span class="pmm-hero-mlabel">Out</span><span class="pmm-hero-mvalue is-out">−{{ Money::format($month['expense']) }}</span></a>
-                        <div><span class="pmm-hero-mlabel">Saved</span><span class="pmm-hero-mvalue">{{ Money::format($month['net']) }}</span>
-                            @if ($month['pending'] > 0)<span class="pmm-hero-note">{{ $month['pending'] }} pending not counted</span>@endif</div>
+                    <div class="pmm-nw-month">
+                        <div class="pmm-nw-month-head">
+                            <h2 class="pmm-nw-month-title">This month</h2>
+                            <span class="pmm-nw-period">{{ $month['label'] }}</span>
+                        </div>
+                        <div class="pmm-nw-tiles">
+                            <a class="pmm-nw-tile" href="{{ route('workspace.transactions.index', ['type' => 'income', 'from' => $month['from'], 'to' => $month['to']]) }}">
+                                <span class="pmm-nw-mark tone-income" aria-hidden="true"><i class="icon-arrow-down"></i></span>
+                                <span class="min-w-0"><span class="pmm-nw-tlabel"><span class="d-none d-sm-inline">Money in</span><span class="d-sm-none">In · {{ mb_substr($month['label'], 0, 3) }}</span></span>
+                                    <span class="pmm-nw-tvalue text-income">+{{ Money::format($month['income']) }}</span></span>
+                            </a>
+                            <a class="pmm-nw-tile" href="{{ route('workspace.transactions.index', ['type' => 'expense', 'from' => $month['from'], 'to' => $month['to']]) }}">
+                                <span class="pmm-nw-mark tone-expense" aria-hidden="true"><i class="icon-arrow-up"></i></span>
+                                <span class="min-w-0"><span class="pmm-nw-tlabel"><span class="d-none d-sm-inline">Money out</span><span class="d-sm-none">Out</span></span>
+                                    <span class="pmm-nw-tvalue text-expense">−{{ Money::format($month['expense']) }}</span></span>
+                            </a>
+                            <div class="pmm-nw-tile">
+                                <span class="pmm-nw-mark tone-primary" aria-hidden="true">₹</span>
+                                <span class="min-w-0"><span class="pmm-nw-tlabel">Saved</span>
+                                    <span class="pmm-nw-tvalue">{{ Money::format($month['net']) }}</span></span>
+                            </div>
+                        </div>
+                        @if ($month['pending'] > 0)<p class="pmm-nw-note">{{ $month['pending'] }} pending {{ (int) $month['pending'] === 1 ? 'entry is' : 'entries are' }} not counted yet.</p>@endif
                     </div>
                 @endif
-                @can('transactions.create')
-                    {{-- Desktop: the actions sit inside the hero card, as on the design canvas. --}}
-                    <div class="pmm-hero-actions d-none d-sm-flex">
-                        <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" variant="default" icon="icon-minus">Expense</x-button>
-                        <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="icon-plus">Income</x-button>
-                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
-                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'] + ($payCard ? ['to' => 'card:'.$payCard->id] : []))" variant="default" icon="icon-credit-card">Pay card bill</x-button>
-                    </div>
-                @endcan
             </section>
         </div>
-        @can('transactions.create')
-            {{-- Phone: round quick actions under the blue card (look C). --}}
-            <div class="col-12 d-sm-none">
-                <section class="pmm-card pmm-quick" aria-label="Quick actions">
-                    <h2 class="pmm-quick-title">Quick actions</h2>
-                    <div class="pmm-quick-grid">
-                        <a class="pmm-quick-btn is-expense" href="{{ route('workspace.transactions.create', ['type' => 'expense']) }}"><span class="pmm-quick-icon" aria-hidden="true"><i class="icon-minus"></i></span>Expense</a>
-                        <a class="pmm-quick-btn is-income" href="{{ route('workspace.transactions.create', ['type' => 'income']) }}"><span class="pmm-quick-icon" aria-hidden="true"><i class="icon-plus"></i></span>Income</a>
-                        <a class="pmm-quick-btn is-transfer" href="{{ route('workspace.transactions.create', ['type' => 'transfer']) }}"><span class="pmm-quick-icon" aria-hidden="true"><i class="icon-arrow-left-right"></i></span>Transfer</a>
-                        <a class="pmm-quick-btn is-bill" href="{{ route('workspace.transactions.create', ['type' => 'transfer'] + ($payCard ? ['to' => 'card:'.$payCard->id] : [])) }}"><span class="pmm-quick-icon" aria-hidden="true"><i class="icon-credit-card"></i></span>Pay card bill</a>
+        @if ($canAdd)
+            <div class="col-lg-4 col-xxl-3">
+                <section class="pmm-card pmm-qa" aria-labelledby="pmm-qa-title">
+                    <h2 class="pmm-qa-title" id="pmm-qa-title">Quick actions</h2>
+                    <div class="pmm-qa-grid">
+                        <a class="pmm-qa-btn is-expense" href="{{ route('workspace.transactions.create', ['type' => 'expense']) }}"><span class="pmm-qa-icon" aria-hidden="true"><i class="icon-minus"></i></span>Expense</a>
+                        <a class="pmm-qa-btn is-income" href="{{ route('workspace.transactions.create', ['type' => 'income']) }}"><span class="pmm-qa-icon" aria-hidden="true"><i class="icon-plus"></i></span>Income</a>
+                        <a class="pmm-qa-btn is-transfer" href="{{ route('workspace.transactions.create', ['type' => 'transfer']) }}"><span class="pmm-qa-icon" aria-hidden="true"><i class="icon-arrow-left-right"></i></span>Transfer</a>
+                        <a class="pmm-qa-btn is-bill" href="{{ $payBill }}"><span class="pmm-qa-icon" aria-hidden="true"><i class="icon-credit-card"></i></span><span class="d-none d-sm-inline">Pay card bill</span><span class="d-sm-none">Pay card</span></a>
                     </div>
                 </section>
             </div>
-        @endcan
+        @endif
     </div>
 
     <div class="row g-3 mb-3 pmm-dash-trio">

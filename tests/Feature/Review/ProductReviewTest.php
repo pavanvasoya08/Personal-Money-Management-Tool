@@ -113,7 +113,7 @@ class ProductReviewTest extends DatabaseTestCase
         $this->actingAs($user)->get('/my/dashboard')->assertOk()->assertSee('Start here')->assertSee('Add a bank or cash account');
         $bank = $this->bankAccount($user, '1000.00', now('Asia/Kolkata')->startOfMonth()->toDateString());
         $this->record($user, 'income', '700.00', $bank, null, now('Asia/Kolkata')->format('Y-m-d\TH:i'));
-        $this->get('/my/dashboard')->assertOk()->assertDontSee('Start here')->assertSee('In · '.now('Asia/Kolkata')->format('F Y'))->assertSee('₹700.00');
+        $this->get('/my/dashboard')->assertOk()->assertDontSee('Start here')->assertSee('This month')->assertSee(now('Asia/Kolkata')->format('F Y'))->assertSee('Money in')->assertSee('₹700.00');
 
         $this->get('/my/analytics')->assertOk()->assertSee('aria-label="Reports"', false)->assertSee('Month-to-month');
         $this->get('/my/transactions/TXN-000001')->assertOk()->assertSee('Added ₹700.00 to');
