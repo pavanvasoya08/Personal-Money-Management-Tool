@@ -136,7 +136,7 @@ class AdminRolesTest extends DatabaseTestCase
 
         // User roles still work for that Admin.
         $this->actingAs($admin)->post('/admin/roles', ['name' => 'Viewer', 'permissions' => ['transactions.view']])->assertRedirect();
-        $this->assertSame('regular', Role::query()->where('name', 'Viewer')->value('user_type'));
+        $this->assertSame('regular', Role::query()->where('name', 'Viewer')->firstOrFail()->user_type->value);
     }
 
     public function test_editing_a_role_for_admins_keeps_its_view_keys_and_an_assigned_role_is_not_deleted(): void
