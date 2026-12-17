@@ -9,7 +9,7 @@
                 </select>
                 <x-table.date-range />
             </x-table.toolbar>
-            @include('workspace.reports._export', ['module' => 'admin.activity', 'report' => 'admin_activity', 'params' => array_filter(request()->only(['event', 'from', 'to']))])
+            <div class="pmm-table-subbar">@include('workspace.reports._export', ['module' => 'admin.activity', 'report' => 'admin_activity', 'params' => array_filter(request()->only(['event', 'from', 'to']))])</div>
         </x-slot:toolbar>
         <x-slot:head><th scope="col">Event</th><th scope="col">Account</th><th scope="col">Record</th><th scope="col">When</th></x-slot:head>
         @foreach ($rows as $row)

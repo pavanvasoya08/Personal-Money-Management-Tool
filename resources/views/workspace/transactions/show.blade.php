@@ -197,6 +197,7 @@
                     <p class="fs-sm text-muted mb-0">History is kept for 8 years and cannot be edited.</p>
                 @endif
             </x-section>
+            @include('workspace._related', ['type' => 'transaction', 'record' => $transaction])
         </div>
         <div class="col-lg-4">
             <x-section title="Record">
@@ -227,5 +228,4 @@
             <x-confirm-modal id="delete-txn" :title="'Delete '.$t->reference.'?'" :action="route('workspace.transactions.destroy', $t->reference)" method="DELETE" tone="danger" confirm-label="Move to Recycle Bin">It stops counting in balances and totals. You can restore it from the Recycle Bin view of Transactions.</x-confirm-modal>
         </x-slot:drawers>
     @endcan
-    @include('workspace._related', ['type' => 'transaction', 'record' => $transaction])
 </x-layouts.app>

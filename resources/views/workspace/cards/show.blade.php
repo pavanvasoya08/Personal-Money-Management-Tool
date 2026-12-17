@@ -30,13 +30,14 @@
                     <x-slot:actions><x-button :href="route('workspace.transactions.index', ['holding' => 'card:'.$card->id])" variant="plain" size="sm">View all</x-button></x-slot:actions>
                 @endcan
                 <x-slot:head>
-                    <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account or card</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>
                 </x-slot:head>
                 @foreach ($recent as $transaction)
-                    @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false])
+                    @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false, 'hideHolding' => true])
                 @endforeach
                 <x-slot:emptyState><x-state kind="empty" icon="icon-credit-card" title="No transactions yet">Spends, refunds and payments for this card appear here.</x-state></x-slot:emptyState>
             </x-table>
+            @include('workspace._related', ['type' => 'card', 'record' => $card])
         </div>
         <div class="col-xl-4">
             <x-section title="Details">
@@ -66,5 +67,4 @@
             </x-section>
         </div>
     </div>
-    @include('workspace._related', ['type' => 'card', 'record' => $card])
 </x-layouts.app>

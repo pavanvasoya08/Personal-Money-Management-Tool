@@ -13,7 +13,7 @@
             <tr>
                 <td data-label="Tag">
                     @if (! $bin && auth()->user()->can('categories.edit'))
-                        <form method="POST" action="{{ route('workspace.tags.update', $tag->id) }}" class="d-flex gap-2" novalidate>
+                        <form method="POST" action="{{ route('workspace.tags.update', $tag->id) }}" class="d-flex gap-2 pmm-inline-rename" novalidate>
                             @csrf @method('PUT')
                             <input type="text" name="name" value="{{ $tag->name }}" maxlength="60" class="form-control form-control-sm" aria-label="Name of tag {{ $tag->name }}">
                             <x-button type="submit" variant="default" size="sm">Rename</x-button>

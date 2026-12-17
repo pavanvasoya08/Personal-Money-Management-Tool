@@ -52,7 +52,7 @@ final class StatementCsv
             }
             if (count($rows) >= self::MAX_ROWS) {
                 fclose($handle);
-                throw new FinanceRuleViolation('The file has more than '.self::MAX_ROWS.' rows. Split it into smaller files.', 'file');
+                throw new FinanceRuleViolation('The file has more than '.number_format(self::MAX_ROWS).' rows. Split it into smaller files.', 'file');
             }
             $rows[] = array_pad(array_slice($cells, 0, count($header)), count($header), '');
         }

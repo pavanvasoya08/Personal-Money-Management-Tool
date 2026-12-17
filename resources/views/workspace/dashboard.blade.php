@@ -60,12 +60,12 @@
                     @can('calendar.view')<x-button :href="route('workspace.calendar')" variant="plain" size="sm" icon="icon-calendar-days">Calendar</x-button>@endcan
                 </x-slot:actions>
                 <div class="d-flex flex-wrap gap-2 mb-2">
-                    @can('recurring.view')<a href="{{ route('workspace.recurring.index') }}"><x-badge tone="primary">{{ $w['recurring'] }} recurring to confirm</x-badge></a>@endcan
-                    @can('subscriptions.view')<a href="{{ route('workspace.subscriptions.index') }}"><x-badge tone="warning">{{ $w['subscriptions'] }} subscriptions to pay</x-badge></a>@endcan
-                    @can('emi.view')<a href="{{ route('workspace.emi.index') }}"><x-badge tone="info">{{ $w['emi'] }} EMI installments due</x-badge></a>@endcan
+                    @can('recurring.view')<a href="{{ route('workspace.recurring.index') }}"><x-badge tone="primary">{{ $w['recurring'] }} recurring {{ (int) $w['recurring'] === 1 ? 'entry' : 'entries' }} to confirm</x-badge></a>@endcan
+                    @can('subscriptions.view')<a href="{{ route('workspace.subscriptions.index') }}"><x-badge tone="warning">{{ $w['subscriptions'] }} {{ (int) $w['subscriptions'] === 1 ? 'subscription' : 'subscriptions' }} to pay</x-badge></a>@endcan
+                    @can('emi.view')<a href="{{ route('workspace.emi.index') }}"><x-badge tone="info">{{ $w['emi'] }} EMI {{ (int) $w['emi'] === 1 ? 'installment' : 'installments' }} due</x-badge></a>@endcan
                     @can('calendar.view')<a href="{{ route('workspace.calendar') }}">@endcan<x-badge :tone="$w['overdue'] > 0 ? 'danger' : 'neutral'">{{ $w['overdue'] }} overdue</x-badge>@can('calendar.view')</a>@endcan
                     @if ($p['pending'] > 0 && auth()->user()->can('transactions.view'))
-                        <a href="{{ route('workspace.transactions.index', ['status' => 'pending']) }}"><x-badge tone="neutral">{{ $p['pending'] }} pending entries</x-badge></a>
+                        <a href="{{ route('workspace.transactions.index', ['status' => 'pending']) }}"><x-badge tone="neutral">{{ $p['pending'] }} pending {{ (int) $p['pending'] === 1 ? 'entry' : 'entries' }}</x-badge></a>
                     @endif
                 </div>
                 @forelse ($o['items'] as $item)

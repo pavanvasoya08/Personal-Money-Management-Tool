@@ -69,24 +69,27 @@
                 $categoryLabel = collect($categoryOptions)->firstWhere('value', $filters['category'])['label'] ?? null;
                 $money = fn ($v) => $v !== null ? \App\Support\Money::format($v) : null;
             @endphp
-            <x-table.active-filters :chips="[
-                ['q', 'Search', $filters['q']],
-                ['type', 'Type', $filters['type'] ? \App\Enums\TransactionType::from($filters['type'])->label() : null],
-                ['status', 'Status', $filters['status'] ? ucfirst($filters['status']) : null],
-                ['holding', 'Account or card', $holdingLabel],
-                ['category', 'Category', $categoryLabel ? trim(str_replace('—', '', $categoryLabel)) : null],
-                ['tag', 'Tag', $filters['tag']],
-                ['contact', 'Payee or payer', $contactOptions[$filters['contact']] ?? null],
-                ['method', 'Method', $methodOptions[$filters['method']] ?? null],
-                ['from', 'From', $filters['from'] ? \App\View\Display::calendarDate($filters['from']) : null],
-                ['to', 'To', $filters['to'] ? \App\View\Display::calendarDate($filters['to']) : null],
-                ['min', 'Amount from', $money($filters['min'])],
-                ['max', 'Amount to', $money($filters['max'])],
-            ]" />
-            @unless ($bin)
-                {{-- Phase 15: direct export of exactly what this list shows (its filters), CSV / Excel / PDF. --}}
-                @include('workspace.reports._export', ['module' => 'transactions', 'report' => 'transactions', 'params' => array_filter($filters, fn ($v) => $v !== null && $v !== '')])
-            @endunless
+            {{-- Active filters (left) and the export of exactly this list (right), on their own row under the toolbar. --}}
+            <div class="pmm-table-subbar">
+                <x-table.active-filters :chips="[
+                    ['q', 'Search', $filters['q']],
+                    ['type', 'Type', $filters['type'] ? \App\Enums\TransactionType::from($filters['type'])->label() : null],
+                    ['status', 'Status', $filters['status'] ? ucfirst($filters['status']) : null],
+                    ['holding', 'Account or card', $holdingLabel],
+                    ['category', 'Category', $categoryLabel ? trim(str_replace('—', '', $categoryLabel)) : null],
+                    ['tag', 'Tag', $filters['tag']],
+                    ['contact', 'Payee or payer', $contactOptions[$filters['contact']] ?? null],
+                    ['method', 'Method', $methodOptions[$filters['method']] ?? null],
+                    ['from', 'From', $filters['from'] ? \App\View\Display::calendarDate($filters['from']) : null],
+                    ['to', 'To', $filters['to'] ? \App\View\Display::calendarDate($filters['to']) : null],
+                    ['min', 'Amount from', $money($filters['min'])],
+                    ['max', 'Amount to', $money($filters['max'])],
+                ]" />
+                @unless ($bin)
+                    {{-- Phase 15: direct export of exactly what this list shows (its filters), CSV / Excel / PDF. --}}
+                    @include('workspace.reports._export', ['module' => 'transactions', 'report' => 'transactions', 'params' => array_filter($filters, fn ($v) => $v !== null && $v !== '')])
+                @endunless
+            </div>
         </x-slot:toolbar>
         <x-slot:head>
             <x-table.sort column="date">Date</x-table.sort>

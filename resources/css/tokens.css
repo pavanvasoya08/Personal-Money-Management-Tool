@@ -104,7 +104,7 @@
   --pmm-due-soon: #b45309;
 
   /* Chart palette */
-  --pmm-chart-1: #2a85ff;
+  --pmm-chart-1: #1a66d1;   /* matches --pmm-primary (UI review) */
   --pmm-chart-2: #10b981;
   --pmm-chart-3: #f59e0b;
   --pmm-chart-4: #ef4444;

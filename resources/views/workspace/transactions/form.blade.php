@@ -110,7 +110,7 @@
                             <x-form.error name="type" />
                         </div>
                     @endif
-                    <div class="row g-3">
+                    <div class="row g-3 mb-3">
                         <x-form.currency name="amount" label="Amount" :value="$editing ? (string) $transaction->amount : ($values['amount'] ?? null)" :required="true" col="col-md-6" data-split-total />
                         <x-form.input type="datetime-local" name="occurred_at" label="{{ $isRefund ? 'Received on' : 'Happened on' }}" :value="$values['occurred_at']" :required="true" col="col-md-6" help="Your local date and time." />
                     </div>
@@ -187,7 +187,7 @@
                             @endcan
                         </div>
 
-                        <div class="row g-3" data-show-for="transfer">
+                        <div class="row g-3 mb-3" data-show-for="transfer">
                             <x-form.select name="from" data-searchable label="From account" :required="true" placeholder="Choose an account" :value="$selectedFrom" col="col-md-6">
                                 @foreach ($holdingGroups['Accounts'] as $option)
                                     <option value="{{ $option['value'] }}" @selected($selectedFrom === $option['value'])>{{ $option['label'] }}</option>

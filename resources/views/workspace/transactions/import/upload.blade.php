@@ -14,7 +14,7 @@
                     <div class="col-md-6 mb-3">
                         <label class="form-label" for="import-file">CSV file <span class="text-danger" aria-hidden="true">*</span></label>
                         <input type="file" id="import-file" name="file" accept=".csv,text/csv" @class(['form-control', 'is-invalid' => $errors->has('file')]) required aria-describedby="import-file-help">
-                        <div class="form-text" id="import-file-help">Up to 1 MB and {{ \App\Services\Import\StatementCsv::MAX_ROWS }} rows. The first row must name the columns.</div>
+                        <div class="form-text" id="import-file-help">Up to 1 MB and {{ number_format(\App\Services\Import\StatementCsv::MAX_ROWS) }} rows. The first row must name the columns.</div>
                         <x-form.error name="file" />
                     </div>
                 </div>

@@ -17,15 +17,19 @@
     </x-page-header>
     @include('workspace.reports._hub')
 
-    <ul class="nav nav-tabs">
-        @foreach (\App\Services\Reporting\SmartReport::KINDS as $key => $label)
-            <li class="nav-item"><a @class(['nav-link', 'active' => $kind === $key]) href="{{ route('workspace.reports', ['kind' => $key] + $period->parameters()) }}" @if ($kind === $key) aria-current="page" @endif>
-                <i class="{{ $key === 'summary' ? 'icon-chart-pie' : 'icon-list' }}" aria-hidden="true"></i>{{ $label }}</a></li>
-        @endforeach
-    </ul>
 
     <x-section class="mb-3">
         <div class="d-flex flex-wrap justify-content-between gap-3">
+            {{-- UI review: Summary / Statement as a view switch inside the controls (the Reports tabs sit above). --}}
+            <div>
+                <span class="form-label d-block fs-xs mb-1" id="rp-view-label">View</span>
+                <div class="pmm-segmented" role="group" aria-labelledby="rp-view-label">
+                    @foreach (\App\Services\Reporting\SmartReport::KINDS as $key => $label)
+                        <a href="{{ route('workspace.reports', ['kind' => $key] + $period->parameters()) }}" @class(['btn', 'active' => $kind === $key]) aria-pressed="{{ $kind === $key ? 'true' : 'false' }}">
+                            <i class="{{ $key === 'summary' ? 'icon-chart-pie' : 'icon-list' }} me-1" aria-hidden="true"></i>{{ $label }}</a>
+                    @endforeach
+                </div>
+            </div>
             @include('workspace.reports._period', ['period' => $period, 'route' => 'workspace.reports', 'keep' => $base])
             @if ($kind === 'summary')
                 <form method="GET" action="{{ route('workspace.reports') }}" class="d-flex align-items-end gap-2">

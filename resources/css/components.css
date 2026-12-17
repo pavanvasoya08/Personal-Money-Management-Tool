@@ -617,3 +617,14 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-import-steps li.is-current { color: var(--pmm-text); font-weight: var(--pmm-fw-semibold); }
 .pmm-import-steps li.is-current::before { background: var(--pmm-primary); border-color: var(--pmm-primary); color: #fff; }
 .pmm-import-steps li.is-done::before { content: "✓"; background: var(--pmm-primary-subtle); border-color: var(--pmm-primary-border); color: var(--pmm-primary); }
+
+/* UI review fix: a row under a table toolbar for active filter chips (left) and the list's export (right). */
+.pmm-table-subbar { flex: 1 1 100%; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; padding: 0 1.25rem 1rem; }
+.pmm-table-subbar:not(:has(> *)) { display: none; }
+.pmm-table-subbar > .pmm-active-filters { flex: 1 1 auto; padding: 0; }
+.pmm-table-subbar > .pmm-export-form { margin-left: auto; }
+@media (max-width: 575.98px) { .pmm-table-subbar { padding: 0 1rem .75rem; } }
+
+/* UI review: a rename field in a table row stays a sensible width. */
+.pmm-inline-rename { max-width: 26rem; }
+.pmm-inline-rename .form-control { min-width: 0; }

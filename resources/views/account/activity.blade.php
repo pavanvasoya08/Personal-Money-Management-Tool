@@ -22,7 +22,7 @@
                 </select>
                 <x-table.date-range />
             </x-table.toolbar>
-            @include('workspace.reports._export', ['module' => 'my_activity', 'report' => 'my_activity', 'params' => array_filter(\Illuminate\Support\Arr::only($filters, ['area', 'result', 'from', 'to']))])
+            <div class="pmm-table-subbar">@include('workspace.reports._export', ['module' => 'my_activity', 'report' => 'my_activity', 'params' => array_filter(\Illuminate\Support\Arr::only($filters, ['area', 'result', 'from', 'to']))])</div>
         </x-slot:toolbar>
         <x-slot:head>
             <th scope="col">Activity</th><th scope="col">Area</th><th scope="col">When</th><th scope="col">From</th><th scope="col">Result</th>
