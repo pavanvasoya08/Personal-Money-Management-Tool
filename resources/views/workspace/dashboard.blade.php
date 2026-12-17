@@ -46,7 +46,7 @@
 
 
     <div class="row g-3 mb-3">
-        <div class="{{ auth()->user()->can('transactions.create') ? 'col-xl-8' : 'col-12' }}">
+        <div class="col-12">
             <section class="pmm-card pmm-hero" aria-label="Net worth and this month">
                 @can('net_worth.view')
                     <div class="pmm-hero-main">
@@ -65,10 +65,20 @@
                             @if ($month['pending'] > 0)<span class="pmm-hero-note">{{ $month['pending'] }} pending not counted</span>@endif</div>
                     </div>
                 @endif
+                @can('transactions.create')
+                    {{-- Desktop: the actions sit inside the hero card, as on the design canvas. --}}
+                    <div class="pmm-hero-actions d-none d-sm-flex">
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" variant="default" icon="icon-minus">Expense</x-button>
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="icon-plus">Income</x-button>
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
+                        <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'] + ($payCard ? ['to' => 'card:'.$payCard->id] : []))" variant="default" icon="icon-credit-card">Pay card bill</x-button>
+                    </div>
+                @endcan
             </section>
         </div>
         @can('transactions.create')
-            <div class="col-xl-4">
+            {{-- Phone: round quick actions under the blue card (look C). --}}
+            <div class="col-12 d-sm-none">
                 <section class="pmm-card pmm-quick" aria-label="Quick actions">
                     <h2 class="pmm-quick-title">Quick actions</h2>
                     <div class="pmm-quick-grid">

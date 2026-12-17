@@ -34,7 +34,7 @@
     @endif
 
     <div class="row g-3">
-        <div class="col-xl-8">
+        <div class="col-12">
             <x-section body-class="pmm-card-body p-0 p-md-3">
                 {{-- Month grid (tablet and up) --}}
                 <div class="pmm-cal d-none d-md-block" role="grid" aria-label="{{ $cal['label'] }}">
@@ -100,7 +100,7 @@
             </div>
         </div>
 
-        <div class="col-xl-4">
+        <div class="col-12">
             <x-section :title="Display::calendarDate($day)" :subtitle="$day === $cal['today'] ? 'Today' : (new DateTimeImmutable($day))->format('l')">
                 @if ($selected['totals'])
                     <div class="d-flex flex-wrap gap-3 mb-3 fs-sm">

@@ -11,7 +11,7 @@
     'required' => false,
     'help' => null,
     'id' => null,
-    'col' => 'mb-3',
+    'col' => 'mb-3', 'wide' => false,
     'size' => null,
 ])
 @php
@@ -28,7 +28,7 @@
         'aria-invalid' => $invalid ? 'true' : null,
     ])->class(['form-control', 'form-control-'.$size => $size, 'is-invalid' => $invalid]);
 @endphp
-<x-form.field :name="$name" :id="$id" :label="$label" :required="$required" :help="$help" :error-key="$errorKey" :col="$col">
+<x-form.field :name="$name" :id="$id" :label="$label" :required="$required" :help="$help" :error-key="$errorKey" :col="$col" :wide="$wide || ($type ?? null) === 'file'">
     @if ($type === 'password')
         <div class="input-group">
             <input {{ $control }} @required($required)>

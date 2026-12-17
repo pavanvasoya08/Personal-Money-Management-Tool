@@ -1,6 +1,6 @@
 {{--
-    Subscription overview and list (MRD Part 14). Expected costs are estimates and are labelled so; "Paid this
-    month" comes from recorded payments only. Nothing here creates a transaction.
+    Subscription overview and list (MRD Part 14), as on the design canvas: monthly and yearly cost (estimates,
+    labelled so) and the next renewal, then the list. Nothing here creates a transaction.
 --}}
 <x-layouts.app title="Subscriptions">
     <x-page-header title="Subscriptions" subtitle="Streaming, software, phone plans and memberships. Nothing is paid automatically: you record each payment when it is charged.">
@@ -11,42 +11,17 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Active subscriptions" tone="primary">{{ $summary['active'] }}<x-slot:foot>{{ $summary['paused'] }} paused · {{ $summary['cancelled'] }} cancelled</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Expected monthly cost" tone="info"><x-money :amount="$summary['monthly']" /><x-slot:foot>Estimate · about {{ \App\Support\Money::format($summary['yearly']) }} a year</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Paid · '.$summary['month_label']" tone="expense"><x-money :amount="$summary['paid_month']" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Waiting for payment" tone="warning">{{ $summary['open'] }}<x-slot:foot>{{ $summary['overdue'] }} overdue</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Monthly cost"><x-money :amount="$summary['monthly']" /><x-slot:foot>{{ $summary['active'] }} active · estimate</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Yearly cost"><x-money :amount="$summary['yearly']" /><x-slot:foot>estimate</x-slot:foot></x-stat-card></div>
+            @php $next = $summary['next']; @endphp
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Next renewal" :tone="$next && $next->next_renewal_date->format('Y-m-d') <= $today ? 'warning' : null">
+            @if ($next)
+            {{ \App\View\Display::calendarDate($next->next_renewal_date->format('Y-m-d')) }}<x-slot:foot>{{ $next->name }} · {{ \App\Support\Money::format((string) $next->amount) }}</x-slot:foot>
+            @else
+            —
+            @endif
+            </x-stat-card></div>
         </div>
-
-        @if ($upcoming->isNotEmpty() || $recent->isNotEmpty())
-            <div class="row g-3 mb-3">
-                <div class="col-lg-6">
-                    <x-section title="Renewing in the next 30 days" subtitle="Expected; not recorded until you pay.">
-                        @forelse ($upcoming as $s)
-                            <div class="d-flex justify-content-between align-items-center gap-2 py-1">
-                                <div class="min-w-0"><a class="pmm-cell-title" href="{{ route('workspace.subscriptions.show', $s->reference) }}">{{ $s->name }}</a>
-                                    <div class="pmm-cell-sub">{{ \App\View\Display::calendarDate($s->next_renewal_date->format('Y-m-d')) }}@if ($s->next_renewal_date->format('Y-m-d') < $today) · <span class="text-danger">overdue</span>@endif</div></div>
-                                <span class="text-nowrap">{{ \App\Support\Money::format((string) $s->amount) }}</span>
-                            </div>
-                        @empty
-                            <p class="text-muted mb-0">Nothing renews in the next 30 days.</p>
-                        @endforelse
-                    </x-section>
-                </div>
-                <div class="col-lg-6">
-                    <x-section title="Recent payments">
-                        @forelse ($recent as $p)
-                            <div class="d-flex justify-content-between align-items-center gap-2 py-1">
-                                <div class="min-w-0"><a class="pmm-cell-title" href="{{ route('workspace.subscriptions.show', $p->subscription) }}">{{ $p->name }}</a>
-                                    <div class="pmm-cell-sub">{{ \App\View\Display::dateTime((string) $p->occurred_at) }} · <a class="ref" href="{{ route('workspace.transactions.show', $p->reference) }}">{{ $p->reference }}</a></div></div>
-                                <span class="text-nowrap">{{ \App\Support\Money::format((string) $p->amount_applied) }}</span>
-                            </div>
-                        @empty
-                            <p class="text-muted mb-0">No payments recorded yet.</p>
-                        @endforelse
-                    </x-section>
-                </div>
-            </div>
-        @endif
     @endunless
 
     @include('workspace._bin-note')

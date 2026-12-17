@@ -9,7 +9,10 @@ use App\Models\BankInstitution;
 use App\Models\Card;
 use App\Models\Transaction;
 use App\Services\Finance\CardManager;
+use App\Services\Obligations\Clock;
+use App\Support\Money;
 use App\Support\MoneyInput;
+use App\View\CardDue;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -30,7 +33,19 @@ class CardsController extends Controller
             ->orderByRaw("FIELD(card_type, 'credit', 'prepaid', 'debit')")->orderBy('name')->orderBy('id')
             ->paginate($this->perPage($request))->withQueryString();
 
-        return view('workspace.cards.index', ['cards' => $cards, 'bin' => $bin]);
+        // The figures above the list (design canvas): active credit cards only, worked out on the server.
+        $credit = Card::query()->ownedBy($request->user())->where('card_type', 'credit')->where('status', 'active')
+            ->get(['current_outstanding', 'credit_limit', 'payment_due_day', 'name', 'user_id']);
+        $today = Clock::today((string) $request->user()->getKey());
+        $next = $credit->map(fn (Card $c) => ['card' => $c->name, 'due' => CardDue::next($c->payment_due_day, $today)])
+            ->filter(fn ($row) => $row['due'] !== null)->sortBy(fn ($row) => $row['due']['date'])->first();
+        $owed = $credit->reduce(fn (string $sum, Card $c) => Money::add($sum, (string) $c->current_outstanding), '0.00');
+        $limit = $credit->whereNotNull('credit_limit')->reduce(fn (string $sum, Card $c) => Money::add($sum, (string) $c->credit_limit), '0.00');
+        $available = $credit->whereNotNull('credit_limit')->reduce(fn (string $sum, Card $c) => Money::add($sum, Money::subtract((string) $c->credit_limit, (string) $c->current_outstanding)), '0.00');
+
+        return view('workspace.cards.index', ['cards' => $cards, 'bin' => $bin, 'figures' => [
+            'count' => $credit->count(), 'owed' => $owed, 'limit' => $limit, 'available' => $available, 'next' => $next,
+        ]]);
     }
 
     public function show(Request $request, string $reference): View

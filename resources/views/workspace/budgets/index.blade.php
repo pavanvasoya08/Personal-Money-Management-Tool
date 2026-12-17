@@ -81,6 +81,6 @@
                 </div>
             @endforeach
         </div>
-        <div class="pmm-table-footer pmm-card"><x-table.pagination :paginator="$budgets" /></div>
+        <div class="pmm-table-footer pmm-grid-footer"><x-table.pagination :paginator="$budgets" /></div>
     @endif
 </x-layouts.app>

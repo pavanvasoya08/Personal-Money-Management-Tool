@@ -14,6 +14,21 @@
     </x-page-header>
     @include('workspace._bin-note')
 
+    @if (! $bin && $figures['count'] > 0)
+        <div class="row g-3 mb-3">
+            <div class="col-6 col-xl-3"><x-stat-card label="Total owed" tone="expense">{{ \App\Support\Money::format($figures['owed']) }}<x-slot:foot>{{ $figures['count'] }} {{ \Illuminate\Support\Str::plural('credit card', $figures['count']) }}</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Total limit">{{ \App\Support\Money::format($figures['limit']) }}</x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Available" tone="income">{{ \App\Support\Money::format($figures['available']) }}</x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Next bill" :tone="$figures['next'] && $figures['next']['due']['days'] <= 3 ? 'warning' : null">
+            @if ($figures['next'])
+            {{ \App\View\Display::calendarDate($figures['next']['due']['date']) }}<x-slot:foot>{{ $figures['next']['card'] }}</x-slot:foot>
+            @else
+            —
+            @endif
+            </x-stat-card></div>
+        </div>
+    @endif
+
     <div class="pmm-card pmm-table-top mb-3">
     <div class="pmm-table-tabs">@include('workspace._bin-switch', ['route' => 'workspace.cards.index', 'label' => 'All cards', 'module' => 'cards'])</div>
     <form method="GET" class="pmm-table-toolbar" role="search">
@@ -78,6 +93,6 @@
                 </div>
             @endforeach
         </div>
-        <div class="pmm-table-footer pmm-card"><x-table.pagination :paginator="$cards" /></div>
+        <div class="pmm-table-footer pmm-grid-footer"><x-table.pagination :paginator="$cards" /></div>
     @endif
 </x-layouts.app>

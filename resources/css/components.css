@@ -593,6 +593,7 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-hero-mvalue.is-in { color: var(--pmm-income); }
 .pmm-hero-mvalue.is-out { color: var(--pmm-expense); }
 .pmm-hero-note { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); }
+.pmm-hero-actions { flex-basis: 100%; flex-wrap: wrap; gap: .5rem; }
 .pmm-quick { height: 100%; padding: 1.25rem; }
 .pmm-quick-title { font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); margin: 0 0 .75rem; }
 .pmm-quick-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .625rem; }

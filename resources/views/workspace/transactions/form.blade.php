@@ -114,6 +114,7 @@
                         <x-form.currency name="amount" label="Amount" :value="$editing ? (string) $transaction->amount : ($values['amount'] ?? null)" :required="true" col="col-md-6" data-split-total />
                         <x-form.input type="datetime-local" name="occurred_at" label="{{ $isRefund ? 'Received on' : 'Happened on' }}" :value="$values['occurred_at']" :required="true" col="col-md-6" />
                     </div>
+                    <x-form.input name="description" label="Description" :value="$transaction?->description ?? ($values['description'] ?? null)" maxlength="255" placeholder="For example: Weekly groceries" :wide="true" />
 
                     @if ($isRefund)
                         <x-form.select name="holding" data-searchable label="Refunded to" :required="true" placeholder="Choose an account or card" :value="$selectedHolding">
@@ -139,7 +140,8 @@
                         </div>
                     @else
                         <div data-show-for="expense income">
-                            <x-form.select name="holding" data-searchable label="Paid from / received in" :required="true" placeholder="Choose an account or card" :value="$selectedHolding">
+                          <div class="row g-3 mb-3">
+                            <x-form.select name="holding" data-searchable label="Paid from / received in" :required="true" placeholder="Choose an account or card" :value="$selectedHolding" col="col-md-6 mb-0">
                                 @foreach ($holdingGroups as $group => $options)
                                     @if ($options)
                                         <optgroup label="{{ $group }}">
@@ -150,16 +152,16 @@
                                     @endif
                                 @endforeach
                             </x-form.select>
-
-                            <x-form.check type="switch" name="split" label="Split across categories" :checked="$splitOn" data-split-toggle />
-
-                            <div data-split-off>
-                                <x-form.select name="category_id" data-searchable label="Category" :required="true" placeholder="Choose a category" :value="$selectedCategory" data-category-select>
+                            <div class="col-md-6" data-split-off>
+                                <x-form.select name="category_id" data-searchable label="Category" :required="true" placeholder="Choose a category" :value="$selectedCategory" data-category-select col="mb-0">
                                     @foreach ($categoryOptions as $option)
                                         <option value="{{ $option['value'] }}" data-kind="{{ $option['kind'] }}" @selected($selectedCategory === $option['value'])>{{ $option['label'] }}</option>
                                     @endforeach
                                 </x-form.select>
                             </div>
+                          </div>
+
+                            <x-form.check type="switch" name="split" label="Split across categories" :checked="$splitOn" data-split-toggle />
 
                             <div class="pmm-split mb-3" data-split-on>
                                 <div class="pmm-split-head">
@@ -209,26 +211,29 @@
                         </div>
                     @endif
 
-                    <x-form.input name="description" label="Description" :value="$transaction?->description ?? ($values['description'] ?? null)" maxlength="255" placeholder="For example: Weekly groceries" />
+                    <div class="row g-3 mb-3">
+                        <x-form.select name="contact_id" data-searchable label="Payee or payer" :options="$contactOptions" :value="$transaction?->contact_id ?? ($values['contact_id'] ?? null)" placeholder="None" col="col-md-6 mb-0" />
+                        <div class="col-md-6" @unless ($isRefund) data-show-for="expense income" @endunless>
+                            <x-form.select name="payment_method_id" data-searchable label="Payment method" :options="$methodOptions" :value="$transaction?->payment_method_id ?? ($values['payment_method_id'] ?? null)" placeholder="Not recorded" col="mb-0" />
+                        </div>
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <x-form.input name="tags" label="Tags" :value="old('tags', $values['tags'] ?? '')" maxlength="700" placeholder="trip, office, gift" help="Separated by commas. Tags never change balances or totals." col="col-md-6 mb-0" />
+                        <x-form.select name="status" label="Status" :options="\App\Services\Finance\TransactionTypeRules::STATUSES" :value="old('status', $values['status'])" :placeholder="null" :required="true" col="col-md-6 mb-0" />
+                    </div>
                     <x-form.textarea name="notes" label="Notes" :value="$transaction?->notes" rows="3" />
-                    <x-form.input name="tags" label="Tags" :value="old('tags', $values['tags'] ?? '')" maxlength="700" placeholder="trip, office, gift" help="Separated by commas. Tags never change balances or totals." />
                 </x-section>
             </div>
             <div class="col-lg-4">
-                <x-section title="More">
-                    <x-form.select name="status" label="Status" :options="\App\Services\Finance\TransactionTypeRules::STATUSES" :value="old('status', $values['status'])" :placeholder="null" :required="true" />
-                    <x-form.select name="contact_id" data-searchable label="Payee or payer" :options="$contactOptions" :value="$transaction?->contact_id ?? ($values['contact_id'] ?? null)" placeholder="None" />
-                    <div @unless ($isRefund) data-show-for="expense income" @endunless>
-                        <x-form.select name="payment_method_id" data-searchable label="Payment method" :options="$methodOptions" :value="$transaction?->payment_method_id ?? ($values['payment_method_id'] ?? null)" placeholder="Not recorded" />
-                    </div>
-                    @if ($editing)
+                @if ($editing)
+                    <x-section title="Record">
                         <dl class="pmm-meta fs-sm mb-0">
                             <dt>Reference</dt><dd><span class="ref">{{ $transaction->reference }}</span></dd>
                             <dt>Recorded on</dt><dd>{{ \App\View\Display::dateTime($transaction->created_at) }}</dd>
                         </dl>
                         <p class="fs-sm text-muted mt-3 mb-0">Your changes are added to this entry's correction history.</p>
-                    @endif
-                </x-section>
+                    </x-section>
+                @endif
             </div>
         </div>
         <x-form.actions class="mt-3">
