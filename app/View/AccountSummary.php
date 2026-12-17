@@ -22,7 +22,7 @@ final class AccountSummary
         $links = [];
         foreach (config('pmm-navigation.account', []) as $link) {
             if (Route::has($link['route'])) {
-                $links[] = ['label' => $link['label'], 'icon' => $link['icon'], 'href' => route($link['route'])];
+                $links[] = ['label' => $link['label'], 'href' => route($link['route'])];
             }
         }
 
