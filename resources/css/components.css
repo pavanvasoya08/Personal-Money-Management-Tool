@@ -567,6 +567,7 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
   .pmm-txn-list .pmm-table-stack tbody td.pmm-mcell { display: block; flex: 1 1 auto; min-width: 0; padding: .65rem 1rem !important; text-align: left; }
   .pmm-txn-list .pmm-table-stack tbody td.col-actions { display: block; flex: 0 0 auto; padding: 0 .5rem 0 0 !important; }
   .pmm-txn-list .pmm-table-stack tbody td.pmm-mcell::before, .pmm-txn-list .pmm-table-stack tbody td.col-actions::before { content: none; }
+  .pmm-txn-list .pmm-table-stack tbody td.pmm-mcell > * { grid-column: auto; justify-self: stretch; width: 100%; }
   /* The 2×2 summary: smaller figures so ₹1,23,456.00 fits half a phone. */
   .pmm-kpi-grid .pmm-kpi { padding: .85rem; gap: .25rem; }
   .pmm-kpi-grid .pmm-kpi-value { font-size: 1.125rem; }

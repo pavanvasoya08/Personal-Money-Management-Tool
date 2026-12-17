@@ -18,10 +18,10 @@
         @endisset
         @isset($stats['signins_today'])
             <div class="col-6 col-xl-3"><x-stat-card label="Signed in today">{{ $stats['signins_today'] }}</x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Failed sign-ins" tone="warning">{{ $stats['failed_today'] }}<x-slot:foot>today</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Failed sign-ins" :tone="$stats['failed_today'] > 0 ? 'warning' : null">{{ $stats['failed_today'] }}<x-slot:foot>today</x-slot:foot></x-stat-card></div>
         @endisset
         @isset($stats['locked'])
-            <div class="col-6 col-xl-3"><x-stat-card label="Locked accounts" tone="expense">{{ $stats['locked'] }}<x-slot:foot>Unlock after {{ \App\Support\AppSettings::int('password.lock_minutes') }} minutes</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card label="Locked accounts" :tone="$stats['locked'] > 0 ? 'expense' : null">{{ $stats['locked'] }}<x-slot:foot>Unlock after {{ \App\Support\AppSettings::int('password.lock_minutes') }} minutes</x-slot:foot></x-stat-card></div>
         @endisset
     </div>
 

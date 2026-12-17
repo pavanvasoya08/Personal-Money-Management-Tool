@@ -34,8 +34,8 @@
     <div class="row g-3 mb-3">
         <div class="col-sm-6 col-xl-3"><x-stat-card label="EMI" tone="primary"><x-money :amount="(string) $e->emi_amount" /><x-slot:foot>{{ rtrim(rtrim((string) $e->interest_rate_annual, '0'), '.') }}% a year · {{ $f['total_installments'] }} installments</x-slot:foot></x-stat-card></div>
         <div class="col-sm-6 col-xl-3"><x-stat-card label="Outstanding principal" tone="expense"><x-money :amount="$f['outstanding_principal']" /><x-slot:foot><x-progress :value="(int) $f['progress']" :text="$f['progress'].'%'" label="Principal repaid" /></x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Installments" tone="income">{{ $f['paid_installments'] }} paid<x-slot:foot>{{ $f['remaining_installments'] }} left · {{ \App\Support\Money::format($f['remaining_emi']) }} including future interest</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Interest paid" tone="warning"><x-money :amount="$f['interest_paid']" /><x-slot:foot>Fees {{ \App\Support\Money::format($f['fees_paid']) }} · total paid {{ \App\Support\Money::format($f['paid_total']) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Installments">{{ $f['paid_installments'] }} paid<x-slot:foot>{{ $f['remaining_installments'] }} left · {{ \App\Support\Money::format($f['remaining_emi']) }} including future interest</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Interest paid" tone="expense"><x-money :amount="$f['interest_paid']" /><x-slot:foot>Fees {{ \App\Support\Money::format($f['fees_paid']) }} · total paid {{ \App\Support\Money::format($f['paid_total']) }}</x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3">

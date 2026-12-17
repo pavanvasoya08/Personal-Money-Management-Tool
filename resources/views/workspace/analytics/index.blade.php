@@ -15,7 +15,7 @@
 
     <div class="row g-3 mb-3">
         <div class="col-sm-4"><x-stat-card label="Net expense" tone="expense">{{ Money::format($a['totals']['expense']) }}<x-slot:foot>{{ $period->period->label }}</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-4"><x-stat-card label="Expenses before refunds" tone="warning">{{ Money::format($a['totals']['gross_expense']) }}</x-stat-card></div>
+        <div class="col-sm-4"><x-stat-card label="Expenses before refunds" tone="expense">{{ Money::format($a['totals']['gross_expense']) }}</x-stat-card></div>
         <div class="col-sm-4"><x-stat-card label="Refunds received" tone="income">{{ Money::format($a['totals']['refunds']) }}</x-stat-card></div>
     </div>
 

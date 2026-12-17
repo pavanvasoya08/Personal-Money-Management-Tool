@@ -17,7 +17,7 @@
         <div class="row g-3 mb-3">
             <div class="col-sm-6 col-xl-4"><x-stat-card label="Total in accounts" tone="primary"><x-money :amount="(string) $kpi->total" /></x-stat-card></div>
             <div class="col-sm-6 col-xl-4"><x-stat-card label="In bank accounts" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Cash" tone="income"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Cash"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
         </div>
     @endunless
 
