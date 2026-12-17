@@ -35,7 +35,9 @@ a:hover { color: var(--pmm-primary-hover); }
 .pmm-brand { display: flex; align-items: center; font-weight: var(--pmm-fw-bold); color: var(--pmm-text); flex-shrink: 0; }
 .pmm-brand-mark { background: var(--pmm-primary); color: var(--pmm-text-inverse); display: grid; place-items: center; flex-shrink: 0; }
 .pmm-brand-text { white-space: nowrap; overflow: hidden; }
-.pmm-nav { flex: 1; overflow-y: auto; scrollbar-width: thin; }
+.pmm-nav { flex: 1; overflow-y: auto; scrollbar-width: none; -ms-overflow-style: none; }
+/* The menu scrolls, but no scrollbar is shown (owner request). */
+.pmm-nav::-webkit-scrollbar { display: none; }
 .pmm-nav-section { white-space: nowrap; }
 .pmm-nav-link {
   display: flex; align-items: center; white-space: nowrap; transition: background var(--pmm-transition-fast);
