@@ -28,8 +28,9 @@ class SignInTest extends DatabaseTestCase
         $this->submitLogin($super->email, self::$fixturePassword)->assertRedirect(route('admin.dashboard'));
         $this->post('/logout');
 
+        // Every Admin can view Administration through the Admin role (17 Dec 2026), so an Admin without grants lands there too.
         $adminWithoutGrants = $this->makeUser('admin');
-        $this->submitLogin($adminWithoutGrants->email, self::$fixturePassword)->assertRedirect(route('workspace.dashboard'));
+        $this->submitLogin($adminWithoutGrants->email, self::$fixturePassword)->assertRedirect(route('admin.dashboard'));
     }
 
     public function test_successful_sign_in_regenerates_the_session_and_is_recorded(): void

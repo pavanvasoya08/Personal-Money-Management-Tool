@@ -1160,7 +1160,7 @@ Then send:
 ## Phase 5 manual testing checklist
 
 - [ ] `/login` is the only sign-in page for every account type. There is no sign-up link and no `/register` route.
-- [ ] The Super Admin lands on Administration, a Regular User on the personal dashboard, and an Admin with grants on Administration.
+- [ ] The Super Admin and every Admin land on Administration, a Regular User on the personal dashboard.
 - [ ] A wrong password shows a generic message. 5 wrong passwords lock the account for 15 minutes, and the correct password is refused while it is locked.
 - [ ] Forgot password shows the same message for known and unknown emails. The link resets the password and signs out every device.
 - [ ] Password and security:
