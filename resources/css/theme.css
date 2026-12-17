@@ -17,6 +17,10 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-nav-link { min-height: 36px; padding: .5rem .75rem; margin: 1px 0; border-radius: 10px; font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-secondary); }
 .pmm-nav-link:hover { background: var(--pmm-hover-bg); color: var(--pmm-text); }
 .pmm-nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); font-weight: var(--pmm-fw-semibold); }
+.pmm-nav-link { gap: .625rem; }
+.pmm-nav-link > i { font-size: 1.0625rem; width: 20px; text-align: center; color: #64748b; flex-shrink: 0; }
+.pmm-nav-link:hover > i { color: var(--pmm-text); }
+.pmm-nav-link.active > i { color: var(--pmm-active-text); }
 
 /* ---------- Top bar ---------- */
 .pmm-header { border-bottom: 0; gap: .625rem; padding: 0 var(--pmm-page-pad-x); }

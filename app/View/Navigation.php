@@ -30,7 +30,7 @@ final class Navigation
                             continue;
                         }
                         $items[] = [
-                            'label' => $item['label'], 'href' => route($pages[0][0]),
+                            'label' => $item['label'], 'icon' => $item['icon'] ?? null, 'href' => route($pages[0][0]),
                             'active' => collect($pages)->contains(fn ($page) => request()->routeIs($page[0], preg_replace('/\.(index|edit)$/', '', $page[0]).'.*')),
                             'badge' => null,
                         ];
@@ -42,6 +42,7 @@ final class Navigation
                     }
                     $items[] = [
                         'label' => $item['label'],
+                        'icon' => $item['icon'] ?? null,
                         'href' => route($item['route']),
                         'active' => request()->routeIs($item['route'], preg_replace('/\.(index|edit)$/', '', $item['route']).'.*'),
                         'badge' => null,

@@ -12,7 +12,7 @@
         @foreach ($sections as $section)
             <div class="pmm-nav-section">{{ $section['label'] }}</div>
             @foreach ($section['items'] as $item)
-                <x-layout.nav-link :href="$item['href']" :active="$item['active'] ?? false" :badge="$item['badge'] ?? null">{{ $item['label'] }}</x-layout.nav-link>
+                <x-layout.nav-link :href="$item['href']" :icon="$item['icon'] ?? null" :active="$item['active'] ?? false" :badge="$item['badge'] ?? null">{{ $item['label'] }}</x-layout.nav-link>
             @endforeach
         @endforeach
     </nav>
