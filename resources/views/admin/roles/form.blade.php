@@ -24,12 +24,12 @@
         @csrf
         @if ($role) @method('PUT') @endif
         <fieldset @disabled(! $canEdit)>
-            <x-section title="Role details" class="mb-3">
+            <x-section class="mb-3" aria-label="Role details">
                 <div class="row g-3">
                     @if ($role?->is_system)
-                        <x-form.input name="name" label="Name" :value="$role->name" readonly col="col-md-6" />
+                        <x-form.input name="name" label="Role name" :value="$role->name" readonly col="col-md-6" />
                     @else
-                        <x-form.input name="name" label="Name" :value="$role?->name" :required="true" col="col-md-6" />
+                        <x-form.input name="name" label="Role name" :value="$role?->name" :required="true" col="col-md-6" />
                     @endif
                     <x-form.input name="description" label="Description" :value="$role?->description" col="col-md-6" />
                     @if (! $role && $canChooseFor)
@@ -77,7 +77,7 @@
                                         @endif
                                     </th>
                                 @endforeach
-                                <th scope="col" class="pmm-perm-cell">Other</th>
+                                <th scope="col" class="pmm-perm-cell pmm-perm-other">Other</th>
                             </tr>
                         </thead>
                         <tbody>

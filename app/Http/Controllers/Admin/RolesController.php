@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Role;
 use App\Services\Accounts\RoleManager;
+use App\Services\Authorization\PermissionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -21,10 +22,17 @@ class RolesController extends Controller
 
     public function index(Request $request): View
     {
-        $roles = Role::query()->withCount('users')->orderByDesc('is_system')->orderBy('name')->get();
+        $roles = Role::query()->withCount('users')->orderByDesc('is_system')->orderBy('user_type')->orderBy('name')->get();
+
+        // Workspace modules each role can use (the always-on self-service modules are not counted), as on the canvas.
+        $counts = DB::table('role_permissions')->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
+            ->where('permissions.scope', 'own')->whereNotIn('permissions.module', PermissionService::ALWAYS_ON_MODULES)
+            ->select('role_permissions.role_id', DB::raw('COUNT(*) as n'))->groupBy('role_permissions.role_id')->pluck('n', 'role_id');
 
         return view('admin.roles.index', [
             'roles' => $roles,
+            'counts' => $counts,
+            'total' => DB::table('permissions')->where('scope', 'own')->whereNotIn('module', PermissionService::ALWAYS_ON_MODULES)->count(),
             'editable' => $roles->filter(fn (Role $r) => $this->roles->canEdit($request->user(), $r))->pluck('slug')->flip(),
         ]);
     }
