@@ -80,25 +80,6 @@ final class LogQueries
         return $this->dates($q, 'a.created_at', $actor, $f);
     }
 
-    /**
-     * Event counts for the last $days local days (User activity and security dashboard): admin-visible activity
-     * and sign-in events, by event code, within the reader's scope.
-     *
-     * @return array{activity: array<string, int>, logins: array<string, int>, from: string}
-     */
-    public function summary(User $actor, int $days, bool $activity, bool $logins): array
-    {
-        $from = Clock::addDays(Clock::today((string) $actor->getKey()), -($days - 1));
-        $f = ['from' => $from];
-        $count = fn (Builder $q, string $column) => $q->select(DB::raw($column.' AS event'), DB::raw('COUNT(*) AS n'))->groupBy($column)->pluck('n', 'event')->map(fn ($n) => (int) $n)->sortDesc()->all();
-
-        return [
-            'activity' => $activity ? $count($this->adminActivity($actor, $f), 'v.event') : [],
-            'logins' => $logins ? $count($this->adminLogins($actor, $f), 'v.event') : [],
-            'from' => $from,
-        ];
-    }
-
     private function people(Builder $q, array $f): void
     {
         if (is_string($f['q'] ?? null) && trim($f['q']) !== '') {

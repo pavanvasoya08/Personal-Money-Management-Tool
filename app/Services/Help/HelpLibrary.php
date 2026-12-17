@@ -12,7 +12,7 @@ use Illuminate\Support\Collection;
 /**
  * Reading the Help & Guides Center (MRD Part 21; help.view). A reader sees an article only when it is published,
  * its category is visible, and its required permission key (if any) is one the reader holds. The same filter is
- * applied to the list, search, related guides, contextual help links, direct URLs and Help images, on the server,
+ * applied to the list, search, related guides, direct URLs and Help images, on the server,
  * so a guide for a module the reader cannot use never appears and its URL is simply not found.
  */
 final class HelpLibrary
@@ -51,17 +51,6 @@ final class HelpLibrary
         $ids = $article->relatedArticles()->pluck('help_articles.id');
 
         return $this->visible($user)->whereIn('id', $ids)->orderBy('title')->get(['id', 'title', 'slug', 'summary']);
-    }
-
-    /** The guide for the page the reader is on (config pmm-help.contextual), if they may read it. */
-    public function forRoute(User $user, ?string $route): ?HelpArticle
-    {
-        $slug = $route === null ? null : (config('pmm-help.contextual')[$route] ?? null);
-        if ($slug === null || ! $this->permissions->allows($user, 'help.view')) {
-            return null;
-        }
-
-        return $this->visible($user)->where('slug', $slug)->first(['id', 'slug', 'title']);
     }
 
     /** Help images: readers see those of articles they may read; Help managers see all. */

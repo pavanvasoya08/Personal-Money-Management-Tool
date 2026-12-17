@@ -129,6 +129,7 @@ class ProductReviewTest extends DatabaseTestCase
         Artisan::call('pmm:help-guides');
         $this->get('/help/glossary')->assertOk()->assertSee('Receivable');
         $this->get('/help/first-steps')->assertOk();
-        $this->get('/my/calendar')->assertOk()->assertSee('/help/financial-calendar', false);
+        // The page-header Help button is gone (owner-approved design canvas); guides open from Help & Guides.
+        $this->get('/my/calendar')->assertOk()->assertDontSee('/help/financial-calendar', false);
     }
 }

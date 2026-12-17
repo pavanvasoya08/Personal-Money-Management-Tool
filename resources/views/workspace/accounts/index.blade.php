@@ -15,10 +15,9 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Total in accounts" icon="icon-wallet" tone="primary"><x-money :amount="(string) $kpi->total" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="In bank accounts" icon="icon-landmark" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Cash" icon="icon-banknote" tone="income"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Active accounts" icon="icon-circle-check" tone="primary">{{ (int) $kpi->active_count }}</x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Total in accounts" tone="primary"><x-money :amount="(string) $kpi->total" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="In bank accounts" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Cash" tone="income"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
         </div>
     @endunless
 

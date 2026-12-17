@@ -47,10 +47,9 @@
     </x-section>
 
     <div class="row g-3 mb-3">
-        <div class="col-6 col-xl-3"><x-stat-card label="Income" icon="icon-trending-up" tone="income">{{ Money::format($totals['income']) }}</x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-trending-down" tone="expense">{{ Money::format($totals['expense']) }}<x-slot:foot>Gross {{ Money::format($totals['gross_expense']) }} − refunds {{ Money::format($totals['refunds']) }}</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" :tone="Money::isNegative($totals['net']) ? 'expense' : 'info'"><x-money :amount="$totals['net']" /></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Pending entries" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>Not counted until completed</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-4"><x-stat-card label="Income" tone="income">{{ Money::format($totals['income']) }}</x-stat-card></div>
+        <div class="col-6 col-xl-4"><x-stat-card label="Expenses" tone="expense">{{ Money::format($totals['expense']) }}<x-slot:foot>Gross {{ Money::format($totals['gross_expense']) }} − refunds {{ Money::format($totals['refunds']) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-4"><x-stat-card label="Savings" :tone="Money::isNegative($totals['net']) ? 'expense' : 'info'"><x-money :amount="$totals['net']" /></x-stat-card></div>
     </div>
 
     @if ($kind === 'summary')

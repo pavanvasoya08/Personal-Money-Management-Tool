@@ -30,7 +30,7 @@
   --pmm-fs-base: 0.9375rem;  /* 15px  body (was 14px) */
   --pmm-fs-md: 1rem;         /* 16px  section headings */
   --pmm-fs-lg: 1.125rem;     /* 18px  card titles */
-  --pmm-fs-xl: 1.5rem;       /* 24px  page headings */
+  --pmm-fs-xl: 1.625rem;     /* 26px  page headings (design canvas) */
   --pmm-fs-metric: 1.5rem;   /* 24px  dashboard metrics */
   --pmm-fs-display: 1.75rem; /* 28px  auth headings */
   --pmm-fw-regular: 400;
@@ -64,12 +64,12 @@
   /* Surfaces and text */
   --pmm-app-bg: #f4f6f9;          /* Calm look (owner-picked direction A) */
   --pmm-sidebar-bg: #ffffff;
-  --pmm-header-bg: #ffffff;
+  --pmm-header-bg: #f4f6f9;       /* top bar sits on the page background (design canvas) */
   --pmm-surface: #ffffff;
-  --pmm-surface-muted: #f3f4f6;
-  --pmm-surface-sunken: #f9fafb;
+  --pmm-surface-muted: #f1f3f7;
+  --pmm-surface-sunken: #f8fafc;
   --pmm-text: #0f172a;
-  --pmm-text-secondary: #374151;
+  --pmm-text-secondary: #334155;
   --pmm-text-muted: #5b6474;      /* 5.5:1 on the page background */
   --pmm-text-inverse: #ffffff;
   --pmm-icon-stroke: 1.5;   /* Lucide icon line thickness (default Lucide is 2; try 1.25 to 2) */
@@ -77,8 +77,8 @@
   --pmm-border-strong: #d1d5db;
 
   /* Interaction states */
-  --pmm-hover-bg: #f3f4f6;
-  --pmm-active-bg: #eaf3ff;
+  --pmm-hover-bg: #f1f3f7;
+  --pmm-active-bg: #eaf1fc;
   --pmm-active-text: #1a66d1;
   --pmm-focus-ring: 0 0 0 2px #ffffff, 0 0 0 4px #1a66d1; /* 3:1+ against white and the page background */
   --pmm-disabled-bg: #f3f4f6;
@@ -122,8 +122,8 @@
   --pmm-space-5: 1.25rem;
   --pmm-space-6: 1.5rem;
   --pmm-space-8: 2rem;
-  --pmm-page-pad-x: 2rem;
-  --pmm-page-pad-y: 1.75rem;
+  --pmm-page-pad-x: 1.75rem;   /* 28px (design canvas) */
+  --pmm-page-pad-y: 1.125rem;
 
   /* Shape and depth */
   --pmm-radius-sm: 8px;
@@ -135,13 +135,12 @@
   --pmm-shadow-lg: 0 12px 32px rgba(16, 24, 40, 0.14);
 
   /* Component sizes */
-  --pmm-control-h: 3rem;       /* 48px, as in the reference UI */
-  --pmm-control-h-sm: 2.25rem; /* 36px */
-  --pmm-control-h-lg: 3.25rem; /* 52px */
+  --pmm-control-h: 2.75rem;    /* 44px inputs, 42px buttons (design canvas) */
+  --pmm-control-h-sm: 2.125rem; /* 34px */
+  --pmm-control-h-lg: 3rem;    /* 48px */
   --pmm-touch-target: 2.75rem; /* 44px on touch screens */
-  --pmm-sidebar-w: 290px;
-  --pmm-sidebar-w-collapsed: 76px;
-  --pmm-header-h: 64px;
+  --pmm-sidebar-w: 240px;
+  --pmm-header-h: 70px;
 
   /* Motion */
   --pmm-transition-fast: 120ms;

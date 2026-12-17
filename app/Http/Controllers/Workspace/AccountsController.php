@@ -40,7 +40,7 @@ class AccountsController extends Controller
         $kpi = DB::table('accounts')->where('user_id', $user->getKey())->whereNull('deleted_at')->selectRaw(
             "COALESCE(SUM(CASE WHEN account_type = 'bank' THEN current_balance END), 0) AS bank, "
             ."COALESCE(SUM(CASE WHEN account_type = 'cash' THEN current_balance END), 0) AS cash, "
-            ."COALESCE(SUM(current_balance), 0) AS total, SUM(status = 'active') AS active_count"
+            .'COALESCE(SUM(current_balance), 0) AS total'
         )->first();
 
         return view('workspace.accounts.index', ['accounts' => $accounts, 'bin' => $bin, 'kpi' => $kpi]);

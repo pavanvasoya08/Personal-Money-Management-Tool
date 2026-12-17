@@ -1,20 +1,19 @@
 {{--
-    Personal financial dashboard (MRD Part 13). Every figure is calculated on the server by the shared reporting
-    services (LifetimeFigures, CurrentPosition, NetWorth, ObligationOverview); this view only presents them.
+    Personal financial dashboard. Every figure is calculated on the server by the shared reporting services
+    (CurrentPosition, NetWorth, ObligationOverview, PeriodTotals); this view only presents them.
     Expected amounts (renewals, recurring entries, the subscription estimate) are labelled as expected and never
     mixed with actual figures.
 --}}
 @use('App\Support\Money')
 @use('App\View\Display')
-@use('App\Services\Reporting\LifetimeFigures')
 @php
-    $o = $overview; $w = $o['waiting']; $l = $lifetime; $p = $position; $worth = $p['net_worth'];
+    $o = $overview; $w = $o['waiting']; $p = $position; $worth = $p['net_worth'];
 @endphp
 <x-layouts.app title="Dashboard">
     {{--
         Calm dashboard (owner-picked design direction A; on phones direction C through CSS): net worth and this
         month first with quick actions beside it, then what is coming up, budgets and goals, accounts, and the
-        latest entries by day. The MRD Part 13 lifetime figures and position follow below.
+        latest entries by day, as on the owner-approved design canvas.
     --}}
     <div class="pmm-dash-head">
         <div class="min-w-0">
@@ -211,158 +210,4 @@
             @endforelse
         </x-section>
     @endcan
-
-    {{-- Lifetime and net worth (MRD Part 13) --}}
-    <div class="row g-3 mb-3">
-        @can('net_worth.view')
-            <div class="col-sm-6 col-xl-3">
-                <x-stat-card label="Net worth (tracked accounts)" icon="icon-scale" :tone="Money::isNegative($worth['net_worth']) ? 'expense' : 'primary'">
-                    <x-money :amount="$worth['net_worth']" />
-                    <x-slot:foot><a href="{{ route('workspace.net-worth') }}">Assets {{ Money::format($worth['assets']) }} · Liabilities {{ Money::format($worth['liabilities']) }}</a></x-slot:foot>
-                </x-stat-card>
-            </div>
-        @endcan
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Lifetime income" icon="icon-trending-up" tone="income"><x-money :amount="$l['income']" /><x-slot:foot>{{ $l['first_date'] ? 'Since '.Display::calendarDate($l['first_date']) : 'No completed transactions yet' }}</x-slot:foot></x-stat-card>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Lifetime expenses" icon="icon-trending-down" tone="expense"><x-money :amount="$l['expense']" /><x-slot:foot>Loan principal never counts</x-slot:foot></x-stat-card>
-        </div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Lifetime savings" icon="icon-piggy-bank" :tone="Money::isNegative($l['savings']) ? 'expense' : 'info'"><x-money :amount="$l['savings']" /></x-stat-card>
-        </div>
-    </div>
-
-    <div class="row g-3 mb-3">
-        <div class="col-xl-8">
-            <x-section title="Income and expenses over time">
-                <x-slot:actions>
-                    <div class="pmm-segmented" role="group" aria-label="Group the chart">
-                        @foreach (LifetimeFigures::GROUPINGS as $key => $groupLabel)
-                            <a href="{{ route('workspace.dashboard', ['trend' => $key]) }}" @class(['btn', 'active' => $trend['grouping'] === $key]) aria-pressed="{{ $trend['grouping'] === $key ? 'true' : 'false' }}">{{ $groupLabel }}</a>
-                        @endforeach
-                    </div>
-                </x-slot:actions>
-                @if ($trend['buckets'] === [])
-                    <x-state kind="empty" icon="icon-chart-column" title="Nothing to chart yet">Completed income and expenses appear here.</x-state>
-                @else
-                    <x-chart id="lifetime-trend" :config="LifetimeFigures::chart($trend)" label="Income, net expense and savings {{ strtolower(LifetimeFigures::GROUPINGS[$trend['grouping']]) }}" :height="300" />
-                    <details class="mt-2">
-                        <summary class="fs-sm text-muted">Show the figures</summary>
-                        <div class="table-responsive mt-2">
-                            <table class="table table-sm mb-0">
-                                <thead><tr><th scope="col">Period</th><th scope="col" class="text-end">Income</th><th scope="col" class="text-end">Net expense</th><th scope="col" class="text-end">Savings</th></tr></thead>
-                                <tbody>
-                                    @foreach (array_reverse($trend['buckets']) as $b)
-                                        <tr><td>{{ $b['label'] }}</td><td class="text-end">{{ Money::format($b['income']) }}</td><td class="text-end">{{ Money::format($b['expense']) }}</td><td class="text-end"><x-money :amount="$b['savings']" /></td></tr>
-                                    @endforeach
-                                </tbody>
-                            </table>
-                        </div>
-                    </details>
-                @endif
-            </x-section>
-        </div>
-        <div class="col-xl-4">
-            <x-section title="Expenses by payment method" subtitle="Lifetime, net of refunds.">
-                @if ($l['payment_methods'] === [])
-                    <x-state kind="empty" icon="icon-chart-pie" title="No expenses yet">Your completed expenses, grouped by how you paid.</x-state>
-                @else
-                    @php
-                        $methods = array_slice($l['payment_methods'], 0, 7);
-                        $methodChart = ['type' => 'doughnut', 'data' => ['labels' => array_column($methods, 'name'), 'datasets' => [['label' => 'Net expense', 'data' => array_map(fn ($m) => (float) $m['amount'], $methods)]]], 'options' => ['cutout' => '62%']];
-                    @endphp
-                    @if (count(array_filter($methods, fn ($m) => ! Money::isNegative($m['amount']))) === count($methods))
-                        <x-chart id="payment-methods" :config="$methodChart" label="Lifetime net expense by payment method" :height="200" />
-                    @endif
-                    <ul class="list-unstyled mb-0 mt-2 pmm-figure-list">
-                        @foreach ($l['payment_methods'] as $m)
-                            <li><span class="text-truncate">{{ $m['name'] }}</span><span class="fw-semibold">{{ Money::format($m['amount']) }}</span></li>
-                        @endforeach
-                    </ul>
-                @endif
-            </x-section>
-        </div>
-    </div>
-
-    {{-- SIM-002: the detailed position and lifetime totals, below the everyday figures. --}}
-    <div class="row g-3 mb-3">
-        <div class="col-xl-7">
-            <x-section title="Current financial position" subtitle="Balances as of now, from your completed transactions.">
-                @can('net_worth.view')
-                    <x-slot:actions><x-button :href="route('workspace.net-worth')" variant="plain" size="sm">Net worth details</x-button></x-slot:actions>
-                @endcan
-                <dl class="pmm-position-grid mb-0">
-                    <div><dt>Cash</dt><dd><x-money :amount="$p['cash']" /></dd></div>
-                    <div><dt>Bank balances</dt><dd><x-money :amount="$p['bank']" /></dd></div>
-                    <div><dt>Card outstanding<x-term name="outstanding" /></dt><dd>{{ Money::format($p['card_outstanding']) }}</dd></div>
-                    <div><dt>Receivables<x-term name="receivable" /></dt><dd>{{ Money::format($p['receivables']) }}</dd></div>
-                    <div><dt>Payables<x-term name="payable" /></dt><dd>{{ Money::format($p['payables']) }}</dd></div>
-                    <div><dt>EMI principal left</dt><dd>{{ Money::format($p['emi_principal']) }}</dd><span class="pmm-cell-sub">Card EMI is in card outstanding</span></div>
-                    @if ($p['remaining_emi'] !== null)
-                        <div><dt>Remaining EMI</dt><dd>{{ Money::format($p['remaining_emi']) }}</dd></div>
-                    @endif
-                    @if ($p['subscriptions'] !== null)
-                        <div><dt>Active subscriptions</dt><dd>{{ $p['subscriptions']['count'] }}</dd><span class="pmm-cell-sub">About {{ Money::format($p['subscriptions']['monthly_cost']) }} a month (estimate)</span></div>
-                    @endif
-                    @if ($p['recurring'] !== null)
-                        <div><dt>Active recurring rules</dt><dd>{{ $p['recurring'] }}</dd></div>
-                    @endif
-                    <div><dt>Pending entries<x-term name="pending" /></dt><dd>{{ $p['pending'] }}</dd><span class="pmm-cell-sub">Not counted until completed</span></div>
-                </dl>
-            </x-section>
-        </div>
-        <div class="col-xl-5">
-            <x-section title="Lifetime totals">
-                <ul class="list-unstyled mb-0 pmm-figure-list">
-                    @can('loans.view')
-                        <li><span>Total lent</span><span class="fw-semibold">{{ Money::format($l['lending']) }}</span></li>
-                        <li><span>Total borrowed</span><span class="fw-semibold">{{ Money::format($l['borrowing']) }}</span></li>
-                    @endcan
-                    @can('emi.view')<li><span>EMI paid</span><span class="fw-semibold">{{ Money::format($l['emi_paid']) }}</span></li>@endcan
-                    <li><span>Interest paid </span><span class="fw-semibold">{{ Money::format($l['interest_paid']) }}</span></li>
-                    @can('subscriptions.view')<li><span>Subscription payments</span><span class="fw-semibold">{{ Money::format($l['subscriptions_paid']) }}</span></li>@endcan
-                    @can('goals.view')<li><span>Goal contributions <span class="pmm-cell-sub">Earmarked, never an expense</span></span><span class="fw-semibold">{{ Money::format($l['goal_contributions']) }}</span></li>@endcan
-                </ul>
-            </x-section>
-        </div>
-    </div>
-
-
-
-    <div class="row g-3">
-        @can('notifications.view')
-            <div class="col-lg-6">
-                <x-section title="Recent notifications">
-                    <x-slot:actions><x-button :href="route('notifications.index')" variant="plain" size="sm">All notifications</x-button></x-slot:actions>
-                    @if ($notifications->isEmpty())
-                        <p class="text-muted mb-0">Budget alerts, goals reached and payment reminders appear here.</p>
-                    @else
-                        <ul class="list-unstyled mb-0 pmm-notif-list">
-                            @foreach ($notifications as $n)
-                                @include('notifications._item', ['n' => $n])
-                            @endforeach
-                        </ul>
-                    @endif
-                </x-section>
-            </div>
-        @endcan
-        @can('my_activity.view')
-            <div class="col-lg-6">
-                <x-section title="Recent activity">
-                    <x-slot:actions><x-button :href="route('settings.activity')" variant="plain" size="sm">Activity log</x-button></x-slot:actions>
-                    @forelse ($activity as $a)
-                        <div class="d-flex justify-content-between gap-3 py-2 border-bottom pmm-activity-row">
-                            <span class="min-w-0"><span class="d-block text-truncate">{{ $a->description }}</span>@if ($a->record_reference)<span class="ref fs-xs">{{ $a->record_reference }}</span>@endif</span>
-                            <span class="fs-sm text-muted text-nowrap">{{ Display::dateTime((string) $a->created_at) }}</span>
-                        </div>
-                    @empty
-                        <p class="text-muted mb-0">What you do in your workspace is listed here.</p>
-                    @endforelse
-                </x-section>
-            </div>
-        @endcan
-    </div>
-
-    <p class="fs-xs text-muted mt-3 mb-0"><i class="icon-shield" aria-hidden="true"></i> Private by design: no administrator — including the Super Admin — can see the financial records in your workspace.</p>
 </x-layouts.app>

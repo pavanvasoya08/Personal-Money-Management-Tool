@@ -10,7 +10,6 @@ use App\Services\Finance\PeriodTotals;
 use App\Services\Obligations\Clock;
 use App\Services\Obligations\ObligationOverview;
 use App\Services\Reporting\CurrentPosition;
-use App\Services\Reporting\LifetimeFigures;
 use App\Support\UserTime;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -19,17 +18,16 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 
 /**
- * The private financial dashboard of the signed-in account (every account type, N-2; MRD Part 13): lifetime
- * figures, the current financial position with net worth, what is waiting and coming up, the latest
- * transactions, notifications and activity. Every figure comes from the shared reporting services, and only the
+ * The private financial dashboard of the signed-in account (every account type, N-2), laid out as on the
+ * owner-approved design canvas: net worth and this month, what is waiting and coming up, budgets and goals,
+ * accounts and cards, and the latest transactions. Every figure comes from the shared reporting services, and only the
  * signed-in user's own records are read; no administrative permission reaches anyone else's.
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, ObligationOverview $overview, LifetimeFigures $lifetime, CurrentPosition $position, PeriodTotals $totals): View
+    public function __invoke(Request $request, ObligationOverview $overview, CurrentPosition $position, PeriodTotals $totals): View
     {
         $user = $request->user();
-        $grouping = array_key_exists((string) $request->query('trend'), LifetimeFigures::GROUPINGS) ? (string) $request->query('trend') : 'month';
         $canTransactions = $user->can('transactions.view');
 
         $userId = (string) $user->getKey();
@@ -70,22 +68,12 @@ class DashboardController extends Controller
             'recentDays' => $latest->groupBy(fn (Transaction $t) => UserTime::toLocal($t->occurred_at, $tz)->format('Y-m-d')),
             'todayDate' => $now->format('Y-m-d'),
             'yesterdayDate' => $now->modify('-1 day')->format('Y-m-d'),
-            // UX-006: this month at the top (same PeriodTotals as the Transactions page), above the lifetime figures.
+            // UX-006: this month at the top (same PeriodTotals as the Transactions page).
             'month' => $user->can('transactions.view') ? $month + $totals->forPeriod($user, $month['from'], $month['to']) : null,
             'steps' => $showSteps ? $steps : [],
             'overview' => $overview->for($user),
-            'lifetime' => $lifetime->for($user),
-            'trend' => $lifetime->trend($user, $grouping),
             'position' => $position->for($user),
             'latest' => $latest,
-            'notifications' => $user->can('notifications.view') ? DB::table('notifications')->where('notifiable_type', 'user')->where('notifiable_id', $user->getKey())
-                ->orderByDesc('created_at')->limit(5)->get(['id', 'type', 'data', 'read_at', 'created_at'])->map(function ($n) {
-                    $n->data = json_decode((string) $n->data, true) ?: [];
-
-                    return $n;
-                }) : collect(),
-            'activity' => $user->can('my_activity.view') ? DB::table('activity_logs')->where('user_id', $user->getKey())
-                ->orderByDesc('created_at')->limit(5)->get(['description', 'module', 'record_reference', 'result', 'created_at']) : collect(),
         ]);
     }
 }

@@ -26,10 +26,10 @@
     @endif
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="$lent ? 'Lent' : 'Borrowed'" icon="icon-hand-coins" tone="primary"><x-money :amount="$f['principal']" /><x-slot:foot>{{ \App\Services\Obligations\LoanManager::INTEREST_TYPES[$l->interest_type] }}</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Interest due" icon="icon-percent" tone="info">@if ($f['interest_known'])<x-money :amount="$f['interest_due']" />@else<span class="text-muted">As entered</span>@endif<x-slot:foot>{{ $f['interest_known'] ? 'Amount due '.\App\Support\Money::format($f['amount_due']) : 'No due date: enter interest with each repayment' }}</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Repaid" icon="icon-circle-check" tone="income"><x-money :amount="$f['repaid']" /><x-slot:foot><x-progress :value="(int) $f['progress']" :text="$f['progress'].'%'" label="Share repaid" /></x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Outstanding" icon="icon-scale" tone="warning"><x-money :amount="$f['outstanding']" /><x-slot:foot>Principal {{ \App\Support\Money::format($f['outstanding_principal']) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card :label="$lent ? 'Lent' : 'Borrowed'" tone="primary"><x-money :amount="$f['principal']" /><x-slot:foot>{{ \App\Services\Obligations\LoanManager::INTEREST_TYPES[$l->interest_type] }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Interest due" tone="info">@if ($f['interest_known'])<x-money :amount="$f['interest_due']" />@else<span class="text-muted">As entered</span>@endif<x-slot:foot>{{ $f['interest_known'] ? 'Amount due '.\App\Support\Money::format($f['amount_due']) : 'No due date: enter interest with each repayment' }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Repaid" tone="income"><x-money :amount="$f['repaid']" /><x-slot:foot><x-progress :value="(int) $f['progress']" :text="$f['progress'].'%'" label="Share repaid" /></x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Outstanding" tone="warning"><x-money :amount="$f['outstanding']" /><x-slot:foot>Principal {{ \App\Support\Money::format($f['outstanding_principal']) }}</x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3">

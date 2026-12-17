@@ -8,6 +8,27 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
+## Design canvas applied — awaiting local runtime verification
+
+On 17 Dec 2026 the owner approved the design canvas ("Money Manager UI directions": desktop look A, phone look C, every page) and asked for it on the whole app, with what the canvas does not show removed. Owner's choices: the whole app; remove the old style and the extra parts (old CSS, the dashboard's lifetime sections, extra cards); keep every page and feature, including Note categories and Help categories. This is on branch `product-review`.
+
+**Changed to match the canvas:**
+
+- **Shell:** the sidebar has text links only (no icons) and a "₹" brand mark. It no longer collapses to icons on desktop; below 992px it is still a drawer. The top bar has search, Add, notifications and the account menu. The header Help icon and the page footer are gone. On phones the tab bar has text labels, and "Bills" is active on every Bills-and-repayments page.
+- **Look:** `theme.css` is rewritten as one layer of canvas sizes (240px sidebar, 26px titles, 20px-radius cards, 42px buttons, 44px fields, 12px table headings, pill tabs and badges, 18px checkboxes, 40 × 22px switches). The earlier reference look and the Calm overrides on top of it are removed. Unused rules are removed from `components.css` (collapsed sidebar, footer, the prototype calendar, settings shell, matrix, help hero and other classes no page uses).
+- **Stat cards:** no icons. The figure is green for income, red for expense and amber for warnings.
+- **Page header:** the contextual "Help" button is removed (Help & Guides stays in the sidebar). `config/pmm-help.php` and `HelpLibrary::forRoute()` are removed with it.
+- **Dashboard:** the lifetime cards, the lifetime chart, expenses by payment method, current financial position, lifetime totals, recent notifications, recent activity and the privacy line under them are removed. The controller no longer loads them. `LifetimeFigures` stays, because the Annual review uses it.
+- **Admin dashboard:** four cards (Users with this month's joiners, Signed in today, Failed sign-ins today, Locked accounts), then "Latest activity" and "Needs attention" (locked accounts and accounts waiting for password setup). The 7-day event counts and "Your administrative permissions" are removed, and so is `LogQueries::summary()`.
+- **Extra cards removed:** Accounts "Active accounts", Calendar and Reports "Pending entries", Budget "Used", Goal "Still to save".
+- **Sign-in pages:** the blue panel is on the left with the brand and "All your money, in one calm place."; the form is on the right.
+
+**Kept on purpose** (these are features or records, not layout): every page, form and action (Pay an installment, Prepay, Write off, Record repayment…), schedules, histories, report breakdowns, table columns, empty states and the financial-privacy notice in Administration.
+
+**Tests changed:** `DashboardReportingTest` (the dashboard no longer shows the lifetime sections; the service figures are still checked), `ActivityLogsTest` (the admin dashboard shows "Latest activity" and "Needs attention"), `ProductReviewTest` (no page-header Help link).
+
+**Your local check:** pull `product-review`, run `npm run build`, `php artisan view:clear`, `php artisan config:clear`, then `php artisan test`. Open the Dashboard, Transactions, Admin dashboard and Sign in on a computer and on a phone and compare them with the canvas.
+
 ## Product review improvements — awaiting local runtime verification
 
 The owner approved every recommendation of the product review (16 Dec 2026). This work is on branch `product-review`, which was created from `phase-15` because it builds on Global Search, the Transactions export and the PWA. Its PR goes to `development` after PR #17.
@@ -41,7 +62,7 @@ The owner approved every recommendation of the product review (16 Dec 2026). Thi
 - **UX-009:** new sidebar: Overview · Money · Bills and repayments · Planning · Reports · Records · Setup · Support.
 - **SIM-001:** one **Reports** entry; its five pages (Smart reports, Expense analytics, Month-to-month, Annual review, Snapshots) share a tab strip.
 - **HELP-001:** 8 new guides (21 in all): First steps; Credit cards; Reconciliation; Net worth; Financial calendar; Search and installing the app; Password, sign-in codes and security; Glossary.
-- **HELP-002:** contextual Help links on about 45 more pages.
+- **HELP-002:** contextual Help links on about 45 more pages (removed again on 17 Dec 2026 with the design canvas).
 - **UX-013:** a (?) with the plain meaning next to the main money terms (`<x-term>`, `App\View\Terms`).
 
 **Features**
@@ -293,7 +314,7 @@ Phase 13 is **Notes, Documents, Reminders & Help Center**, as set by the approve
   - Timing follows D-14 and T-61: the reminder's own timing, then your Preferences, then the system default. The Super Admin now sets the default in Application Settings (default 3 days before, every 3 days while overdue).
 - **Help & Guides Center** (`/help`, `help.view`; MRD Part 21, A1-11):
   - Categories, search, articles with steps, examples, tips, common mistakes and FAQs, screenshots, related guides and a "Last updated" date.
-  - A reader sees only published articles in visible categories whose permission key they hold. This applies to the list, search, related guides, contextual Help buttons, direct URLs and Help images alike.
+  - A reader sees only published articles in visible categories whose permission key they hold. This applies to the list, search, related guides, direct URLs and Help images alike.
   - Super Admin only (`/admin/help`, the Reserved `admin.help.*` keys): create, edit, publish, unpublish, categories (rename, reorder, hide) and screenshots. Articles are never deleted and are not in the Recycle Bin. Every change is in the audit log.
   - `php artisan pmm:help-guides` adds 11 starter guides and 6 categories. It never overwrites edits, and running it again adds nothing.
   - Pages that have a guide show a **Help** button in their header (`config/pmm-help.php`).

@@ -33,7 +33,7 @@
     <div class="row g-3 mb-3">
         @foreach ($c['totals'] as $key => $row)
             <div class="col-md-4">
-                <x-stat-card :label="$row['name'].' · '.$m->label" :icon="['income' => 'icon-trending-up', 'expense' => 'icon-trending-down', 'savings' => 'icon-piggy-bank'][$key]" :tone="['income' => 'income', 'expense' => 'expense', 'savings' => 'info'][$key]">
+                <x-stat-card :label="$row['name'].' · '.$m->label" :tone="['income' => 'income', 'expense' => 'expense', 'savings' => 'info'][$key]">
                     <x-money :amount="$row['current']" />
                     <x-slot:foot>
                         <span class="{{ $tone($row['change'], $key === 'expense') }} fw-semibold">{{ Money::format($row['change'], true) }} ({{ $row['percent'] === null ? 'new' : ($row['percent'] > 0 ? '+' : '').$row['percent'].'%' }})</span>

@@ -12,7 +12,7 @@ use Illuminate\Support\Facades\Route;
  */
 final class Navigation
 {
-    /** @return array{sections: list<array{label: string, items: list<array<string, mixed>>}>, home: ?string, switcher: ?array{personal: string, admin: string}, search: ?string, help: ?string} */
+    /** @return array{sections: list<array{label: string, items: list<array<string, mixed>>}>, home: ?string, switcher: ?array{personal: string, admin: string}, search: ?string} */
     public static function for(?User $user, string $workspace = 'personal'): array
     {
         $workspace = $workspace === 'admin' ? 'admin' : 'personal';
@@ -30,7 +30,7 @@ final class Navigation
                             continue;
                         }
                         $items[] = [
-                            'label' => $item['label'], 'icon' => $item['icon'], 'href' => route($pages[0][0]),
+                            'label' => $item['label'], 'href' => route($pages[0][0]),
                             'active' => collect($pages)->contains(fn ($page) => request()->routeIs($page[0], preg_replace('/\.(index|edit)$/', '', $page[0]).'.*')),
                             'badge' => null,
                         ];
@@ -42,7 +42,6 @@ final class Navigation
                     }
                     $items[] = [
                         'label' => $item['label'],
-                        'icon' => $item['icon'],
                         'href' => route($item['route']),
                         'active' => request()->routeIs($item['route'], preg_replace('/\.(index|edit)$/', '', $item['route']).'.*'),
                         'badge' => null,
@@ -65,7 +64,6 @@ final class Navigation
             'home' => $workspace === 'admin' ? ($adminHome ?? url('/')) : ($personalHome ?? url('/')),
             'switcher' => $switcher,
             'search' => $workspace === 'personal' && $user !== null && Gate::forUser($user)->allows('search.view') ? self::routeOrNull('workspace.search') : null,
-            'help' => self::routeOrNull('help.index'),
         ];
     }
 

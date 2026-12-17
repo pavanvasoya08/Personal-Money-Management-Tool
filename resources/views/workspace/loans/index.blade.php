@@ -14,9 +14,9 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Owed to you (receivable)" icon="icon-hand-coins" tone="income"><x-money :amount="$totals['lent']" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="You owe (payable)" icon="icon-landmark" tone="expense"><x-money :amount="$totals['borrowed']" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Overdue" icon="icon-clock-alert" tone="warning">{{ $totals['overdue'] }}</x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Owed to you (receivable)" tone="income"><x-money :amount="$totals['lent']" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="You owe (payable)" tone="expense"><x-money :amount="$totals['borrowed']" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Overdue" tone="warning">{{ $totals['overdue'] }}</x-stat-card></div>
         </div>
     @endunless
 

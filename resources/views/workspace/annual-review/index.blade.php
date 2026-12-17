@@ -33,11 +33,11 @@
     </x-section>
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" icon="icon-trending-up" tone="income">{{ Money::format($r['totals']['income']) }}</x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-trending-down" tone="expense">{{ Money::format($r['totals']['expense']) }}</x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" :tone="Money::isNegative($r['totals']['net']) ? 'expense' : 'info'"><x-money :amount="$r['totals']['net']" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" tone="income">{{ Money::format($r['totals']['income']) }}</x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" tone="expense">{{ Money::format($r['totals']['expense']) }}</x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Savings" :tone="Money::isNegative($r['totals']['net']) ? 'expense' : 'info'"><x-money :amount="$r['totals']['net']" /></x-stat-card></div>
         <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Change in net worth" icon="icon-scale" :tone="Money::isNegative($nw['change']) ? 'expense' : 'primary'"><x-money :amount="$nw['change']" :signed="true" />
+            <x-stat-card label="Change in net worth" :tone="Money::isNegative($nw['change']) ? 'expense' : 'primary'"><x-money :amount="$nw['change']" :signed="true" />
                 <x-slot:foot>{{ Money::format($nw['start']) }} → {{ Money::format($nw['end']) }}</x-slot:foot></x-stat-card>
         </div>
     </div>

@@ -1,7 +1,7 @@
-{{-- Top header: sidebar toggle, optional global search (own records only), actions slot, notifications, help, account menu. --}}
-@props(['account' => null, 'search' => null, 'help' => null, 'quickAdd' => false])
+{{-- Top bar, as on the owner-approved design canvas: search (own records only), Add, notifications and the account menu. The menu button opens the sidebar drawer below 992px. --}}
+@props(['account' => null, 'search' => null, 'quickAdd' => false])
 <header class="pmm-header">
-    <button class="btn btn-plain btn-icon" type="button" data-toggle-sidebar aria-controls="pmm-sidebar" aria-expanded="true" aria-label="Toggle navigation">
+    <button class="btn btn-plain btn-icon d-lg-none" type="button" data-toggle-sidebar aria-controls="pmm-sidebar" aria-expanded="false" aria-label="Open navigation">
         <i class="icon-menu fs-4" aria-hidden="true"></i>
     </button>
     @if ($search)
@@ -31,9 +31,6 @@
         @endif
         @if ($account)
             <x-layout.notifications :count="$account['unread_notifications'] ?? 0" :href="$account['notifications_url'] ?? null" />
-        @endif
-        @if ($help)
-            <a href="{{ $help }}" class="btn btn-plain btn-icon d-none d-sm-inline-flex" aria-label="Help"><i class="icon-circle-help fs-5" aria-hidden="true"></i></a>
         @endif
         @if ($account)
             <x-layout.user-menu :account="$account" />

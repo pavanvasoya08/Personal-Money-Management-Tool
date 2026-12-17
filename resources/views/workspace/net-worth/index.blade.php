@@ -8,13 +8,13 @@
 
     <div class="row g-3 mb-3">
         <div class="col-md-4">
-            <x-stat-card label="Net worth (tracked accounts)" icon="icon-scale" :tone="Money::isNegative($worth['net_worth']) ? 'expense' : 'primary'"><x-money :amount="$worth['net_worth']" size="lg" /></x-stat-card>
+            <x-stat-card label="Net worth (tracked accounts)" :tone="Money::isNegative($worth['net_worth']) ? 'expense' : 'primary'"><x-money :amount="$worth['net_worth']" size="lg" /></x-stat-card>
         </div>
         <div class="col-md-4">
-            <x-stat-card label="Assets" icon="icon-wallet" tone="income">{{ Money::format($worth['assets']) }}</x-stat-card>
+            <x-stat-card label="Assets" tone="income">{{ Money::format($worth['assets']) }}</x-stat-card>
         </div>
         <div class="col-md-4">
-            <x-stat-card label="Liabilities" icon="icon-landmark" tone="expense">{{ Money::format($worth['liabilities']) }}</x-stat-card>
+            <x-stat-card label="Liabilities" tone="expense">{{ Money::format($worth['liabilities']) }}</x-stat-card>
         </div>
     </div>
 

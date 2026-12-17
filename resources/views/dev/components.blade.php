@@ -12,7 +12,7 @@
         ['ref' => 'TXN-000244', 'date' => '2026-12-03', 'desc' => 'Repayment to Kiran', 'type' => 'obligation_out', 'status' => 'failed', 'amount' => '5000.00'],
     ];
     $navigation = [
-        'home' => '#', 'search' => '#', 'help' => '#',
+        'home' => '#', 'search' => '#',
         'switcher' => ['personal' => '#', 'admin' => '#'],
         'sections' => [
             ['label' => 'Overview', 'items' => [['label' => 'Dashboard', 'icon' => 'icon-layout-dashboard', 'href' => '#', 'active' => false]]],
@@ -46,10 +46,10 @@
     <x-alert tone="info" icon="icon-snowflake"><strong>November 2026 is now frozen.</strong> <x-data-mode mode="frozen" detail="Generated 5 Dec 2026, 02:00" /></x-alert>
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" icon="icon-arrow-down-left" tone="income"><x-money amount="112500.00" type="income" /><x-slot:foot>Completed in December</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-arrow-up-right" tone="expense"><x-money amount="35790.60" type="expense" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Net savings" icon="icon-piggy-bank"><x-money amount="76709.40" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Overdrawn account" icon="icon-landmark" tone="muted"><x-money amount="-2450.00" /><x-slot:foot><x-data-mode mode="live" /></x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" tone="income"><x-money amount="112500.00" type="income" /><x-slot:foot>Completed in December</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" tone="expense"><x-money amount="35790.60" type="expense" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Net savings"><x-money amount="76709.40" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Overdrawn account" tone="muted"><x-money amount="-2450.00" /><x-slot:foot><x-data-mode mode="live" /></x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3 mb-3">

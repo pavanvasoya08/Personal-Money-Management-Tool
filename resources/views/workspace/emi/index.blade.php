@@ -8,9 +8,9 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Outstanding principal" icon="icon-landmark" tone="expense"><x-money :amount="$summary['liability']" /><x-slot:foot>Loans only; card EMIs are already in the card outstanding</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Installments due" icon="icon-calendar-clock" tone="warning">{{ (int) $summary['due']->n }}<x-slot:foot>{{ \App\Support\Money::format((string) $summary['due']->amount) }} still to pay · {{ (int) $summary['due']->overdue }} overdue</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Active plans" icon="icon-hand-coins" tone="primary">{{ $summary['active'] }}</x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Outstanding principal" tone="expense"><x-money :amount="$summary['liability']" /><x-slot:foot>Loans only; card EMIs are already in the card outstanding</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Installments due" tone="warning">{{ (int) $summary['due']->n }}<x-slot:foot>{{ \App\Support\Money::format((string) $summary['due']->amount) }} still to pay · {{ (int) $summary['due']->overdue }} overdue</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Active plans" tone="primary">{{ $summary['active'] }}</x-stat-card></div>
         </div>
     @endunless
 

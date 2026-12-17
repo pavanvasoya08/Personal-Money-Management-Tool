@@ -11,10 +11,10 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Active subscriptions" icon="icon-tv" tone="primary">{{ $summary['active'] }}<x-slot:foot>{{ $summary['paused'] }} paused · {{ $summary['cancelled'] }} cancelled</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Expected monthly cost" icon="icon-calendar" tone="info"><x-money :amount="$summary['monthly']" /><x-slot:foot>Estimate · about {{ \App\Support\Money::format($summary['yearly']) }} a year</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Paid · '.$summary['month_label']" icon="icon-receipt" tone="expense"><x-money :amount="$summary['paid_month']" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Waiting for payment" icon="icon-clock-alert" tone="warning">{{ $summary['open'] }}<x-slot:foot>{{ $summary['overdue'] }} overdue</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Active subscriptions" tone="primary">{{ $summary['active'] }}<x-slot:foot>{{ $summary['paused'] }} paused · {{ $summary['cancelled'] }} cancelled</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Expected monthly cost" tone="info"><x-money :amount="$summary['monthly']" /><x-slot:foot>Estimate · about {{ \App\Support\Money::format($summary['yearly']) }} a year</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Paid · '.$summary['month_label']" tone="expense"><x-money :amount="$summary['paid_month']" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Waiting for payment" tone="warning">{{ $summary['open'] }}<x-slot:foot>{{ $summary['overdue'] }} overdue</x-slot:foot></x-stat-card></div>
         </div>
 
         @if ($upcoming->isNotEmpty() || $recent->isNotEmpty())

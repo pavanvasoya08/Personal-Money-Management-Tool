@@ -81,10 +81,10 @@
     @error('month')<x-alert tone="danger" class="mb-3">{{ $message }}</x-alert>@enderror
 
     <div class="row g-3 mb-3">
-        <div class="col-6 col-xl-3"><x-stat-card label="Income" icon="icon-trending-up" tone="income">{{ Money::format($a['income']) }}<x-slot:foot>{{ $period->label }}</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-trending-down" tone="expense">{{ Money::format($a['expense']) }}<x-slot:foot>Gross {{ Money::format($a['gross_expense']) }} − refunds {{ Money::format($a['refunds']) }}</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" :tone="Money::isNegative($a['savings']) ? 'expense' : 'info'"><x-money :amount="$a['savings']" /><x-slot:foot>{{ $a['savings_rate'] === null ? 'No savings rate without income' : 'Savings rate '.$a['savings_rate'].'%' }}</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Net worth at month end" icon="icon-scale" :tone="Money::isNegative($pos['net_worth']) ? 'expense' : 'primary'"><x-money :amount="$pos['net_worth']" /><x-slot:foot>Tracked accounts · {{ Display::calendarDate($period->end) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-3"><x-stat-card label="Income" tone="income">{{ Money::format($a['income']) }}<x-slot:foot>{{ $period->label }}</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-3"><x-stat-card label="Expenses" tone="expense">{{ Money::format($a['expense']) }}<x-slot:foot>Gross {{ Money::format($a['gross_expense']) }} − refunds {{ Money::format($a['refunds']) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-3"><x-stat-card label="Savings" :tone="Money::isNegative($a['savings']) ? 'expense' : 'info'"><x-money :amount="$a['savings']" /><x-slot:foot>{{ $a['savings_rate'] === null ? 'No savings rate without income' : 'Savings rate '.$a['savings_rate'].'%' }}</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-3"><x-stat-card label="Net worth at month end" :tone="Money::isNegative($pos['net_worth']) ? 'expense' : 'primary'"><x-money :amount="$pos['net_worth']" /><x-slot:foot>Tracked accounts · {{ Display::calendarDate($period->end) }}</x-slot:foot></x-stat-card></div>
     </div>
 
     @if ($compare)

@@ -31,10 +31,10 @@
     <x-alert tone="info" icon="icon-flask-conical" class="mb-3"><strong>Hypothetical.</strong> These figures exist only in this scenario. Your transactions, balances, budgets, goals and net worth are unchanged.</x-alert>
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Net worth at the end" icon="icon-scale" tone="primary"><x-money :amount="$s['final']['net_worth']" /><x-slot:foot>{{ $diff($s['final']['net_worth'], $c['final']['net_worth']) }} vs current path</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Total savings" icon="icon-piggy-bank" tone="info"><x-money :amount="$s['totals']['savings']" /><x-slot:foot>{{ $diff($s['totals']['savings'], $c['totals']['savings']) }} vs current path</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Cash and bank at the end" icon="icon-wallet" tone="income"><x-money :amount="$s['final']['cash']" /><x-slot:foot>{{ $diff($s['final']['cash'], $c['final']['cash']) }} vs current path</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="EMI interest" icon="icon-percent" tone="expense">{{ Money::format($s['totals']['interest']) }}<x-slot:foot>{{ $diff($s['totals']['interest'], $c['totals']['interest']) }} vs current path</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Net worth at the end" tone="primary"><x-money :amount="$s['final']['net_worth']" /><x-slot:foot>{{ $diff($s['final']['net_worth'], $c['final']['net_worth']) }} vs current path</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Total savings" tone="info"><x-money :amount="$s['totals']['savings']" /><x-slot:foot>{{ $diff($s['totals']['savings'], $c['totals']['savings']) }} vs current path</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Cash and bank at the end" tone="income"><x-money :amount="$s['final']['cash']" /><x-slot:foot>{{ $diff($s['final']['cash'], $c['final']['cash']) }} vs current path</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="EMI interest" tone="expense">{{ Money::format($s['totals']['interest']) }}<x-slot:foot>{{ $diff($s['totals']['interest'], $c['totals']['interest']) }} vs current path</x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3 mb-3">
