@@ -1,6 +1,6 @@
 {{-- Password and security (Matrix 28): password change, two-step verification by email code, signed-in devices. --}}
 <x-layouts.app title="Password and security">
-    <x-page-header title="My account" subtitle="Your details and how the app works for you." />
+    <x-page-header title="My account" />
     <x-account.tabs />
     <div class="row g-3">
         <div class="col-xl-6">
@@ -32,7 +32,7 @@
                 @if ($user->usesTwoFactor())
                     <form method="POST" action="{{ route('settings.two-factor.disable') }}" novalidate>
                         @csrf @method('DELETE')
-                        <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="tf-off-password" help="Needed to turn two-step verification off." />
+                        <x-form.input name="current_password" type="password" label="Current password" :required="true" autocomplete="current-password" id="tf-off-password" />
                         @foreach ($off->all() as $message)<div class="text-danger fs-sm mb-2" role="alert">{{ $message }}</div>@endforeach
                         <x-button type="submit" variant="outline-danger" icon="icon-shield-x">Turn off</x-button>
                     </form>
@@ -58,7 +58,7 @@
         </div>
 
         <div class="col-xl-6">
-            <x-section title="Signed-in devices" subtitle="Sign out of any device you do not recognise." body-class="px-3 py-1">
+            <x-section title="Signed-in devices" body-class="px-3 py-1">
                 @error('session')<x-alert tone="warning">{{ $message }}</x-alert>@enderror
                 @forelse ($sessions as $session)
                     <div class="pmm-list-item">

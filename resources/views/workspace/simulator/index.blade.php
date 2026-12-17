@@ -3,7 +3,7 @@
 --}}
 @use('App\Support\Money')
 <x-layouts.app title="What If simulator">
-    <x-page-header title="What If simulator" subtitle="Try out changes to your income, spending, EMI prepayments and goals, and see where they lead. Nothing here changes your real records.">
+    <x-page-header title="What If simulator" subtitle="Nothing here changes your real records.">
         @can('simulator.create')
             <x-slot:actions><x-button :href="route('workspace.simulator.create')" icon="icon-plus">New scenario</x-button></x-slot:actions>
         @endcan

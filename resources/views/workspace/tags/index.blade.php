@@ -1,6 +1,6 @@
 {{-- Tags (MIS-001): the user's tags with their transactions and notes, rename, Recycle Bin. Tags are added by typing them on a record. --}}
 <x-layouts.app title="Tags">
-    <x-page-header title="Tags" subtitle="Labels you add to transactions and notes, such as “trip” or “office”. Tags never change balances or totals." />
+    <x-page-header title="Tags" subtitle="Tags never change balances or totals." />
     @include('workspace._bin-note')
     <x-table label="Tags" :empty="$tags->isEmpty()">
         <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.tags.index', 'label' => 'All tags', 'module' => 'categories'])</x-slot:tabs>

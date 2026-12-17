@@ -10,7 +10,7 @@
     $userId = (string) auth()->id();
 @endphp
 <x-layouts.app title="Financial snapshots">
-    <x-page-header title="Financial snapshots" subtitle="Each completed month, frozen on the 5th at 02:00 so you have time to correct last month's entries first.">
+    <x-page-header title="Financial snapshots">
         <x-slot:actions>
             @include('workspace.reports._export', ['module' => 'snapshots', 'report' => 'financial_snapshot', 'params' => ['month' => $month]])
         </x-slot:actions>
@@ -89,7 +89,7 @@
 
     @if ($compare)
         @php $prev = $compare->previous_figures; @endphp
-        <x-section :title="'Version '.$compare->from_version.' compared with version '.$snapshot->version" subtitle="Previous figures are kept for reference; they can't be restored or edited." class="mb-3">
+        <x-section :title="'Version '.$compare->from_version.' compared with version '.$snapshot->version" class="mb-3">
             <x-slot:actions><x-button :href="route('workspace.snapshots.index', ['month' => $month])" variant="plain" size="sm">Close</x-button></x-slot:actions>
             <div class="table-responsive">
                 <table class="table table-sm mb-0">
@@ -165,7 +165,7 @@
             </x-section>
         </div>
         <div class="col-lg-5">
-            <x-section title="Goals" subtitle="Saved by the end of the month.">
+            <x-section title="Goals">
                 @forelse ($plan['goals'] as $g)
                     <div class="py-2">
                         <div class="d-flex justify-content-between gap-2"><span class="pmm-cell-title text-truncate">{{ $g['name'] }}</span><span class="fs-sm text-nowrap">{{ Money::format($g['saved']) }} of {{ Money::format($g['target']) }}</span></div>
@@ -179,7 +179,7 @@
     </div>
 
     @if ($frozen && $revisions->isNotEmpty())
-        <x-section title="Revision history" subtitle="Who changed this snapshot and when. Previous versions can be viewed, never restored or edited." class="mb-3">
+        <x-section title="Revision history" class="mb-3">
             <div class="table-responsive">
                 <table class="table table-sm align-middle mb-0">
                     <thead><tr><th scope="col">When</th><th scope="col">Change</th><th scope="col">By</th><th scope="col">Reason</th><th scope="col"><span class="visually-hidden">Compare</span></th></tr></thead>
@@ -199,7 +199,7 @@
         </x-section>
     @endif
 
-    <x-section title="Snapshot history" subtitle="Your frozen months.">
+    <x-section title="Snapshot history">
         @if ($history->isEmpty())
             <p class="text-muted mb-0">No snapshots yet. The first one is made on the 5th of next month.</p>
         @else

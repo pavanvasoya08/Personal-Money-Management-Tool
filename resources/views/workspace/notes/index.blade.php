@@ -1,6 +1,6 @@
 {{-- Personal Finance Notes (NTE): pinned first, then the most recently changed; search, category, tag and pin filters. --}}
 <x-layouts.app title="Notes">
-    <x-page-header title="Notes" subtitle="Private notes about your money. Only you can see them.">
+    <x-page-header title="Notes">
         <x-slot:actions>
             <x-button :href="route('workspace.notes.categories.index')" variant="default" icon="icon-folder">Categories</x-button>
             @can('notes.create')<x-button :href="route('workspace.notes.create')" icon="icon-plus">Add note</x-button>@endcan

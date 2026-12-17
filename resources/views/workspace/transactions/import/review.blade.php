@@ -13,7 +13,7 @@
     @include('workspace.transactions.import._steps', ['step' => 3])
     <form method="POST" action="{{ route('workspace.transactions.import.store') }}" novalidate>
         @csrf
-        <x-section title="Categories" subtitle="Used for each ticked row whose own category you leave empty.">
+        <x-section title="Categories">
             <div class="row">
                 <x-form.select name="default_expense" label="Category for expenses" :options="$kinds['expense']" placeholder="Choose per row" col="col-md-6 mb-0" data-searchable />
                 <x-form.select name="default_income" label="Category for income" :options="$kinds['income']" placeholder="Choose per row" col="col-md-6 mb-0" data-searchable />

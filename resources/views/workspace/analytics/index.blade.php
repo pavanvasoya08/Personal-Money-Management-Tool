@@ -4,7 +4,7 @@
 @use('App\Support\Money')
 @use('App\Services\Reporting\ExpenseAnalytics')
 <x-layouts.app title="Expense analytics">
-    <x-page-header title="Expense analytics" subtitle="Where your money went: net expense by category, payment method and account, month by month.">
+    <x-page-header title="Expense analytics">
         <x-slot:actions>
             @include('workspace.reports._export', ['module' => 'analytics', 'report' => 'expense_analytics', 'params' => $period->parameters()])
         </x-slot:actions>
@@ -24,7 +24,7 @@
     @else
         <div class="row g-3 mb-3">
             <div class="col-xl-8">
-                <x-section title="Month by month" subtitle="Your top {{ count($a['top']) }} categories; everything else is added together.">
+                <x-section title="Month by month">
                     <x-chart id="analytics-months" :config="ExpenseAnalytics::chart($a)" label="Net expense by month and category" :height="300" />
                     <details class="mt-2">
                         <summary class="fs-sm text-muted">Show the figures</summary>
@@ -42,7 +42,7 @@
                 </x-section>
             </div>
             <div class="col-xl-4">
-                <x-section title="By main category" subtitle="Subcategories are included in their main category.">
+                <x-section title="By main category">
                     @include('workspace.reports._breakdown', ['rows' => $a['categories'], 'label' => 'Category'])
                 </x-section>
             </div>

@@ -25,7 +25,7 @@
             <x-section title="Role details" class="mb-3">
                 <div class="row g-3">
                     @if ($role?->is_system)
-                        <x-form.input name="name" label="Name" :value="$role->name" readonly col="col-md-6" help="System role names cannot change." />
+                        <x-form.input name="name" label="Name" :value="$role->name" readonly col="col-md-6" />
                     @else
                         <x-form.input name="name" label="Name" :value="$role?->name" :required="true" col="col-md-6" />
                     @endif
@@ -35,7 +35,7 @@
             @if ($role?->slug === 'admin')
                 <x-alert tone="info">These are the Admins' own-workspace modules. What an Admin can do in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
             @endif
-            <x-section title="Workspace permissions" subtitle="Profile, security, sessions, login history, My activity, notifications, preferences and Help are always included." body-class="p-0">
+            <x-section title="Workspace permissions" body-class="p-0">
                 @if ($canEdit)
                     <x-slot:actions>
                         <button type="button" class="btn btn-default btn-sm" data-check-group="role" data-checked="1">Select all</button>

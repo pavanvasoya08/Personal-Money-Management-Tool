@@ -16,7 +16,7 @@
     @endif
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Current balance" icon="icon-wallet" tone="primary"><x-money :amount="(string) $account->current_balance" /><x-slot:foot>Completed transactions only</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Current balance" icon="icon-wallet" tone="primary"><x-money :amount="(string) $account->current_balance" /></x-stat-card></div>
         <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
         <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>Transfers are not counted</x-slot:foot></x-stat-card></div>
         <div class="col-sm-6 col-xl-3"><x-stat-card label="Opening balance" icon="icon-flag" tone="info"><x-money :amount="(string) $account->opening_balance" /><x-slot:foot>On {{ \App\View\Display::calendarDate($account->opening_balance_date) }}</x-slot:foot></x-stat-card></div>

@@ -1,6 +1,6 @@
 {{-- EMI plans: outstanding principal, installments due and each plan's progress. Card EMI principal is shown for tracking only. --}}
 <x-layouts.app title="EMI">
-    <x-page-header title="EMI" subtitle="Loans and card EMIs repaid in monthly installments. Only interest and fees count as expense; the principal lowers what you owe.">
+    <x-page-header title="EMI" subtitle="Only interest and fees count as expense; the principal lowers what you owe.">
         @can('emi.create')
             <x-slot:actions><x-button :href="route('workspace.emi.create')" icon="icon-plus">New EMI plan</x-button></x-slot:actions>
         @endcan

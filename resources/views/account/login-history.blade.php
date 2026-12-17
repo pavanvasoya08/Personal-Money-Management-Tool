@@ -1,6 +1,6 @@
 {{-- The user's own sign-in history, including their own IP and device details (A1-14). Kept 2 years. --}}
 <x-layouts.app title="Login history">
-    <x-page-header title="My account" subtitle="Your details and how the app works for you." />
+    <x-page-header title="My account" />
     <x-account.tabs />
     <x-table label="Login history" :empty="$rows->isEmpty()">
         <x-slot:toolbar>

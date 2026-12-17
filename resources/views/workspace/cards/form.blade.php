@@ -23,7 +23,7 @@
     <form method="POST" action="{{ $editing ? route('workspace.cards.update', $card->reference) : route('workspace.cards.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @else <input type="hidden" name="card_type" value="{{ $type }}"> @endif
-        <x-section title="Card details" subtitle="Only the last 4 digits are kept, to help you recognise the card." class="mb-3">
+        <x-section title="Card details" class="mb-3">
             <div class="row g-3">
                 <x-form.input name="name" label="Name" :value="$card?->name" :required="true" maxlength="150" col="col-md-6" placeholder="For example: Travel card" />
                 <x-form.select name="issuer_bank_institution_id" label="Issuing bank" :options="$banks" :value="$card?->issuer_bank_institution_id" placeholder="Not set" col="col-md-6" />
@@ -42,12 +42,12 @@
                     <x-form.currency name="credit_limit" label="Credit limit" :value="$card?->credit_limit !== null ? (string) $card->credit_limit : null" col="col-md-4" />
                     <x-form.currency name="opening_outstanding" label="Opening outstanding" :value="$card ? (string) $card->opening_outstanding : '0.00'" :required="true" col="col-md-4" />
                     <x-form.input type="date" name="opening_outstanding_date" label="On date" :value="$card?->opening_outstanding_date?->format('Y-m-d') ?? \App\View\Display::today()" :required="true" col="col-md-4" />
-                    <x-form.input type="number" name="statement_day" label="Statement day" :value="$card?->statement_day" min="1" max="31" col="col-md-4" help="Day of the month (1–31). Optional." />
-                    <x-form.input type="number" name="payment_due_day" label="Payment due day" :value="$card?->payment_due_day" min="1" max="31" col="col-md-4" help="Day of the month (1–31). Used for the bill reminder and the next due date." />
+                    <x-form.input type="number" name="statement_day" label="Statement day" :value="$card?->statement_day" min="1" max="31" col="col-md-4" />
+                    <x-form.input type="number" name="payment_due_day" label="Payment due day" :value="$card?->payment_due_day" min="1" max="31" col="col-md-4" />
                 </div>
             </x-section>
         @elseif ($type === 'prepaid')
-            <x-section title="Opening balance" subtitle="The balance available on the card on the opening date." class="mb-3">
+            <x-section title="Opening balance" class="mb-3">
                 <div class="row g-3">
                     <x-form.currency name="opening_available" label="Available balance" :value="$card ? \App\Support\Money::negate((string) $card->opening_outstanding) : '0.00'" :required="true" col="col-md-6" />
                     <x-form.input type="date" name="opening_outstanding_date" label="On date" :value="$card?->opening_outstanding_date?->format('Y-m-d') ?? \App\View\Display::today()" :required="true" col="col-md-6" />
@@ -57,8 +57,7 @@
 
         @if ($editing)
             <x-section title="Status" class="mb-3">
-                <x-form.select name="status" label="Status" :options="\App\Services\Finance\CardManager::STATUSES" :value="$card->status" :placeholder="null" col="col-md-6"
-                    help="A blocked or closed card keeps its history but cannot be used for new entries." />
+                <x-form.select name="status" label="Status" :options="\App\Services\Finance\CardManager::STATUSES" :value="$card->status" :placeholder="null" col="col-md-6" />
             </x-section>
         @endif
 

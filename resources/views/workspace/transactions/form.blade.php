@@ -35,7 +35,7 @@
 @endphp
 <x-layouts.app :title="$title">
     <x-page-header :title="$title" :breadcrumbs="$crumbs"
-        :subtitle="$isRefund ? 'A refund lowers your expenses in the month you receive it. The original expense stays as it was.' : 'Amounts are in Indian Rupees. Only completed entries change balances.'" />
+        :subtitle="$isRefund ? 'A refund lowers your expenses in the month you receive it.' : 'Only completed entries change balances.'" />
 
     @if (! $hasHoldings && ! $editing)
         <x-alert tone="warning">You have no active account yet. <a href="{{ route('workspace.accounts.create') }}">Add an account</a> first: every transaction is paid from or received into one.</x-alert>
@@ -112,12 +112,11 @@
                     @endif
                     <div class="row g-3 mb-3">
                         <x-form.currency name="amount" label="Amount" :value="$editing ? (string) $transaction->amount : ($values['amount'] ?? null)" :required="true" col="col-md-6" data-split-total />
-                        <x-form.input type="datetime-local" name="occurred_at" label="{{ $isRefund ? 'Received on' : 'Happened on' }}" :value="$values['occurred_at']" :required="true" col="col-md-6" help="Your local date and time." />
+                        <x-form.input type="datetime-local" name="occurred_at" label="{{ $isRefund ? 'Received on' : 'Happened on' }}" :value="$values['occurred_at']" :required="true" col="col-md-6" />
                     </div>
 
                     @if ($isRefund)
-                        <x-form.select name="holding" data-searchable label="Refunded to" :required="true" placeholder="Choose an account or card" :value="$selectedHolding"
-                            help="Usually the card or account that paid. It can be another of your accounts or cards.">
+                        <x-form.select name="holding" data-searchable label="Refunded to" :required="true" placeholder="Choose an account or card" :value="$selectedHolding">
                             @foreach ($holdingGroups as $group => $options)
                                 @if ($options)
                                     <optgroup label="{{ $group }}">
@@ -140,8 +139,7 @@
                         </div>
                     @else
                         <div data-show-for="expense income">
-                            <x-form.select name="holding" data-searchable label="Paid from / received in" :required="true" placeholder="Choose an account or card" :value="$selectedHolding"
-                                help="Income goes into an account. A debit-card spend is taken from the card's linked bank account.">
+                            <x-form.select name="holding" data-searchable label="Paid from / received in" :required="true" placeholder="Choose an account or card" :value="$selectedHolding">
                                 @foreach ($holdingGroups as $group => $options)
                                     @if ($options)
                                         <optgroup label="{{ $group }}">
@@ -153,8 +151,7 @@
                                 @endforeach
                             </x-form.select>
 
-                            <x-form.check type="switch" name="split" label="Split across categories" :checked="$splitOn" data-split-toggle
-                                help="For example one supermarket bill: part groceries, part household." />
+                            <x-form.check type="switch" name="split" label="Split across categories" :checked="$splitOn" data-split-toggle />
 
                             <div data-split-off>
                                 <x-form.select name="category_id" data-searchable label="Category" :required="true" placeholder="Choose a category" :value="$selectedCategory" data-category-select>
@@ -214,7 +211,7 @@
 
                     <x-form.input name="description" label="Description" :value="$transaction?->description ?? ($values['description'] ?? null)" maxlength="255" placeholder="For example: Weekly groceries" />
                     <x-form.textarea name="notes" label="Notes" :value="$transaction?->notes" rows="3" />
-                    <x-form.input name="tags" label="Tags" :value="old('tags', $values['tags'] ?? '')" maxlength="700" placeholder="trip, office, gift" help="Optional labels, separated by commas. Tags never change balances or totals." />
+                    <x-form.input name="tags" label="Tags" :value="old('tags', $values['tags'] ?? '')" maxlength="700" placeholder="trip, office, gift" help="Separated by commas. Tags never change balances or totals." />
                 </x-section>
             </div>
             <div class="col-lg-4">

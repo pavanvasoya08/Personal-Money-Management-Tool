@@ -3,7 +3,7 @@
     Help guides they may read. Deleted records (Recycle Bin) are not searched.
 --}}
 <x-layouts.app title="Search">
-    <x-page-header title="Search" subtitle="Your own records only — transactions, accounts, cards, plans, notes, documents and more, plus Help guides." />
+    <x-page-header title="Search" />
 
     <x-section>
         <form method="GET" action="{{ route('workspace.search') }}" role="search" class="d-flex gap-2 flex-wrap">

@@ -43,7 +43,7 @@
     <div class="row g-3 mb-3">
         <div class="col-sm-6 col-xl-3"><x-stat-card label="Price" icon="icon-tv" tone="primary"><x-money :amount="(string) $s->amount" /><x-slot:foot>{{ ucfirst($cycle) }} · about {{ \App\Support\Money::format($monthly) }} a month (estimate)</x-slot:foot></x-stat-card></div>
         <div class="col-sm-6 col-xl-3"><x-stat-card label="Next renewal" icon="icon-calendar" tone="info">{{ $s->status === 'cancelled' ? '—' : \App\View\Display::calendarDate($s->next_renewal_date->format('Y-m-d')) }}<x-slot:foot><x-status-badge :status="$s->status" /></x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Paid so far" icon="icon-receipt" tone="expense"><x-money :amount="$paidTotal" /><x-slot:foot>Recorded payments</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Paid so far" icon="icon-receipt" tone="expense"><x-money :amount="$paidTotal" /></x-stat-card></div>
         <div class="col-sm-6 col-xl-3"><x-stat-card label="Category" icon="icon-tag" tone="primary">{{ $s->category?->name }}<x-slot:foot>{{ $s->paymentCard?->name ?? $s->paymentAccount?->name ?? 'Paid from: chosen each time' }}</x-slot:foot></x-stat-card></div>
     </div>
 

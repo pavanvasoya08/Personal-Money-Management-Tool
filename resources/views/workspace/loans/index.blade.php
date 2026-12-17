@@ -3,7 +3,7 @@
     never income or expense.
 --}}
 <x-layouts.app title="Lending and borrowing">
-    <x-page-header title="Lending and borrowing" subtitle="Money you lent to people and money you borrowed. Only interest (and fees you pay) counts as income or expense.">
+    <x-page-header title="Lending and borrowing" subtitle="Only interest (and fees you pay) counts as income or expense.">
         @can('loans.create')
             <x-slot:actions>
                 <x-button :href="route('workspace.loans.create', ['direction' => 'borrowed'])" variant="default" icon="icon-log-in">I borrowed</x-button>
@@ -14,9 +14,9 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Owed to you (receivable)" icon="icon-hand-coins" tone="income"><x-money :amount="$totals['lent']" /><x-slot:foot>Principal still to come back</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="You owe (payable)" icon="icon-landmark" tone="expense"><x-money :amount="$totals['borrowed']" /><x-slot:foot>Principal still to repay</x-slot:foot></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Overdue" icon="icon-clock-alert" tone="warning">{{ $totals['overdue'] }}<x-slot:foot>Past their due date and not settled</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Owed to you (receivable)" icon="icon-hand-coins" tone="income"><x-money :amount="$totals['lent']" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="You owe (payable)" icon="icon-landmark" tone="expense"><x-money :amount="$totals['borrowed']" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Overdue" icon="icon-clock-alert" tone="warning">{{ $totals['overdue'] }}</x-stat-card></div>
         </div>
     @endunless
 

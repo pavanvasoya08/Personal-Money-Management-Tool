@@ -18,8 +18,8 @@
             <div class="col-lg-4">
                 <x-section title="Organise">
                     <x-form.select name="note_category_id" label="Category" :options="$categories" :value="$note?->note_category_id" placeholder="No category" />
-                    <x-form.input name="new_category" label="Or a new category" maxlength="100" placeholder="For example Tax" help="Creates the category and puts the note in it." />
-                    <x-form.input name="tags" label="Tags" :value="$tags" maxlength="700" placeholder="tax, insurance" help="Separate tags with commas. Up to 10." />
+                    <x-form.input name="new_category" label="Or a new category" maxlength="100" placeholder="For example Tax" />
+                    <x-form.input name="tags" label="Tags" :value="$tags" maxlength="700" placeholder="tax, insurance" />
                     <x-form.check type="switch" name="is_pinned" label="Pin to the top of the list" :checked="(bool) old('is_pinned', $note?->is_pinned)" />
                     @if ($link)<p class="fs-sm text-muted mb-0"><i class="icon-link" aria-hidden="true"></i> The note will be linked to {{ \Illuminate\Support\Str::after($link, ':') }}.</p>@endif
                 </x-section>

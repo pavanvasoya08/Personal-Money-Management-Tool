@@ -10,7 +10,7 @@
     $tone = fn (string $change, bool $lowerIsBetter) => Money::compare($change, '0') === 0 ? 'text-muted' : ((Money::isNegative($change) xor $lowerIsBetter) ? 'text-expense' : 'text-income');
 @endphp
 <x-layouts.app title="Month-to-month comparison">
-    <x-page-header title="Month-to-month comparison" subtitle="How one month compares with another: income, expenses, savings, categories and activity.">
+    <x-page-header title="Month-to-month comparison">
         <x-slot:actions>
             @include('workspace.reports._export', ['module' => 'month_comparison', 'report' => 'month_comparison', 'params' => $params])
         </x-slot:actions>
@@ -45,7 +45,7 @@
     </div>
 
     @foreach (['expense' => ['Expenses by category', true], 'income' => ['Income by category', false]] as $kind => [$title, $lowerIsBetter])
-        <x-section :title="$title" :subtitle="$kind === 'expense' ? 'Net of refunds. Every category used in either month is listed.' : 'Every category used in either month is listed.'" class="mb-3">
+        <x-section :title="$title" :subtitle="$kind === 'expense' ? 'Net of refunds.' : null" class="mb-3">
             @if ($c[$kind] === [])
                 <p class="text-muted mb-0">Nothing in either month.</p>
             @else
@@ -69,7 +69,7 @@
         </x-section>
     @endforeach
 
-    <x-section title="Financial activity" subtitle="Number of entries recorded in each month.">
+    <x-section title="Financial activity">
         <div class="table-responsive">
             <table class="table table-sm mb-0">
                 <thead><tr><th scope="col">Entries</th><th scope="col" class="text-end">{{ $m->label }}</th><th scope="col" class="text-end">{{ $w->label }}</th><th scope="col" class="text-end">Change</th></tr></thead>

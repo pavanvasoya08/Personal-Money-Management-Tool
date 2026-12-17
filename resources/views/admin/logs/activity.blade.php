@@ -1,6 +1,6 @@
 {{-- Activity dashboard (A1-14): event, user, timestamp and safe reference only. Financial content is never recorded here. --}}
 <x-layouts.app title="Activity logs" workspace="admin">
-    <x-table label="Activity logs" :page="true" title="Activity logs" subtitle="What happened and when. Only event names and safe references — never amounts, descriptions, titles, filenames, IP addresses or devices." :empty="$rows->isEmpty()">
+    <x-table label="Activity logs" :page="true" title="Activity logs" :empty="$rows->isEmpty()">
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search by account name, reference or event…">
                 <select name="event" class="form-select w-auto" aria-label="Event" data-auto-submit>

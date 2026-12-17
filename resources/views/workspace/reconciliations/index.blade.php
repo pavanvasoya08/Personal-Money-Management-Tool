@@ -3,7 +3,7 @@
     statement first. A completed reconciliation is a record and has no delete action.
 --}}
 <x-layouts.app title="Reconciliation">
-    <x-page-header title="Reconciliation" subtitle="Compare an account or card with its statement and tick what matches. Nothing is downloaded from your bank.">
+    <x-page-header title="Reconciliation">
         @can('reconciliation.create')
             <x-slot:actions>
                 <x-button :href="route('workspace.reconciliations.create')" icon="icon-plus">Reconcile a statement</x-button>

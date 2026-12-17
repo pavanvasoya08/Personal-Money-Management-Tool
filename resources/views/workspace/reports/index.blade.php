@@ -10,7 +10,7 @@
     $totals = $kind === 'summary' ? $report['totals'] : $totals;
 @endphp
 <x-layouts.app title="Smart reports">
-    <x-page-header title="Smart reports" subtitle="Income, expenses and savings for any period, grouped the way you choose. Only completed entries count.">
+    <x-page-header title="Smart reports" subtitle="Only completed entries count.">
         <x-slot:actions>
             @include('workspace.reports._export', ['module' => 'reports', 'report' => $kind === 'summary' ? 'smart_report_summary' : 'smart_report_statement', 'params' => $params])
         </x-slot:actions>
@@ -49,7 +49,7 @@
     <div class="row g-3 mb-3">
         <div class="col-6 col-xl-3"><x-stat-card label="Income" icon="icon-trending-up" tone="income">{{ Money::format($totals['income']) }}</x-stat-card></div>
         <div class="col-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-trending-down" tone="expense">{{ Money::format($totals['expense']) }}<x-slot:foot>Gross {{ Money::format($totals['gross_expense']) }} − refunds {{ Money::format($totals['refunds']) }}</x-slot:foot></x-stat-card></div>
-        <div class="col-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" :tone="Money::isNegative($totals['net']) ? 'expense' : 'info'"><x-money :amount="$totals['net']" /><x-slot:foot>Income − expenses</x-slot:foot></x-stat-card></div>
+        <div class="col-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" :tone="Money::isNegative($totals['net']) ? 'expense' : 'info'"><x-money :amount="$totals['net']" /></x-stat-card></div>
         <div class="col-6 col-xl-3"><x-stat-card label="Pending entries" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>Not counted until completed</x-slot:foot></x-stat-card></div>
     </div>
 
@@ -57,7 +57,7 @@
         @php $by = strtolower(Breakdown::DIMENSIONS[$report['dimension']]); @endphp
         <div class="row g-3">
             <div class="col-xl-6">
-                <x-section :title="'Expenses by '.$by" subtitle="Net of refunds. The rows add up to the expense total.">
+                <x-section :title="'Expenses by '.$by" subtitle="Net of refunds.">
                     @if ($report['expense'] !== [] && count(array_filter($report['expense'], fn ($r) => Money::isNegative($r['amount']))) === 0)
                         @php $top = array_slice($report['expense'], 0, 8); @endphp
                         <x-chart id="report-expense" :config="['type' => 'doughnut', 'data' => ['labels' => array_column($top, 'name'), 'datasets' => [['label' => 'Net expense', 'data' => array_map(fn ($r) => (float) $r['amount'], $top)]]], 'options' => ['cutout' => '60%']]" :label="'Expenses by '.$by" :height="220" class="mb-3" />
@@ -66,7 +66,7 @@
                 </x-section>
             </div>
             <div class="col-xl-6">
-                <x-section :title="'Income by '.$by" subtitle="The rows add up to the income total.">
+                <x-section :title="'Income by '.$by">
                     @include('workspace.reports._breakdown', ['rows' => $report['income'], 'label' => Breakdown::DIMENSIONS[$report['dimension']], 'empty' => 'No income in this period.'])
                 </x-section>
             </div>

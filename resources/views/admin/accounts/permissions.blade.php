@@ -1,8 +1,7 @@
 {{-- The Super Admin's per-Admin administrative grants (N-1). Reserved keys are shown locked; the server refuses them. --}}
 <x-layouts.app :title="'Permissions — '.$admin->full_name" workspace="admin">
     <x-page-header :title="'Permissions — '.$admin->full_name"
-        :breadcrumbs="[['label' => 'Admin accounts', 'href' => route('admin.admins.index')], ['label' => $admin->reference, 'href' => route('admin.admins.show', $admin->reference)], ['label' => 'Permissions']]"
-        subtitle="Choose what this admin can do. Granted user-management permissions act on Users only. Reserved permissions always stay with the Super Admin." />
+        :breadcrumbs="[['label' => 'Admin accounts', 'href' => route('admin.admins.index')], ['label' => $admin->reference, 'href' => route('admin.admins.show', $admin->reference)], ['label' => 'Permissions']]" />
     @include('admin._privacy')
     @error('permissions')<x-alert tone="danger">{{ $message }}</x-alert>@enderror
     <form method="POST" action="{{ route('admin.admins.permissions.update', $admin->reference) }}">

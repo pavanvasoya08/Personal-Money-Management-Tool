@@ -4,7 +4,7 @@
     because two budgets can cover the same category (Financial Calculation Rules, T-32).
 --}}
 <x-layouts.app title="Budgets">
-    <x-page-header title="Budgets" subtitle="Spending is worked out from your completed transactions, net of refunds. Transfers and card bill payments never count.">
+    <x-page-header title="Budgets" subtitle="Net of refunds. Transfers and card bill payments never count.">
         @can('budgets.create')
             <x-slot:actions><x-button :href="route('workspace.budgets.create')" icon="icon-plus">New budget</x-button></x-slot:actions>
         @endcan

@@ -11,12 +11,12 @@
     $o = $overview; $w = $o['waiting']; $l = $lifetime; $p = $position; $worth = $p['net_worth'];
 @endphp
 <x-layouts.app title="Dashboard">
-    <x-page-header :title="'Welcome, '.\Illuminate\Support\Str::before($user->full_name, ' ')" subtitle="Your private financial workspace. Only you can see it.">
+    <x-page-header :title="'Welcome, '.\Illuminate\Support\Str::before($user->full_name, ' ')">
     </x-page-header>
 
     {{-- UX-005: first steps, until an account and a first transaction exist (worked out from your records). --}}
     @if ($steps)
-        <x-section title="Start here" subtitle="A few steps to set up your money. Everything else can wait." class="mb-3 pmm-start-here">
+        <x-section title="Start here" class="mb-3 pmm-start-here">
             <ol class="pmm-steps mb-0">
                 @foreach ($steps as [$label, $done, $route, $required])
                     <li @class(['is-done' => $done])>
@@ -44,11 +44,13 @@
             </div>
             <div class="col-sm-4">
                 <x-stat-card :label="'Expenses · '.$month['label']" icon="icon-trending-down" tone="expense"><x-money :amount="$month['expense']" />
-                    <x-slot:foot>Net of refunds · <a href="{{ route('workspace.transactions.index', ['type' => 'expense', 'from' => $month['from'], 'to' => $month['to']]) }}">See expenses</a></x-slot:foot></x-stat-card>
+                    <x-slot:foot><a href="{{ route('workspace.transactions.index', ['type' => 'expense', 'from' => $month['from'], 'to' => $month['to']]) }}">See expenses</a></x-slot:foot></x-stat-card>
             </div>
             <div class="col-sm-4">
                 <x-stat-card :label="'Saved · '.$month['label']" icon="icon-piggy-bank" :tone="Money::isNegative($month['net']) ? 'expense' : 'info'"><x-money :amount="$month['net']" />
-                    <x-slot:foot>Income − expenses{{ $month['pending'] > 0 ? ' · '.$month['pending'].' pending not counted' : '' }}</x-slot:foot></x-stat-card>
+                    @if ($month['pending'] > 0)<x-slot:foot>{{ $month['pending'] }} pending not counted</x-slot:foot>
+                @endif
+               </x-stat-card>
             </div>
         </div>
     @endif
@@ -134,16 +136,16 @@
             <x-stat-card label="Lifetime income" icon="icon-trending-up" tone="income"><x-money :amount="$l['income']" /><x-slot:foot>{{ $l['first_date'] ? 'Since '.Display::calendarDate($l['first_date']) : 'No completed transactions yet' }}</x-slot:foot></x-stat-card>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Lifetime expenses" icon="icon-trending-down" tone="expense"><x-money :amount="$l['expense']" /><x-slot:foot>Net of refunds; loan principal never counts</x-slot:foot></x-stat-card>
+            <x-stat-card label="Lifetime expenses" icon="icon-trending-down" tone="expense"><x-money :amount="$l['expense']" /><x-slot:foot>Loan principal never counts</x-slot:foot></x-stat-card>
         </div>
         <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Lifetime savings" icon="icon-piggy-bank" :tone="Money::isNegative($l['savings']) ? 'expense' : 'info'"><x-money :amount="$l['savings']" /><x-slot:foot>Income − expenses</x-slot:foot></x-stat-card>
+            <x-stat-card label="Lifetime savings" icon="icon-piggy-bank" :tone="Money::isNegative($l['savings']) ? 'expense' : 'info'"><x-money :amount="$l['savings']" /></x-stat-card>
         </div>
     </div>
 
     <div class="row g-3 mb-3">
         <div class="col-xl-8">
-            <x-section title="Income and expenses over time" subtitle="{{ $trend['truncated'] ? 'Last '.LifetimeFigures::MAX_MONTHS.' months. Choose a yearly view for your whole history.' : 'Your whole history, from your first transaction.' }}">
+            <x-section title="Income and expenses over time">
                 <x-slot:actions>
                     <div class="pmm-segmented" role="group" aria-label="Group the chart">
                         @foreach (LifetimeFigures::GROUPINGS as $key => $groupLabel)
@@ -204,11 +206,11 @@
                     <div><dt>Cash</dt><dd><x-money :amount="$p['cash']" /></dd></div>
                     <div><dt>Bank balances</dt><dd><x-money :amount="$p['bank']" /></dd></div>
                     <div><dt>Card outstanding<x-term name="outstanding" /></dt><dd>{{ Money::format($p['card_outstanding']) }}</dd></div>
-                    <div><dt>Receivables<x-term name="receivable" /></dt><dd>{{ Money::format($p['receivables']) }}</dd><span class="pmm-cell-sub">Money lent, principal left</span></div>
-                    <div><dt>Payables<x-term name="payable" /></dt><dd>{{ Money::format($p['payables']) }}</dd><span class="pmm-cell-sub">Money borrowed, principal left</span></div>
+                    <div><dt>Receivables<x-term name="receivable" /></dt><dd>{{ Money::format($p['receivables']) }}</dd></div>
+                    <div><dt>Payables<x-term name="payable" /></dt><dd>{{ Money::format($p['payables']) }}</dd></div>
                     <div><dt>EMI principal left</dt><dd>{{ Money::format($p['emi_principal']) }}</dd><span class="pmm-cell-sub">Card EMI is in card outstanding</span></div>
                     @if ($p['remaining_emi'] !== null)
-                        <div><dt>Remaining EMI</dt><dd>{{ Money::format($p['remaining_emi']) }}</dd><span class="pmm-cell-sub">Installments left, with future interest</span></div>
+                        <div><dt>Remaining EMI</dt><dd>{{ Money::format($p['remaining_emi']) }}</dd></div>
                     @endif
                     @if ($p['subscriptions'] !== null)
                         <div><dt>Active subscriptions</dt><dd>{{ $p['subscriptions']['count'] }}</dd><span class="pmm-cell-sub">About {{ Money::format($p['subscriptions']['monthly_cost']) }} a month (estimate)</span></div>
@@ -228,7 +230,7 @@
                         <li><span>Total borrowed</span><span class="fw-semibold">{{ Money::format($l['borrowing']) }}</span></li>
                     @endcan
                     @can('emi.view')<li><span>EMI paid</span><span class="fw-semibold">{{ Money::format($l['emi_paid']) }}</span></li>@endcan
-                    <li><span>Interest paid <span class="pmm-cell-sub">EMI and loans</span></span><span class="fw-semibold">{{ Money::format($l['interest_paid']) }}</span></li>
+                    <li><span>Interest paid </span><span class="fw-semibold">{{ Money::format($l['interest_paid']) }}</span></li>
                     @can('subscriptions.view')<li><span>Subscription payments</span><span class="fw-semibold">{{ Money::format($l['subscriptions_paid']) }}</span></li>@endcan
                     @can('goals.view')<li><span>Goal contributions <span class="pmm-cell-sub">Earmarked, never an expense</span></span><span class="fw-semibold">{{ Money::format($l['goal_contributions']) }}</span></li>@endcan
                 </ul>
@@ -238,7 +240,7 @@
 
     @can('transactions.view')
         <div class="mb-3">
-            <x-table label="Latest transactions" class="pmm-txn-list" title="Latest transactions" subtitle="Your 10 most recent entries." :empty="$latest->isEmpty()" :compact="true">
+            <x-table label="Latest transactions" class="pmm-txn-list" title="Latest transactions" :empty="$latest->isEmpty()" :compact="true">
                 <x-slot:actions><x-button :href="route('workspace.transactions.index')" variant="plain" size="sm">View all</x-button></x-slot:actions>
                 <x-slot:head>
                     <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account or card</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>

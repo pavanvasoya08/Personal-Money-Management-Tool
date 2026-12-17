@@ -1,6 +1,6 @@
 {{-- Audit logs: administrative and security changes, non-financial metadata only. Read-only; nobody can edit or delete them. --}}
 <x-layouts.app title="Audit logs" workspace="admin">
-    <x-table label="Audit logs" :page="true" title="Audit logs" subtitle="Security-relevant and administrative changes. Field names and permission keys only — never values. Kept for 8 years." :empty="$rows->isEmpty()">
+    <x-table label="Audit logs" :page="true" title="Audit logs" :empty="$rows->isEmpty()">
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search by event, reference or account…">
                 <select name="event" class="form-select w-auto" aria-label="Event" data-auto-submit>

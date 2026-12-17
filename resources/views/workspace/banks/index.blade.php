@@ -1,6 +1,6 @@
 {{-- Bank institutions (Banks tab of Accounts). A bank that accounts or cards use cannot be deleted. --}}
 <x-layouts.app title="Banks">
-    <x-page-header title="Accounts" subtitle="The banks your accounts and cards belong to.">
+    <x-page-header title="Accounts">
         @can('accounts.create')
             <x-slot:actions><x-button :href="route('workspace.banks.create')" icon="icon-plus">Add bank</x-button></x-slot:actions>
         @endcan

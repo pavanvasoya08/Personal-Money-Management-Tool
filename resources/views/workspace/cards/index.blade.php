@@ -3,7 +3,7 @@
     balance; debit cards the account they spend from.
 --}}
 <x-layouts.app title="Cards">
-    <x-page-header title="Cards" subtitle="Only the last four digits are kept — never the full number, expiry date, CVV or PIN.">
+    <x-page-header title="Cards">
         @can('cards.create')
             <x-slot:actions>
                 <x-button :href="route('workspace.cards.create', ['type' => 'debit'])" variant="default" icon="icon-plus">Debit card</x-button>

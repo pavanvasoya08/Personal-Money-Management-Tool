@@ -1,7 +1,7 @@
 {{-- Help articles for the Super Admin (A1-11): every status; never deleted (publish / unpublish). --}}
 @php $statuses = \App\Services\Help\HelpEditor::STATUSES; @endphp
 <x-layouts.app title="Help articles" workspace="admin">
-    <x-page-header title="Help articles" subtitle="Guides readers see in Help & Guides. Unpublishing hides an article; articles are never deleted.">
+    <x-page-header title="Help articles">
         <x-slot:actions>
             @can('admin.help.categories')<x-button :href="route('admin.help.categories')" variant="default" icon="icon-folder">Categories</x-button>@endcan
             @can('admin.help.create')<x-button :href="route('admin.help.create')" icon="icon-plus">New article</x-button>@endcan

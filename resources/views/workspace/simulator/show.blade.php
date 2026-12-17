@@ -67,7 +67,7 @@
 
     <div class="row g-3">
         <div class="col-lg-6">
-            <x-section title="EMI plans" subtitle="When each plan would be paid off.">
+            <x-section title="EMI plans">
                 @forelse ($s['emis'] as $i => $e)
                     @php $cur = $c['emis'][$i] ?? null; @endphp
                     <div class="d-flex justify-content-between gap-2 py-2 border-bottom">
@@ -80,7 +80,7 @@
             </x-section>
         </div>
         <div class="col-lg-6">
-            <x-section title="Goals" subtitle="When each goal would reach its target.">
+            <x-section title="Goals">
                 @forelse ($s['goals'] as $i => $g)
                     @php $cur = $c['goals'][$i] ?? null; @endphp
                     <div class="d-flex justify-content-between gap-2 py-2 border-bottom">

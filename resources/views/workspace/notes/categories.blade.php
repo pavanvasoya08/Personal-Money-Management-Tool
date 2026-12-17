@@ -1,6 +1,6 @@
 {{-- Note categories: add, rename, delete (only while no note uses it), Recycle Bin. --}}
 <x-layouts.app title="Note categories">
-    <x-page-header title="Note categories" :breadcrumbs="[['label' => 'Notes', 'href' => route('workspace.notes.index')], ['label' => 'Categories']]" subtitle="Group your notes. A category in use cannot be deleted." />
+    <x-page-header title="Note categories" :breadcrumbs="[['label' => 'Notes', 'href' => route('workspace.notes.index')], ['label' => 'Categories']]" />
     @include('workspace._bin-note')
     <div class="row g-3">
         <div class="col-lg-8">

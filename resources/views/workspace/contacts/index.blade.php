@@ -1,6 +1,6 @@
 {{-- Payees and payers (CON). A contact in the Recycle Bin still shows on the transactions that name it. --}}
 <x-layouts.app title="Payees and payers">
-    <x-page-header title="Payees and payers" subtitle="People and organisations you pay or receive money from.">
+    <x-page-header title="Payees and payers">
         @can('contacts.create')
             <x-slot:actions><x-button :href="route('workspace.contacts.create')" icon="icon-plus">Add payee or payer</x-button></x-slot:actions>
         @endcan

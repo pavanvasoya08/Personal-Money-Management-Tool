@@ -3,7 +3,7 @@
     counts, amounts or whose records use it. A method in use is deactivated, not deleted. Every change is audited.
 --}}
 <x-layouts.app title="Payment methods" workspace="admin">
-    <x-page-header title="Payment methods" subtitle="The list users pick from when they record income or an expense. Deactivated methods stay on existing entries." />
+    <x-page-header title="Payment methods" />
 
     <x-section title="Add a payment method" class="mb-3">
         <form method="POST" action="{{ route('admin.payment-methods.store') }}" class="d-flex flex-wrap gap-2 align-items-start" novalidate>

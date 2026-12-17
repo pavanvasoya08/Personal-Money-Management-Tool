@@ -14,8 +14,7 @@
     $cancel = $editing ? route('workspace.budgets.show', $budget->reference) : route('workspace.budgets.index');
 @endphp
 <x-layouts.app :title="$title">
-    <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Budgets', 'href' => route('workspace.budgets.index')], $editing ? ['label' => $budget->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])"
-        subtitle="Limits only — spending is always worked out from your transactions." />
+    <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Budgets', 'href' => route('workspace.budgets.index')], $editing ? ['label' => $budget->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])" />
 
     <form method="POST" action="{{ $editing ? route('workspace.budgets.update', $budget->reference) : route('workspace.budgets.store') }}" novalidate data-warn-unsaved data-budget-form>
         @csrf
@@ -25,21 +24,18 @@
                 <x-section title="Budget">
                     <x-form.input name="name" label="Name" :value="$budget?->name" :required="true" maxlength="150" placeholder="For example: Monthly household" />
                     <div class="row g-3">
-                        <x-form.select name="period_type" label="Period" :options="\App\Services\Planning\PeriodCalculator::TYPES" :value="$type" :placeholder="null" :required="true" col="col-md-6" data-budget-type
-                            help="Quarters and financial years follow your financial-year start month (Preferences)." />
-                        <x-form.input type="date" name="start_date" label="Starts" :value="$values['start_date']" :required="true" col="col-md-6"
-                            help="Any day in the first period; for Custom, the first day." />
+                        <x-form.select name="period_type" label="Period" :options="\App\Services\Planning\PeriodCalculator::TYPES" :value="$type" :placeholder="null" :required="true" col="col-md-6" data-budget-type />
+                        <x-form.input type="date" name="start_date" label="Starts" :value="$values['start_date']" :required="true" col="col-md-6" />
                     </div>
                     <div class="row g-3" data-show-when="custom">
                         <x-form.input type="date" name="end_date" label="Ends" :value="$values['end_date'] ?? null" :required="true" col="col-md-6" />
                     </div>
                     <div data-show-unless="custom">
-                        <x-form.check type="switch" name="repeats" label="Starts again every period" :checked="(bool) old('repeats', $values['repeats'])"
-                            help="Turn off for a one-time budget, such as a single month." />
+                        <x-form.check type="switch" name="repeats" label="Starts again every period" :checked="(bool) old('repeats', $values['repeats'])" />
                     </div>
                 </x-section>
 
-                <x-section title="Limits" class="mt-3" subtitle="Set a total, add categories, or both. A main category includes its subcategories.">
+                <x-section title="Limits" class="mt-3">
                     <x-form.currency name="total_limit" label="Total limit" :value="$budget?->total_limit !== null ? (string) $budget->total_limit : null"
                         help="Optional. Without categories, the total covers all your spending; with categories and no total, the limit is the sum of their limits." />
 
@@ -63,11 +59,9 @@
             </div>
             <div class="col-lg-4">
                 <x-section title="Alerts">
-                    <x-form.input type="number" name="alert_threshold_percent" label="Alert me at" :value="old('alert_threshold_percent', $values['alert_threshold_percent'])" min="1" max="100"
-                        help="A dashboard notification (and an email, unless turned off in Preferences) the first time spending reaches this share of the limit in a period. Leave empty for no alerts." />
+                    <x-form.input type="number" name="alert_threshold_percent" label="Alert me at" :value="old('alert_threshold_percent', $values['alert_threshold_percent'])" min="1" max="100" />
                     @if ($editing)
-                        <x-form.select name="status" label="Status" :options="\App\Services\Planning\BudgetManager::STATUSES" :value="old('status', $values['status'])" :placeholder="null"
-                            help="Archived budgets keep their history and send no alerts." />
+                        <x-form.select name="status" label="Status" :options="\App\Services\Planning\BudgetManager::STATUSES" :value="old('status', $values['status'])" :placeholder="null" />
                     @endif
                 </x-section>
             </div>

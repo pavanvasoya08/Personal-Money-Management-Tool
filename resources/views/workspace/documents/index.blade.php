@@ -1,7 +1,7 @@
 {{-- Financial Documents library (ATT): standalone documents and files marked for the library; "All files" adds every attachment. --}}
 @php $types = \App\Services\Documents\DocumentManager::DOCUMENT_TYPES; @endphp
 <x-layouts.app title="Documents">
-    <x-page-header title="Documents" subtitle="Receipts, invoices, statements and agreements. Files are private and only you can download them.">
+    <x-page-header title="Documents">
         @can('documents.create')
             <x-slot:actions><x-button :href="route('workspace.documents.create')" icon="icon-upload">Upload document</x-button></x-slot:actions>
         @endcan

@@ -1,6 +1,6 @@
 {{-- My Profile: the signed-in user's own details (MRD Part 22). Email and mobile change through verification (D-01). --}}
 <x-layouts.app title="My profile">
-    <x-page-header title="My account" subtitle="Your details and how the app works for you." />
+    <x-page-header title="My account" />
     <x-account.tabs />
     <div class="row g-3">
         <div class="col-xl-4">
@@ -39,7 +39,7 @@
                 <x-section title="Personal details">
                     <div class="row g-3">
                         <x-form.input name="full_name" label="Full name" :value="$user->full_name" :required="true" col="col-sm-6" autocomplete="name" />
-                        <x-form.input name="date_of_birth" type="date" label="Date of birth" :value="$user->date_of_birth?->format('Y-m-d')" col="col-sm-6" help="Optional." />
+                        <x-form.input name="date_of_birth" type="date" label="Date of birth" :value="$user->date_of_birth?->format('Y-m-d')" col="col-sm-6" />
                         <x-form.select name="gender" label="Gender" :options="$genders" :value="$user->gender" placeholder="Not specified" col="col-sm-6" />
                         <x-form.input name="country" label="Country" :value="$user->country" col="col-sm-6" autocomplete="country-name" />
                         <x-form.input name="address_line" label="Address" :value="$user->address_line" col="col-12" autocomplete="street-address" />
@@ -56,7 +56,7 @@
 
             <div class="row g-3 mt-1">
                 <div class="col-lg-6">
-                    <x-section title="Sign-in email" subtitle="The new address must confirm the change.">
+                    <x-section title="Sign-in email">
                         <p class="fs-sm mb-2">Current: <strong>{{ $user->email }}</strong></p>
                         @if ($pendingEmail)
                             <x-alert tone="info">Waiting for confirmation from {{ \App\Support\Mask::email($pendingEmail) }}.</x-alert>
@@ -75,7 +75,7 @@
                     </x-section>
                 </div>
                 <div class="col-lg-6">
-                    <x-section title="Mobile number" subtitle="Your registered email must confirm the change.">
+                    <x-section title="Mobile number">
                         <p class="fs-sm mb-2">Current: <strong>{{ $user->mobile ?: 'Not set' }}</strong></p>
                         @if ($pendingMobile)
                             <x-alert tone="info">Waiting for confirmation of {{ \App\Support\Mask::mobile($pendingMobile) }} from your email.</x-alert>

@@ -3,7 +3,7 @@
     so they are never expenses and never add to net worth.
 --}}
 <x-layouts.app title="Financial goals">
-    <x-page-header title="Financial goals" subtitle="Set a target, add money as you save it, and see what is needed each month.">
+    <x-page-header title="Financial goals">
         @can('goals.create')
             <x-slot:actions><x-button :href="route('workspace.goals.create')" icon="icon-plus">New goal</x-button></x-slot:actions>
         @endcan

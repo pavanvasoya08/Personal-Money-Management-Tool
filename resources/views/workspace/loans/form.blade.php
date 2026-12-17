@@ -26,16 +26,15 @@
                             <x-form.error name="direction" />
                         </div>
                     @endunless
-                    <x-form.select name="contact_id" label="Person or organization" :options="$contacts" :value="$loan?->contact_id" :required="true" placeholder="Choose…" data-searchable
-                        help="From your payees and payers. Add a new one in Contacts first." />
+                    <x-form.select name="contact_id" label="Person or organization" :options="$contacts" :value="$loan?->contact_id" :required="true" placeholder="Choose…" data-searchable />
                     @unless ($editing)
                         <div class="row g-3">
                             <x-form.currency name="principal" label="Amount" :required="true" col="col-md-6" />
                             <x-form.input type="datetime-local" name="occurred_at" label="When" :value="$now" :required="true" col="col-md-6" />
                         </div>
-                        <x-form.select name="account" label="Account" :options="$accounts" :required="true" placeholder="Choose an account" help="Where the money went from (lent) or came into (borrowed)." />
+                        <x-form.select name="account" label="Account" :options="$accounts" :required="true" placeholder="Choose an account" />
                     @endunless
-                    <x-form.input type="date" name="due_date" label="Due back by" :value="$loan?->due_date?->format('Y-m-d')" help="Optional. Used for reminders and simple interest." />
+                    <x-form.input type="date" name="due_date" label="Due back by" :value="$loan?->due_date?->format('Y-m-d')" />
                 </x-section>
 
                 <x-section title="Interest" class="mt-3">

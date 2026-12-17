@@ -3,7 +3,7 @@
     A closed account keeps counting its balance.
 --}}
 <x-layouts.app title="Accounts">
-    <x-page-header title="Accounts" subtitle="Your bank accounts and cash. Only the last four digits of an account number are kept.">
+    <x-page-header title="Accounts">
         @can('accounts.create')
             <x-slot:actions>
                 <x-button :href="route('workspace.accounts.create', ['type' => 'cash'])" variant="default" icon="icon-banknote">Add cash</x-button>
@@ -15,7 +15,7 @@
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-3"><x-stat-card label="Total in accounts" icon="icon-wallet" tone="primary"><x-money :amount="(string) $kpi->total" /><x-slot:foot>Bank and cash, including closed accounts</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-3"><x-stat-card label="Total in accounts" icon="icon-wallet" tone="primary"><x-money :amount="(string) $kpi->total" /></x-stat-card></div>
             <div class="col-sm-6 col-xl-3"><x-stat-card label="In bank accounts" icon="icon-landmark" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
             <div class="col-sm-6 col-xl-3"><x-stat-card label="Cash" icon="icon-banknote" tone="income"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
             <div class="col-sm-6 col-xl-3"><x-stat-card label="Active accounts" icon="icon-circle-check" tone="primary">{{ (int) $kpi->active_count }}</x-stat-card></div>

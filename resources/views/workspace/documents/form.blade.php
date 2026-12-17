@@ -14,7 +14,7 @@
                 @if ($target)<p class="fs-sm text-muted"><i class="icon-paperclip" aria-hidden="true"></i> It will be attached to {{ $target->getAttribute('reference') }}.</p>@endif
             @endunless
             <div class="row g-3">
-                <x-form.input name="title" label="Title" :value="$file?->title" maxlength="200" col="col-md-6" help="Leave empty to use the file name." />
+                <x-form.input name="title" label="Title" :value="$file?->title" maxlength="200" col="col-md-6" />
                 <x-form.select name="document_type" label="Type" :options="\App\Services\Documents\DocumentManager::DOCUMENT_TYPES" :value="$file?->document_type" placeholder="Not set" col="col-md-3" />
                 <x-form.input type="date" name="document_date" label="Document date" :value="$file?->document_date?->format('Y-m-d')" col="col-md-3" />
             </div>

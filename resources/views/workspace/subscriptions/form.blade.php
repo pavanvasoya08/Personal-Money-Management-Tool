@@ -14,7 +14,7 @@
             <div class="col-lg-8">
                 <x-section title="Subscription">
                     <x-form.input name="name" label="Name" :value="$subscription?->name" :required="true" maxlength="150" placeholder="For example: Streaming service" />
-                    <x-form.select name="contact_id" label="Provider" :options="$contacts" :value="$subscription?->contact_id" placeholder="None" data-searchable help="Optional, from your payees." />
+                    <x-form.select name="contact_id" label="Provider" :options="$contacts" :value="$subscription?->contact_id" placeholder="None" data-searchable />
                     <div class="row g-3">
                         <x-form.currency name="amount" label="Price per cycle" :value="$subscription ? (string) $subscription->amount : null" :required="true" col="col-md-6"
                             :help="$editing ? 'A new price applies to the next charge; open and past charges keep theirs.' : null" />
@@ -23,12 +23,11 @@
                     <div class="row g-3" data-show-for="billing_cycle=custom_days">
                         <x-form.input type="number" name="cycle_days" label="Days in a cycle" :value="$subscription?->cycle_days" min="1" max="3660" col="col-md-6" />
                     </div>
-                    <x-form.input type="date" name="next_renewal_date" label="Next renewal (payment due)" :value="$subscription?->next_renewal_date?->format('Y-m-d')" :required="true"
-                        help="A month-end date keeps its day: 31 Jan, 28 Feb, 31 Mar…" />
+                    <x-form.input type="date" name="next_renewal_date" label="Next renewal (payment due)" :value="$subscription?->next_renewal_date?->format('Y-m-d')" :required="true" />
                 </x-section>
                 <x-section title="When it is paid" class="mt-3">
                     <x-form.select name="category_id" label="Expense category" :options="$categories" :value="$subscription?->category_id" :required="true" placeholder="Choose…" />
-                    <x-form.select name="holding" label="Usually paid from" :options="$holdings" :value="$holding" placeholder="Choose when paying" help="Suggested when you record a payment; you can change it each time." />
+                    <x-form.select name="holding" label="Usually paid from" :options="$holdings" :value="$holding" placeholder="Choose when paying" />
                 </x-section>
             </div>
             <div class="col-lg-4">

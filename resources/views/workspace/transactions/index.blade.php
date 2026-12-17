@@ -4,7 +4,7 @@
     count as either. The list is filtered and sorted on the server.
 --}}
 <x-layouts.app title="Transactions">
-    <x-page-header title="Transactions" subtitle="Income, expenses, transfers and refunds. Only completed entries change balances and totals.">
+    <x-page-header title="Transactions" subtitle="Only completed entries change balances and totals.">
         @can('transactions.create')
             {{-- On phones the header's + Add menu covers Transfer, Income and Expense (UI review). --}}
             <x-slot:actions>
@@ -33,8 +33,10 @@
         {{-- Phones: the four figures as a 2×2 grid (UI review). --}}
         <div class="row g-2 g-sm-3 mb-3 pmm-kpi-grid">
             <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' : 'Net of refunds' }}</x-slot:foot></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Net · '.$month['label']" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /><x-slot:foot>Income minus expenses</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" />@if (\App\Support\Money::compare($totals['refunds'], '0') > 0)<x-slot:foot>{{ 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' }}</x-slot:foot>
+                @endif
+               </x-stat-card></div>
+            <div class="col-6 col-xl-3"><x-stat-card :label="'Net · '.$month['label']" icon="icon-calculator" tone="primary"><x-money :amount="$totals['net']" :signed="true" /></x-stat-card></div>
             <div class="col-6 col-xl-3"><x-stat-card label="Pending" icon="icon-hourglass" tone="warning">{{ $totals['pending'] }}<x-slot:foot>In this period, not counted yet</x-slot:foot></x-stat-card></div>
         </div>
     @endunless

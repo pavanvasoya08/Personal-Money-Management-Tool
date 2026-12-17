@@ -1,7 +1,7 @@
 {{-- NEW-002 step 1: choose the account or card and the statement CSV. The file is read once and never stored. --}}
 <x-layouts.app title="Import transactions">
     <x-page-header title="Import from a statement (CSV)" :breadcrumbs="[['label' => 'Transactions', 'href' => route('workspace.transactions.index')], ['label' => 'Import']]"
-        subtitle="Download a CSV statement from your bank or card website, then check each row before it is saved. Nothing is recorded until you tick it." />
+        subtitle="Nothing is recorded until you tick it." />
     @include('workspace.transactions.import._steps', ['step' => 1])
     @if ($holdings === [])
         <x-alert tone="warning">You have no active account or card yet. <a href="{{ route('workspace.accounts.create') }}">Add an account</a> first.</x-alert>
