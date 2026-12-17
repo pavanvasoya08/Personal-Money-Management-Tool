@@ -57,7 +57,7 @@ Each `PMM.ui` function is written as the props of the Blade component it will be
 | `alert`, `toast`, `confirm({typeToConfirm})`, `state`, `skeleton` | `<x-alert>`, `<x-toast>`, `<x-confirm-modal>` (delete and permanent-delete variants), `<x-empty-state>`, `<x-skeleton>` |
 | `amount`, `typeBadge`, `statusBadge`, `dueIndicator`, `progress`, `kpi` | `<x-money>`, `<x-txn-type-badge>`, `<x-status-badge>`, `<x-due-indicator>`, `<x-progress>` (budget/goal), `<x-stat-card>` |
 | `chart` / `chartBox` | `<x-chart>` (reads chart colours from tokens; INR tooltips) |
-| `periodSelector`, `fySelector`, `dataMode` | `<x-period-select>`, `<x-fy-select>`, `<x-data-mode>` (Live Data / Frozen snapshot) |
+| `periodSelector`, `fySelector`, `dataMode` | `<x-period-select>`, (no financial-year selector component; removed as unused), `<x-data-mode>` (Live Data / Frozen snapshot) |
 
 The production rules stay the same:
 - Components take properties and slots and hold no financial business logic.

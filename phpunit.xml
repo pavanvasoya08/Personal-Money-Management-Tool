@@ -35,6 +35,5 @@
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="SESSION_DRIVER" value="array"/>
-        <env name="PMM_COMPONENT_GALLERY" value="false" force="true"/>
     </php>
 </phpunit>

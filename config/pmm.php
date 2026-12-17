@@ -72,7 +72,4 @@ return [
     // Local testing through a tunnel (VS Code port forwarding): when set, every generated URL uses APP_URL.
     'trusted_proxies' => env('TRUSTED_PROXIES'),
 
-    // Local-only component gallery (fictional data) for visual review of the Blade components.
-    'component_gallery' => env('PMM_COMPONENT_GALLERY', false),
-
 ];

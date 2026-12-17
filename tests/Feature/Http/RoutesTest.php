@@ -16,7 +16,7 @@ class RoutesTest extends TestCase
         }
     }
 
-    public function test_the_component_gallery_is_not_registered_outside_local(): void
+    public function test_there_is_no_component_gallery_route(): void
     {
         $this->assertFalse(Route::has('dev.components'));
         $this->get('/_dev/components')->assertNotFound();

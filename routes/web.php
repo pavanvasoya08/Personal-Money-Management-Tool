@@ -41,8 +41,3 @@ Route::middleware(['auth'])->group(function (): void {
     // Private profile photos (owner, or an administrator allowed to view that profile).
     Route::get('/photos/{reference}', [PhotoController::class, 'show'])->where('reference', 'USR-[0-9]+')->name('profile-photo');
 });
-
-// Local-only component gallery with fictional data (never registered outside APP_ENV=local).
-if (app()->environment('local') && config('pmm.component_gallery')) {
-    Route::view('/_dev/components', 'dev.components')->name('dev.components');
-}
