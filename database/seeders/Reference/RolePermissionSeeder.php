@@ -43,6 +43,15 @@ class RolePermissionSeeder extends Seeder
             }
         }
 
+        // Custom roles for Admins (17 Dec 2026) always carry the five administrative view keys as well.
+        foreach (DB::table('roles')->where('user_type', 'admin')->where('is_system', 0)->pluck('id') as $roleId) {
+            foreach ($permissions as $permission) {
+                if ($permission->scope === 'admin' && $permission->admin_default && $permission->admin_grantable) {
+                    $rows[] = ['role_id' => $roleId, 'permission_id' => $permission->id, 'created_at' => $now, 'updated_at' => $now];
+                }
+            }
+        }
+
         foreach (array_chunk($rows, 200) as $chunk) {
             DB::table('role_permissions')->insertOrIgnore($chunk);
         }

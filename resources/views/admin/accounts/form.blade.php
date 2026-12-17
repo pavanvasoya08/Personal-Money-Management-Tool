@@ -24,7 +24,11 @@
                         <x-form.input name="mobile" type="tel" label="Mobile" :value="$account?->mobile" col="col-sm-6" placeholder="+91 98200 12345" />
                         @if ($regular && ! $account && $roles->isNotEmpty())
                             <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$roles->search('User') ?: null" placeholder="User" col="col-sm-6" />
-                        @elseif ($regular && $roles->isNotEmpty())
+                        @elseif (! $account && $roles->isNotEmpty())
+                            {{-- Admins (17 Dec 2026): a custom role for Admins decides whether they also manage their own finances. --}}
+                            <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$roles->search('Admin') ?: null" :placeholder="null" col="col-sm-6"
+                                help="The workspace modules this Admin gets. Administration permissions are set per Admin after saving." />
+                        @elseif ($roles->isNotEmpty())
                             <x-form.select name="role_id" label="Role" :options="$roles->all()" :value="$account->role_id" :placeholder="null" col="col-sm-6" />
                         @endif
                         <x-form.input name="date_of_birth" type="date" label="Date of birth" :value="$account?->date_of_birth?->format('Y-m-d')" col="col-sm-6" />

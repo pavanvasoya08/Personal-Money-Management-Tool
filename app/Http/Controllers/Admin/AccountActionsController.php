@@ -72,9 +72,9 @@ class AccountActionsController extends Controller
 
     public function assignRole(Request $request, string $account): RedirectResponse
     {
-        $user = $this->account($account, 'regular');
+        $user = $this->account($account);
         $this->authorize('assignRole', $user);
-        $data = $request->validate(['role_id' => ['required', Rule::exists('roles', 'id')->where('user_type', 'regular')]]);
+        $data = $request->validate(['role_id' => ['required', Rule::exists('roles', 'id')->where('user_type', $user->isAdmin() ? 'admin' : 'regular')]]);
 
         $this->admin->assignRole($request->user(), $user, Role::query()->findOrFail($data['role_id']));
 

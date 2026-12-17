@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /**
- * Table 7: roles — system roles super-admin, admin, regular-user; custom roles only of type regular
- * (I-1, U-8).
+ * Table 7: roles — system roles super-admin, admin, regular-user; custom roles of type regular (I-1, U-8),
+ * and custom roles of type admin, managed by the Super Admin only (owner decision, 17 Dec 2026).
  *
  * Deletion: configuration/content (class E).
  */

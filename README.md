@@ -15,6 +15,14 @@ Every Admin now has these five administrative view permissions through the **Adm
 
 After pulling, run `php artisan migrate`: it adds the five keys to the Admin role and removes each Admin's per-Admin copies (one audit entry per Admin, event `admin.permissions_moved_to_role`). An Admin from whom the Super Admin had removed one of these five gets it back through the role.
 
+**Roles for Admins (17 Dec 2026).** Some Admins can do administration work only, while others also manage their own finances:
+
+1. As Super Admin, open **Administration → Roles → Role for Admins**.
+2. Name it (for example "Administration only") and leave every workspace module unticked. Or tick the modules those Admins should have.
+3. Choose that role when you create an Admin, or on an existing Admin under **Edit profile** or **Change role**.
+
+An Admin on such a role sees no "My finances" switcher, can't open the personal pages and lands on Administration. The system Admin role keeps every module, so Admins on it still manage their finances. Every role for Admins carries the five view permissions; everything else in Administration is still granted per Admin. Only the Super Admin can create, change, delete or assign roles for Admins. An Admin with role permissions can still manage User roles.
+
 ## Design canvas applied — awaiting local runtime verification
 
 On 17 Dec 2026 the owner approved the design canvas ("Money Manager UI directions": desktop look A, phone look C, every page) and asked for it on the whole app, with what the canvas does not show removed. Owner's choices: the whole app; remove the old style and the extra parts (old CSS, the dashboard's lifetime sections, extra cards); keep every page and feature, including Note categories and Help categories. This is on branch `product-review`.

@@ -44,10 +44,9 @@ class AccountRequest extends FormRequest
             ...ProfileRules::details(),
             'email' => ['required', 'string', 'email', 'max:191', Rule::unique('users', 'email')->ignore($target?->getKey())],
             'mobile' => ProfileRules::mobile(),
-            // Users only: chosen at creation, and changeable on the edit form (checked again by assignRole).
-            'role_id' => $type === 'regular'
-                ? ['nullable', Rule::exists('roles', 'id')->where('user_type', 'regular')]
-                : ['prohibited'],
+            // Chosen at creation, and changeable on the edit form (checked again by assignRole): a User role for
+            // Users, an Admin role (system or custom, 17 Dec 2026) for Admins.
+            'role_id' => ['nullable', Rule::exists('roles', 'id')->where('user_type', $type === 'admin' ? 'admin' : 'regular')],
             'status' => $creating ? ['nullable', Rule::in(['active', 'inactive'])] : ['prohibited'],
             'send_welcome' => ['nullable', 'boolean'],
         ];

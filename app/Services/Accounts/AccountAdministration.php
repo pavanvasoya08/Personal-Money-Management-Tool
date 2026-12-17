@@ -184,8 +184,10 @@ final class AccountAdministration
     public function assignRole(User $actor, User $target, Role $role): void
     {
         $this->guardTarget($actor, $target);
-        if (! $target->isRegularUser() || $role->user_type?->value !== 'regular') {
-            throw ValidationException::withMessages(['role_id' => 'Choose a user role.']);
+        // A User gets a User role; an Admin gets an Admin role (only the Super Admin acts on Admins: guardTarget).
+        $expected = $target->isAdmin() ? 'admin' : ($target->isRegularUser() ? 'regular' : null);
+        if ($expected === null || $role->user_type?->value !== $expected) {
+            throw ValidationException::withMessages(['role_id' => $target->isAdmin() ? 'Choose a role for Admins.' : 'Choose a user role.']);
         }
         if ($target->role_id === $role->getKey()) {
             return;
@@ -193,7 +195,7 @@ final class AccountAdministration
 
         DB::transaction(function () use ($actor, $target, $role): void {
             $target->forceFill(['role_id' => $role->getKey()])->save();
-            $this->audit->log('user.role_assigned', $actor, $target, 'users', ['role' => $role->slug]);
+            $this->audit->log('user.role_assigned', $actor, $target, $target->isAdmin() ? 'admins' : 'users', ['role' => $role->slug]);
             $this->activity->log($target, 'account.role_changed', 'account', 'Role changed by an administrator', $actor, adminVisible: true);
         });
     }

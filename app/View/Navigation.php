@@ -56,13 +56,18 @@ final class Navigation
 
         $personalHome = self::routeOrNull('workspace.dashboard');
         $adminHome = self::routeOrNull('admin.dashboard');
+        // An Admin whose role has no own-workspace modules (administration work only, 17 Dec 2026) gets no switcher.
         $switcher = $user !== null && $user->user_type?->hasAdministrationWorkspace() && $personalHome && $adminHome
+            && Gate::forUser($user)->allows('dashboard.view')
             ? ['personal' => $personalHome, 'admin' => $adminHome]
             : null;
 
         return [
             'sections' => $sections,
-            'home' => $workspace === 'admin' ? ($adminHome ?? url('/')) : ($personalHome ?? url('/')),
+            // Without the personal dashboard (an administration-only Admin) the brand link goes to Administration.
+            'home' => $workspace === 'admin' || ($user !== null && $adminHome && $user->user_type?->hasAdministrationWorkspace() && ! Gate::forUser($user)->allows('dashboard.view'))
+                ? ($adminHome ?? url('/'))
+                : ($personalHome ?? url('/')),
             'switcher' => $switcher,
             'search' => $workspace === 'personal' && $user !== null && Gate::forUser($user)->allows('search.view') ? self::routeOrNull('workspace.search') : null,
         ];

@@ -33,7 +33,7 @@
         <x-slot:head>
             <x-table.sort column="name">Account</x-table.sort>
             <th scope="col">Reference</th>
-            @if ($regular)<th scope="col">Role</th>@else<th scope="col">Permissions</th>@endif
+            <th scope="col">Role</th>@unless ($regular)<th scope="col">Permissions</th>@endunless
             @if ($canStatus)<th scope="col">Status</th><x-table.sort column="last_sign_in">Last sign-in</x-table.sort>@endif
             <x-table.sort column="created">Created</x-table.sort>
             <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
@@ -54,11 +54,10 @@
                     </div>
                 </td>
                 <td data-label="Reference"><span class="ref">{{ $account->reference }}</span></td>
-                @if ($regular)
-                    <td data-label="Role">{{ $account->role?->displayName() }}</td>
-                @else
+                <td data-label="Role">{{ $account->role?->displayName() }}</td>
+                @unless ($regular)
                     <td data-label="Permissions"><a href="{{ route('admin.admins.permissions', $account->reference) }}">Role + {{ $grantCounts[$account->getKey()] ?? 0 }} granted</a></td>
-                @endif
+                @endunless
                 @if ($canStatus)
                     <td data-label="Status"><x-account.status :user="$account" /></td>
                     <td data-label="Last sign-in">{{ \App\View\Display::dateTime($account->last_login_at) }}</td>

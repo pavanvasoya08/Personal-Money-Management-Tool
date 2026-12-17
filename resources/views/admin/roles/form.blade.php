@@ -10,7 +10,9 @@
             ? ($role?->slug === 'super-admin' ? 'The Super Admin role always keeps every permission.' : 'System role: only the Super Admin can change it.')
             : ($role?->is_system
                 ? 'System role: changes apply to every account that holds it, from their next page, and are audited.'
-                : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.')">
+                : ($for === 'admin'
+                    ? 'A role for Admins: tick what they can do in their own workspace. Changes apply at their next page and are audited.'
+                    : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.'))">
         @if ($role && ! $locked && ! $role->is_system)
             @can('admin.roles.delete')
                 <x-slot:actions><x-button variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#delete-role">Delete role</x-button></x-slot:actions>
@@ -30,10 +32,23 @@
                         <x-form.input name="name" label="Name" :value="$role?->name" :required="true" col="col-md-6" />
                     @endif
                     <x-form.input name="description" label="Description" :value="$role?->description" col="col-md-6" />
+                    @if (! $role && $canChooseFor)
+                        {{-- Roles for Admins (17 Dec 2026): the Super Admin decides which Admins also manage their own finances. --}}
+                        <div class="col-md-6">
+                            <span class="form-label d-block">This role is for</span>
+                            <nav class="pmm-segmented" aria-label="This role is for">
+                                <a href="{{ route('admin.roles.create') }}" @class(['btn', 'active' => $for === 'regular']) @if ($for === 'regular') aria-current="page" @endif>Users</a>
+                                <a href="{{ route('admin.roles.create', ['for' => 'admin']) }}" @class(['btn', 'active' => $for === 'admin']) @if ($for === 'admin') aria-current="page" @endif>Admins</a>
+                            </nav>
+                            <input type="hidden" name="for" value="{{ $for }}">
+                        </div>
+                    @elseif (! $role)
+                        <input type="hidden" name="for" value="regular">
+                    @endif
                 </div>
             </x-section>
-            @if ($role?->slug === 'admin')
-                <x-alert tone="info">These are the Admins' own-workspace modules. In Administration every Admin can also view the Users list, User profiles and account status, the activity log and login history through this role; everything else in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
+            @if ($for === 'admin')
+                <x-alert tone="info">These are the own-workspace modules of the Admins who hold this role. Untick every module for Admins who only do administration work. In Administration every Admin can also view the Users list, User profiles and account status, the activity log and login history through this role; everything else in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
             @endif
             <x-section title="Workspace permissions" body-class="p-0">
                 @if ($canEdit)

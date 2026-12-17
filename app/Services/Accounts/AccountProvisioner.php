@@ -74,7 +74,7 @@ final class AccountProvisioner
         }
 
         $role = $type === UserType::Admin
-            ? Role::query()->where('slug', 'admin')->firstOrFail()
+            ? Role::query()->where('user_type', 'admin')->findOrFail($details['role_id'] ?? Role::query()->where('slug', 'admin')->value('id'))
             : Role::query()->where('user_type', 'regular')->findOrFail($details['role_id'] ?? Role::query()->where('slug', 'regular-user')->value('id'));
 
         $user = DB::transaction(function () use ($actor, $type, $role, $details): User {

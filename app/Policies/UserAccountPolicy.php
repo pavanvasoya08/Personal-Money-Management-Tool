@@ -28,7 +28,8 @@ class UserAccountPolicy
         'sendPasswordReset' => ['admin.users.password_reset', 'admin.admins.edit'],
         'revokeSessions' => ['admin.users.revoke_sessions', 'admin.admins.status'],
         'resetTwoFactor' => ['admin.users.reset_2fa', 'admin.admins.edit'],
-        'assignRole' => ['admin.users.assign_role', null],
+        // An Admin's role (17 Dec 2026) is changed by the Super Admin only: admin.admins.edit is Reserved.
+        'assignRole' => ['admin.users.assign_role', 'admin.admins.edit'],
         'delete' => ['admin.users.delete', 'admin.admins.delete'],
         'managePermissions' => [null, 'admin.admins.permissions'],
     ];

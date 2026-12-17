@@ -14,6 +14,7 @@ use App\Services\Accounts\AccountProvisioner;
 use App\Services\Accounts\AdminGrantManager;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
@@ -65,15 +66,21 @@ class AccountsController extends Controller
         ]);
     }
 
+    /** Role choices for an account type: User roles for Users, Admin roles (system and custom) for Admins. */
+    private function roleOptions(string $type): Collection
+    {
+        return Role::query()->where('user_type', $type === 'admin' ? 'admin' : 'regular')->orderByDesc('is_system')->orderBy('name')->get(['id', 'name', 'slug'])
+            ->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]);
+    }
+
     public function create(string $type): View
     {
         return view('admin.accounts.form', [
             'type' => $type,
             'account' => null,
-            // Choosing a role at creation needs the role-assignment permission too; otherwise the default User role.
-            'roles' => Gate::allows('admin.users.assign_role')
-                ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()])
-                : collect(),
+            // Choosing a role at creation needs the role-assignment permission too (for Admins: the Super Admin,
+            // who alone creates Admins); otherwise the default User or Admin role.
+            'roles' => $type === 'admin' || Gate::allows('admin.users.assign_role') ? $this->roleOptions($type) : collect(),
             'genders' => ProfileRules::GENDERS,
         ]);
     }
@@ -81,7 +88,7 @@ class AccountsController extends Controller
     public function store(AccountRequest $request, AccountProvisioner $provisioner, string $type): RedirectResponse
     {
         $details = $request->validated();
-        if (! Gate::allows('admin.users.assign_role')) {
+        if ($type !== 'admin' && ! Gate::allows('admin.users.assign_role')) {
             unset($details['role_id']);
         }
         $user = $provisioner->create($request->user(), $type === 'admin' ? UserType::Admin : UserType::Regular, $details, sendWelcome: false);
@@ -121,7 +128,7 @@ class AccountsController extends Controller
             'roleGrants' => $type === 'admin' ? app(AdminGrantManager::class)->fromRole() : [],
             'logins' => $logins,
             'activity' => $activity,
-            'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]),
+            'roles' => $this->roleOptions($type),
             'timezone' => $actor->settings?->timezone ?? config('pmm.default_user_timezone'),
         ]);
     }
@@ -131,10 +138,9 @@ class AccountsController extends Controller
         $user = $this->account($account, $type);
         $this->authorize('update', $user);
 
-        // A User's role can be changed here too, when the actor may assign roles (admin.users.assign_role).
-        $roles = $type === 'regular' && Gate::allows('assignRole', $user)
-            ? Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()])
-            : collect();
+        // The role can be changed here too, when the actor may assign it (Users: admin.users.assign_role;
+        // Admins: the Super Admin only).
+        $roles = Gate::allows('assignRole', $user) ? $this->roleOptions($type) : collect();
 
         return view('admin.accounts.form', ['type' => $type, 'account' => $user, 'roles' => $roles, 'genders' => ProfileRules::GENDERS]);
     }
@@ -147,7 +153,7 @@ class AccountsController extends Controller
         $changed = $admin->updateProfile($request->user(), $user, $request->safe()->except(['send_welcome', 'role_id']));
 
         $roleId = $request->validated('role_id');
-        if ($type === 'regular' && filled($roleId) && $roleId !== $user->role_id) {
+        if (filled($roleId) && $roleId !== $user->role_id) {
             $this->authorize('assignRole', $user);
             $admin->assignRole($request->user(), $user, Role::query()->findOrFail($roleId));
             $changed[] = 'role';

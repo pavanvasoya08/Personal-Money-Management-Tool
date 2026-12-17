@@ -12,8 +12,8 @@ use Illuminate\Support\Facades\DB;
  *
  * - own-scope keys come from the user's role and act only on the holder's own workspace;
  * - admin-scope keys: the Super Admin holds them through the super-admin role; an Admin holds the five
- *   view keys that come with the Admin role (owner decision, 17 Dec 2026: the N-8 defaults, held through
- *   role_permissions of the admin system role) plus the keys the Super Admin granted to that Admin
+ *   view keys that come with every Admin role (owner decision, 17 Dec 2026: the N-8 defaults, held through
+ *   role_permissions of the system Admin role or a custom role for Admins) plus the keys the Super Admin granted to that Admin
  *   (admin_permission_grants, N-1); a Regular User holds none;
  * - self-service modules are always on for every active account (custom roles cannot remove them).
  *
@@ -106,8 +106,8 @@ class PermissionService
     }
 
     /**
-     * The administrative keys that come with the Admin system role: only the role-level view keys
-     * (admin_default) held in role_permissions of the admin role. A custom role never holds admin keys.
+     * The administrative keys that come with an Admin role (the system Admin role or a custom role for Admins):
+     * only the role-level view keys (admin_default) held in role_permissions. A User role never holds admin keys.
      *
      * @return Collection<int, string>
      */
@@ -116,7 +116,7 @@ class PermissionService
         return DB::table('role_permissions')
             ->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
             ->join('roles', 'roles.id', '=', 'role_permissions.role_id')
-            ->where('roles.slug', 'admin')
+            ->where('roles.user_type', 'admin')
             ->where('role_permissions.role_id', $user->role_id)
             ->where('permissions.scope', PermissionScope::Admin->value)
             ->where('permissions.admin_default', true)
