@@ -6,11 +6,12 @@
 <x-layouts.app title="Transactions">
     <x-page-header title="Transactions" subtitle="Income, expenses, transfers and refunds. Only completed entries change balances and totals.">
         @can('transactions.create')
+            {{-- On phones the header's + Add menu covers Transfer, Income and Expense (UI review). --}}
             <x-slot:actions>
                 <x-button :href="route('workspace.transactions.import.create')" variant="default" icon="icon-upload">Import CSV</x-button>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" variant="default" icon="icon-plus">Income</x-button>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" icon="icon-plus">Expense</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" class="d-none d-md-inline-flex" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" class="d-none d-md-inline-flex" variant="default" icon="icon-plus">Income</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" class="d-none d-md-inline-flex" icon="icon-plus">Expense</x-button>
             </x-slot:actions>
         @endcan
     </x-page-header>

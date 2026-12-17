@@ -72,7 +72,7 @@
             @if (request()->hasAny(['q', 'status', 'role']))
                 <x-state kind="no-results">No accounts match your search or filters.</x-state>
             @else
-                <x-state kind="empty" icon="icon-users" :title="$regular ? 'No Users yet' : 'No Admin accounts yet'">{{ $canCreate ? 'Create the first account; they will receive a welcome email to set their password.' : 'Accounts created by the Super Admin appear here.' }}</x-state>
+                <x-state kind="empty" icon="icon-users" :title="$regular ? 'No users yet' : 'No admin accounts yet'">{{ $canCreate ? 'Create the first account; they will receive a welcome email to set their password.' : 'Accounts created by the Super Admin appear here.' }}</x-state>
             @endif
         </x-slot:emptyState>
         <x-slot:footer><x-table.pagination :paginator="$accounts" /></x-slot:footer>

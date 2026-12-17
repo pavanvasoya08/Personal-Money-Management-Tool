@@ -231,6 +231,8 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 
 /* Tables and matrices use the same size (no smaller one-offs). */
 .pmm-perm-table .form-check-input, .pmm-table .form-check-input { width: var(--pmm-check-size); height: var(--pmm-check-size); }
+/* UI review fix: a switch inside a table keeps its switch size (the rule above is for checkboxes). */
+.pmm-table .form-switch .form-check-input, .pmm-perm-table .form-switch .form-check-input { width: var(--pmm-switch-w); height: var(--pmm-switch-h); }
 
 /*
  * ---------- Responsive (phones and tablets) ----------

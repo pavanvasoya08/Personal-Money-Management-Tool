@@ -19,7 +19,7 @@
 
 
     <x-section class="mb-3">
-        <div class="d-flex flex-wrap justify-content-between gap-3">
+        <div class="d-flex flex-wrap align-items-start gap-4">
             {{-- UI review: Summary / Statement as a view switch inside the controls (the Reports tabs sit above). --}}
             <div>
                 <span class="form-label d-block fs-xs mb-1" id="rp-view-label">View</span>
