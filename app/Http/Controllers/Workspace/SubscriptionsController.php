@@ -30,7 +30,7 @@ class SubscriptionsController extends Controller
         $bin = $this->inBin($request);
         $status = array_key_exists((string) $request->query('status'), SubscriptionManager::STATUSES) ? (string) $request->query('status') : null;
         $list = ($bin ? Subscription::onlyTrashed() : Subscription::query())->ownedBy($user)
-            ->with(['category' => fn ($q) => $q->withTrashed(), 'contact' => fn ($q) => $q->withTrashed()])
+            ->with(['category' => fn ($q) => $q->withTrashed(), 'contact' => fn ($q) => $q->withTrashed(), 'paymentAccount' => fn ($q) => $q->withTrashed(), 'paymentCard' => fn ($q) => $q->withTrashed()])
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $this->like((string) $request->query('q')))->orWhere('reference', 'like', $this->like((string) $request->query('q')))))
             ->when($status, fn ($q, $s) => $q->where('status', $s))
             ->orderByRaw("FIELD(status, 'active', 'paused', 'cancelled')")->orderBy('next_renewal_date')->orderBy('name')

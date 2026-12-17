@@ -43,7 +43,7 @@ class CardsController extends Controller
         $limit = $credit->whereNotNull('credit_limit')->reduce(fn (string $sum, Card $c) => Money::add($sum, (string) $c->credit_limit), '0.00');
         $available = $credit->whereNotNull('credit_limit')->reduce(fn (string $sum, Card $c) => Money::add($sum, Money::subtract((string) $c->credit_limit, (string) $c->current_outstanding)), '0.00');
 
-        return view('workspace.cards.index', ['cards' => $cards, 'bin' => $bin, 'figures' => [
+        return view('workspace.cards.index', ['cards' => $cards, 'bin' => $bin, 'today' => $today, 'figures' => [
             'count' => $credit->count(), 'owed' => $owed, 'limit' => $limit, 'available' => $available, 'next' => $next,
         ]]);
     }

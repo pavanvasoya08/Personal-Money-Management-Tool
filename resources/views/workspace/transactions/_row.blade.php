@@ -22,32 +22,28 @@
             @if (($showBalance ?? false) && ($balanceAfter ?? null) !== null)<span class="pmm-mrow-bal">Balance <x-money :amount="$balanceAfter" /></span>@endif
         </{{ $trashed ? 'span' : 'a' }}>
     </td>
-    <td data-label="Date" class="text-nowrap">{{ \App\View\Display::dateTime($t->occurred_at) }}</td>
-    <td data-label="Description">
+    <td data-label="Date" class="text-nowrap">{{ \App\View\Display::date($t->occurred_at) }}</td>
+    <td data-label="Transaction">
         @if ($trashed)
             <span class="pmm-cell-title">{{ $t->description ?: $t->type->label() }}</span>
         @else
-            <a class="pmm-cell-title" href="{{ route('workspace.transactions.show', $t->reference) }}">{{ $t->description ?: $t->type->label() }}</a>
+            <a class="pmm-cell-title" href="{{ route('workspace.transactions.show', $t->reference) }}" title="{{ $t->reference }}">{{ $t->description ?: $t->type->label() }}</a>
         @endif
-        <div class="pmm-cell-sub"><span class="ref">{{ $t->reference }}</span>@if ($t->contact) · {{ $t->contact->name }}@if ($t->contact->trashed()) (deleted)@endif @endif</div>
+        @if ($t->status->value !== 'completed') <x-status-badge :status="$t->status" />@endif
+        @php
+            $catText = $t->is_split
+                ? 'Split: '.$t->splits->map(fn ($s) => $s->category?->name)->filter()->unique()->join(', ')
+                : ($t->category ? ($t->category->parent ? $t->category->parent->name.' › ' : '').$t->category->name : ($t->type->value === 'transfer' ? 'Transfer' : null));
+            $who = $t->contact ? $t->contact->name.($t->contact->trashed() ? ' (deleted)' : '') : null;
+        @endphp
+        <div class="pmm-cell-sub">{{ collect([$catText, $who])->filter()->join(' · ') ?: '—' }}</div>
         {{-- On an account's or card's own page the place column is hidden; a transfer still shows both sides here. --}}
         @if (($hideHolding ?? false) && $t->type->value === 'transfer')<div class="pmm-cell-sub"><x-txn.holding :transaction="$t" /></div>@endif
     </td>
-    <td data-label="Category">
-        @if ($t->is_split)
-            <span class="pmm-split-chip"><i class="icon-split" aria-hidden="true"></i> Split</span>
-            <div class="pmm-cell-sub">{{ $t->splits->map(fn ($s) => $s->category?->name)->filter()->unique()->join(', ') }}</div>
-        @elseif ($t->category)
-            {{ $t->category->parent ? $t->category->parent->name.' › ' : '' }}{{ $t->category->name }}
-        @else
-            <span class="text-muted">—</span>
-        @endif
-    </td>
-    @unless ($hideHolding ?? false)
-        <td data-label="Account or card"><x-txn.holding :transaction="$t" /></td>
-    @endunless
     <td data-label="Type"><x-txn-type-badge :type="$t->type" /></td>
-    <td data-label="Status"><x-status-badge :status="$t->status" /></td>
+    @unless ($hideHolding ?? false)
+        <td data-label="Account" class="fw-semibold"><x-txn.holding :transaction="$t" /></td>
+    @endunless
     <td data-label="Amount" class="text-end text-nowrap"><x-money :amount="(string) $t->amount" :type="$t->type" /></td>
     @if ($showBalance ?? false)
         <td data-label="Balance after" class="text-end text-nowrap">@if ($balanceAfter !== null)<x-money :amount="$balanceAfter" />@endif</td>

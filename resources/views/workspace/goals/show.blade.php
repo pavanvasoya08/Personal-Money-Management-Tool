@@ -34,7 +34,7 @@
     <div class="row g-3">
         @if ($canEdit)
             <div class="col-lg-5">
-                <x-section title="Add or take out money">
+                <x-section title="Add or take out money" id="add-money">
                     <form method="POST" action="{{ route('workspace.goals.entries.store', $g->reference) }}" novalidate data-goal-entry>
                         @csrf
                         <div class="mb-3">

@@ -4,20 +4,20 @@
 --}}
 <x-layouts.app title="Accounts">
     <x-page-header title="Accounts">
-        @can('accounts.create')
-            <x-slot:actions>
-                <x-button :href="route('workspace.accounts.create', ['type' => 'cash'])" variant="default" icon="icon-banknote">Add cash</x-button>
+        <x-slot:actions>
+            @can('accounts.view')<x-button :href="route('workspace.banks.index')" variant="default">Banks</x-button>@endcan
+            @can('accounts.create')
+                <x-button :href="route('workspace.accounts.create', ['type' => 'cash'])" variant="default">Add cash</x-button>
                 <x-button :href="route('workspace.accounts.create')" icon="icon-plus">Add bank account</x-button>
-            </x-slot:actions>
-        @endcan
+            @endcan
+        </x-slot:actions>
     </x-page-header>
-    @include('workspace.accounts._tabs')
 
     @unless ($bin)
         <div class="row g-3 mb-3">
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Total in accounts" tone="primary"><x-money :amount="(string) $kpi->total" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="In bank accounts" tone="info"><x-money :amount="(string) $kpi->bank" /></x-stat-card></div>
-            <div class="col-sm-6 col-xl-4"><x-stat-card label="Cash"><x-money :amount="(string) $kpi->cash" /></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Total in accounts"><x-money :amount="(string) $kpi->total" /><x-slot:foot>{{ (int) $kpi->n_total }} {{ Str::plural('account', (int) $kpi->n_total) }}</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Bank accounts"><x-money :amount="(string) $kpi->bank" /><x-slot:foot>{{ (int) $kpi->n_bank }} {{ Str::plural('account', (int) $kpi->n_bank) }}</x-slot:foot></x-stat-card></div>
+            <div class="col-sm-6 col-xl-4"><x-stat-card label="Cash"><x-money :amount="(string) $kpi->cash" /><x-slot:foot>{{ (int) $kpi->n_cash }} {{ Str::plural('account', (int) $kpi->n_cash) }}</x-slot:foot></x-stat-card></div>
         </div>
     @endunless
 
@@ -41,10 +41,10 @@
         </x-slot:toolbar>
         <x-slot:head>
             <x-table.sort column="name">Account</x-table.sort>
-            <x-table.sort column="reference">Reference</x-table.sort>
             <th scope="col">Type</th>
-            <th scope="col">Status</th>
+            <th scope="col">Bank</th>
             <x-table.sort column="balance" align="end">Balance</x-table.sort>
+            <th scope="col">Status</th>
             <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
         </x-slot:head>
         @foreach ($accounts as $account)
@@ -55,12 +55,12 @@
                     @else
                         <a class="pmm-cell-title" href="{{ route('workspace.accounts.show', $account->reference) }}">{{ $account->name }}</a>
                     @endif
-                    <div class="pmm-cell-sub">{{ $account->account_type === 'bank' ? ($account->bankInstitution?->name ?? 'Bank in Recycle Bin') : 'Cash' }}@if ($account->account_number_last4) · ••{{ $account->account_number_last4 }}@endif</div>
+                    <div class="pmm-cell-sub">{{ $account->account_number_last4 ? '•••• '.$account->account_number_last4 : ($account->account_type === 'bank' ? ($account->bankInstitution?->name ?? 'Bank in Recycle Bin') : 'Cash') }}</div>
                 </td>
-                <td data-label="Reference"><span class="ref">{{ $account->reference }}</span></td>
                 <td data-label="Type">{{ $account->account_type === 'bank' ? \App\Services\Finance\AccountManager::SUBTYPES[$account->bank_account_subtype] ?? 'Bank' : 'Cash' }}</td>
-                <td data-label="Status"><x-status-badge :status="$account->status" /></td>
+                <td data-label="Bank">{{ $account->account_type === 'bank' ? ($account->bankInstitution?->name ?? 'Bank in Recycle Bin') : '—' }}</td>
                 <td data-label="Balance" class="text-end text-nowrap"><x-money :amount="(string) $account->current_balance" /></td>
+                <td data-label="Status"><x-status-badge :status="$account->status" /></td>
                 <td class="col-actions">
                     @if ($bin)
                         @include('workspace._bin-actions', ['module' => 'accounts', 'key' => $account->reference, 'name' => $account->name,

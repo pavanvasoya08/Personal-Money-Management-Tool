@@ -110,7 +110,8 @@
                 @endif
                 @forelse (array_slice($o['items'], 0, 5) as $item)
                     <a href="{{ $item['url'] }}" class="pmm-dash-line">
-                        <span class="min-w-0">
+                        <span class="pmm-dash-avatar pmm-dash-avatar-sm {{ ['tone-warning', 'tone-primary', 'tone-obligation', 'tone-income', 'tone-info'][$loop->index % 5] }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($item['name'], 0, 1)) }}</span>
+                        <span class="min-w-0 flex-grow-1">
                             <span class="pmm-cell-title d-block text-truncate">{{ $item['name'] }}</span>
                             <span class="pmm-cell-sub">{{ Display::calendarDate($item['date']) }} · {{ $item['what'] }}@if ($item['overdue']) · <span class="text-danger">overdue</span>@endif</span>
                         </span>
@@ -139,7 +140,9 @@
                                     <span class="fs-sm text-nowrap text-muted">{{ Money::format($b['spent']) }} of {{ Money::format($b['limit']) }}</span>
                                 </div>
                                 <x-progress :value="(int) $b['progress']" :text="$b['progress'].'%'" kind="budget" :label="$b['name'].' used'" />
-                                <div @class(['pmm-cell-sub', 'text-expense' => $b['over']])>{{ Money::isNegative($b['remaining']) ? Money::format(Money::negate($b['remaining'])).' over' : Money::format($b['remaining']).' left' }} · {{ $b['period'] }}</div>
+                                @if (Money::isNegative($b['remaining']))
+                                    <div class="pmm-cell-sub text-expense">{{ Money::format(Money::negate($b['remaining'])) }} over · {{ $b['period'] }}</div>
+                                @endif
                             </div>
                         @empty
                             <p class="text-muted mb-2">No budget is running this period.</p>
@@ -171,7 +174,8 @@
                     <div class="pmm-dash-accounts">
                         @foreach ($accounts as $a)
                             <a class="pmm-dash-account" href="{{ route('workspace.accounts.show', $a->reference) }}">
-                                <span class="min-w-0"><span class="pmm-cell-title d-block text-truncate">{{ $a->name }}</span>
+                                <span class="pmm-dash-avatar pmm-dash-avatar-sm {{ $a->account_type === 'cash' ? 'tone-income' : 'tone-primary' }}" aria-hidden="true">{{ mb_strtoupper(mb_substr($a->name, 0, 1)) }}</span>
+                                <span class="min-w-0 flex-grow-1"><span class="pmm-cell-title d-block text-truncate">{{ $a->name }}</span>
                                     <span class="pmm-cell-sub">{{ $a->account_type === 'cash' ? 'Cash' : 'Bank' }}{{ $a->account_number_last4 ? ' ••'.$a->account_number_last4 : '' }}</span></span>
                                 <span class="pmm-dash-amount"><x-money :amount="(string) $a->current_balance" /></span>
                             </a>
@@ -179,7 +183,8 @@
                         @foreach ($cards as $c)
                             @php $owed = (string) $c->current_outstanding; @endphp
                             <a @class(['pmm-dash-account', 'is-card' => $c->card_type === 'credit']) href="{{ route('workspace.cards.show', $c->reference) }}">
-                                <span class="min-w-0"><span class="pmm-cell-title d-block text-truncate">{{ $c->name }}</span>
+                                <span class="pmm-dash-avatar pmm-dash-avatar-sm tone-warning" aria-hidden="true">{{ mb_strtoupper(mb_substr($c->name, 0, 1)) }}</span>
+                                <span class="min-w-0 flex-grow-1"><span class="pmm-cell-title d-block text-truncate">{{ $c->name }}</span>
                                     <span class="pmm-cell-sub">@if ($c->card_type === 'credit')Credit card · owed{{ $c->credit_limit !== null ? ' · '.Money::percentOf($owed, (string) $c->credit_limit).'% used' : '' }}@else Prepaid card @endif</span></span>
                                 <span class="pmm-dash-amount">{{ $c->card_type === 'credit' ? Money::format($owed) : Money::format(Money::negate($owed)) }}</span>
                             </a>

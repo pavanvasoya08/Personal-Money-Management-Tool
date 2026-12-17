@@ -588,8 +588,8 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-hero-sub:hover { color: var(--pmm-primary); }
 .pmm-hero-month { display: flex; flex-wrap: wrap; gap: 1rem 1.75rem; }
 .pmm-hero-month > a, .pmm-hero-month > div { display: flex; flex-direction: column; color: inherit; }
-.pmm-hero-mlabel { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); }
-.pmm-hero-mvalue { font-size: 1.25rem; font-weight: var(--pmm-fw-semibold); margin-top: .125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pmm-hero-mlabel { font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-muted); }
+.pmm-hero-mvalue { font-size: 1.5rem; font-weight: var(--pmm-fw-bold); letter-spacing: -.015em; margin-top: .125rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .pmm-hero-mvalue.is-in { color: var(--pmm-income); }
 .pmm-hero-mvalue.is-out { color: var(--pmm-expense); }
 .pmm-hero-note { font-size: var(--pmm-fs-xs); color: var(--pmm-text-muted); }
@@ -608,6 +608,8 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-dash-line:last-of-type { border-bottom: 0; }
 .pmm-dash-amount { font-weight: var(--pmm-fw-semibold); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .pmm-dash-meter { padding: .5rem 0; }
+.pmm-dash-meter .progress + span { display: none; }
+.pmm-dash-meter .progress { margin-top: .375rem; }
 .pmm-dash-subhead { font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); margin: .75rem 0 .25rem; }
 .pmm-dash-accounts { display: flex; flex-direction: column; gap: .5rem; }
 .pmm-dash-account { display: flex; justify-content: space-between; align-items: center; gap: .75rem; padding: .75rem .875rem; border-radius: 14px; background: var(--pmm-surface-sunken); color: inherit; }
@@ -619,6 +621,17 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
 .pmm-dash-txn { display: flex; align-items: center; gap: .875rem; padding: .625rem 0; border-bottom: 1px solid var(--pmm-border); color: inherit; }
 .pmm-dash-txn:hover { color: inherit; background: var(--pmm-surface-sunken); }
 .pmm-dash-avatar { width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center; font-weight: var(--pmm-fw-bold); flex-shrink: 0; }
+.pmm-dash-avatar-sm { width: 34px; height: 34px; border-radius: 10px; font-size: var(--pmm-fs-sm); }
+.pmm-dash-line { justify-content: flex-start; }
+/* Desktop accounts list: plain rows with a letter mark, as on the canvas. */
+@media (min-width: 576px) {
+  .pmm-dash-accounts { gap: 0; }
+  .pmm-dash-account, .pmm-dash-account.is-card { justify-content: flex-start; padding: .625rem 0; border-radius: 0; background: transparent; border-bottom: 1px solid var(--pmm-border); }
+  .pmm-dash-account:last-child { border-bottom: 0; }
+  .pmm-dash-account:hover { background: transparent; }
+  .pmm-dash-account.is-card .pmm-cell-sub { color: var(--pmm-text-muted); }
+  .pmm-dash-account.is-card .pmm-dash-amount { color: var(--pmm-text); }
+}
 
 /* Phone tab bar (direction C). Hidden from 576px up. */
 .pmm-bottom-nav { display: none; }
@@ -654,6 +667,7 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
   .pmm-quick-btn.is-transfer .pmm-quick-icon { background: #e8f0fc; color: #1a4fa8; }
   .pmm-quick-btn.is-bill .pmm-quick-icon { background: #fff1e6; color: #9a3412; }
   .pmm-dash-trio > .pmm-dash-acc-col { order: -1; }
+  .pmm-dash-account .pmm-dash-avatar { display: none; }
   .pmm-dash-accounts { flex-direction: row; overflow-x: auto; gap: .625rem; scroll-snap-type: x mandatory; padding-bottom: .25rem; }
   .pmm-dash-account { flex: 0 0 150px; flex-direction: column; align-items: flex-start; gap: .25rem; background: var(--pmm-surface-sunken); scroll-snap-align: start; }
 }

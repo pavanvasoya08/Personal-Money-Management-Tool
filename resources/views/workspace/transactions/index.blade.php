@@ -8,10 +8,10 @@
         @can('transactions.create')
             {{-- On phones the header's + Add menu covers Transfer, Income and Expense (UI review). --}}
             <x-slot:actions>
-                <x-button :href="route('workspace.transactions.import.create')" variant="default" icon="icon-upload">Import CSV</x-button>
+                <x-button :href="route('workspace.transactions.import.create')" variant="default">Import</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" class="d-none d-md-inline-flex" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" class="d-none d-md-inline-flex" variant="default" icon="icon-plus">Income</x-button>
-                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" class="d-none d-md-inline-flex" icon="icon-plus">Expense</x-button>
+                <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" class="d-none d-md-inline-flex" icon="icon-minus">Expense</x-button>
             </x-slot:actions>
         @endcan
     </x-page-header>
@@ -32,12 +32,26 @@
         </form>
         {{-- Phones: the four figures as a 2×2 grid (UI review). --}}
         <div class="row g-2 g-sm-3 mb-3 pmm-kpi-grid">
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" tone="expense"><x-money :amount="$totals['expense']" />@if (\App\Support\Money::compare($totals['refunds'], '0') > 0)<x-slot:foot>{{ 'After '.\App\Support\Money::format($totals['refunds']).' of refunds' }}</x-slot:foot>
-                @endif
-               </x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card :label="'Net · '.$month['label']" tone="primary"><x-money :amount="$totals['net']" :signed="true" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Pending" tone="warning">{{ $totals['pending'] }}<x-slot:foot>In this period, not counted yet</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-3">
+                <x-stat-card label="Money in" tone="income"><x-money :amount="$totals['income']" />
+                    <x-slot:foot>{{ $month['label'] }}</x-slot:foot>
+                </x-stat-card>
+            </div>
+            <div class="col-6 col-xl-3">
+                <x-stat-card label="Money out" tone="expense"><x-money :amount="$totals['expense']" />
+                    <x-slot:foot>{{ $month['label'] }}{{ \App\Support\Money::compare($totals['refunds'], '0') > 0 ? ' · after '.\App\Support\Money::format($totals['refunds']).' of refunds' : '' }}</x-slot:foot>
+                </x-stat-card>
+            </div>
+            <div class="col-6 col-xl-3">
+                <x-stat-card label="Net"><x-money :amount="$totals['net']" :signed="true" />
+                    <x-slot:foot>in minus out</x-slot:foot>
+                </x-stat-card>
+            </div>
+            <div class="col-6 col-xl-3">
+                <x-stat-card label="Transactions">{{ $entries }}
+                    <x-slot:foot>{{ $totals['pending'] > 0 ? $totals['pending'].' pending, not counted yet' : $month['label'] }}</x-slot:foot>
+                </x-stat-card>
+            </div>
         </div>
     @endunless
 
@@ -97,11 +111,9 @@
         </x-slot:toolbar>
         <x-slot:head>
             <x-table.sort column="date">Date</x-table.sort>
-            <th scope="col">Description</th>
-            <th scope="col">Category</th>
-            <th scope="col">Account or card</th>
+            <th scope="col">Transaction</th>
             <th scope="col">Type</th>
-            <th scope="col">Status</th>
+            <th scope="col">Account</th>
             <x-table.sort column="amount" align="end">Amount</x-table.sort>
             @if ($running !== null)<th scope="col" class="text-end">Balance after <x-term name="current_balance" /></th>@endif
             <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>

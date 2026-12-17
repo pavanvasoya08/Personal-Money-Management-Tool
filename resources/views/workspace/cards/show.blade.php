@@ -64,7 +64,7 @@
                     <x-slot:actions><x-button :href="route('workspace.transactions.index', ['holding' => 'card:'.$card->id])" variant="plain" size="sm">View all</x-button></x-slot:actions>
                 @endcan
                 <x-slot:head>
-                    <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Date</th><th scope="col">Transaction</th><th scope="col">Type</th><th scope="col" class="text-end">Amount</th>
                 </x-slot:head>
                 @foreach ($recent as $transaction)
                     @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false, 'hideHolding' => true])

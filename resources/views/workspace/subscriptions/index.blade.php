@@ -29,7 +29,7 @@
     <x-table label="Subscriptions" :empty="$subscriptions->isEmpty()">
         <x-slot:tabs>@include('workspace._bin-switch', ['route' => 'workspace.subscriptions.index', 'label' => 'All subscriptions', 'module' => 'subscriptions'])</x-slot:tabs>
         <x-slot:toolbar>
-            <x-table.toolbar placeholder="Search name or reference…" :keep="['per_page', 'view']">
+            <x-table.toolbar placeholder="Search subscriptions" :keep="['per_page', 'view']">
                 <select name="status" class="form-select w-auto" aria-label="Status" data-auto-submit>
                     <option value="">Status: All</option>
                     @foreach (\App\Services\Obligations\SubscriptionManager::STATUSES as $value => $label)
@@ -39,11 +39,11 @@
             </x-table.toolbar>
         </x-slot:toolbar>
         <x-slot:head>
-            <th scope="col">Subscription</th>
-            <th scope="col">Reference</th>
-            <th scope="col" class="text-end">Price</th>
-            <th scope="col">Billing</th>
+            <th scope="col">Service</th>
+            <th scope="col">Plan</th>
+            <th scope="col">Pays from</th>
             <th scope="col">Next renewal</th>
+            <th scope="col" class="text-end">Amount</th>
             <th scope="col">Status</th>
             <th scope="col" class="col-actions"><span class="visually-hidden">Actions</span></th>
         </x-slot:head>
@@ -57,10 +57,10 @@
                     @endif
                     <div class="pmm-cell-sub">{{ $s->category?->name }}{{ $s->contact ? ' · '.$s->contact->name : '' }}</div>
                 </td>
-                <td data-label="Reference"><span class="ref">{{ $s->reference }}</span></td>
-                <td data-label="Price" class="text-end text-nowrap"><x-money :amount="(string) $s->amount" /></td>
-                <td data-label="Billing">{{ $s->billing_cycle === 'custom_days' ? 'Every '.$s->cycle_days.' days' : \App\Support\Recurrence::BILLING_CYCLES[$s->billing_cycle] }}</td>
+                <td data-label="Plan">{{ $s->billing_cycle === 'custom_days' ? 'Every '.$s->cycle_days.' days' : \App\Support\Recurrence::BILLING_CYCLES[$s->billing_cycle] }}</td>
+                <td data-label="Pays from">{{ $s->paymentAccount?->name ?? $s->paymentCard?->name ?? '—' }}</td>
                 <td data-label="Next renewal" class="text-nowrap">{{ $s->status === 'cancelled' ? '—' : \App\View\Display::calendarDate($s->next_renewal_date->format('Y-m-d')) }}</td>
+                <td data-label="Amount" class="text-end text-nowrap"><x-money :amount="(string) $s->amount" /></td>
                 <td data-label="Status"><x-status-badge :status="$s->status" /></td>
                 <td class="col-actions">
                     @if ($bin)

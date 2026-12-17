@@ -76,6 +76,7 @@ class TransactionsController extends Controller
             'activeFilters' => count(array_filter($filters, fn ($v) => $v !== null && $v !== '')),
             'month' => $month,
             'totals' => $totals->forPeriod($user, $month['from'], $month['to']),
+            'entries' => $totals->completedCount($user, $month['from'], $month['to']),
         ] + $this->filterOptions($user));
     }
 

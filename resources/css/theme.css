@@ -232,6 +232,48 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-perm-table .form-check-input, .pmm-table .form-check-input { width: var(--pmm-check-size); height: var(--pmm-check-size); }
 .pmm-table .form-switch .form-check-input, .pmm-perm-table .form-switch .form-check-input { width: var(--pmm-switch-w); height: var(--pmm-switch-h); }
 
+/* ---------- Canvas details (compared page by page with the design canvas) ---------- */
+
+/* Text buttons carry no icon, as on the canvas; only the +, − and ⇄ signs stay. Icon-only buttons keep theirs. */
+.btn:not(.btn-icon):has(> span:not(.visually-hidden)) > i:not(.icon-plus):not(.icon-minus):not(.icon-arrow-left-right) { display: none; }
+
+/* Tabs are plain text pills. */
+.nav-tabs .nav-link > i { display: none; }
+
+/* Badges are plain tinted pills: no dot and no icon. */
+.pmm-badge-dot::before { content: none; }
+.pmm-badge > i { display: none; }
+
+/* Card header links (Calendar, Budgets, View all…) are blue text links. */
+.pmm-card-header .btn-plain, .pmm-card-header .btn-plain.btn-sm {
+  --bs-btn-color: var(--pmm-primary); --bs-btn-hover-color: var(--pmm-primary-hover); --bs-btn-hover-bg: transparent; --bs-btn-active-bg: transparent;
+  min-height: 0; padding: 0; font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-medium); background: transparent; border: 0;
+}
+
+/* Sort arrows show only on hover or when the column is sorted. */
+.pmm-sort i { opacity: 0; transition: opacity .15s ease; }
+.pmm-sort:hover i, .pmm-sort:focus-visible i, th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { opacity: 1; }
+
+/* Filters apply as soon as they change, so a toolbar with only a search and such filters needs no Apply button. */
+.pmm-table-toolbar:not(:has(input:not([type="search"]):not([type="hidden"]), select:not([data-auto-submit]))) > button[type="submit"] { display: none; }
+
+/* One page of records: no paging line under the list. */
+.pmm-table-footer:not(:has(.pagination)) { display: none; }
+
+/* Goal cards (Financial goals). */
+.pmm-goal-card { display: flex; flex-direction: column; }
+.pmm-goal-card .pmm-card-title { font-size: 1rem; font-weight: var(--pmm-fw-semibold); }
+.pmm-goal-amount { margin-top: .75rem; font-size: 2.25rem; font-weight: var(--pmm-fw-bold); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.progress-bar.bg-success { background: var(--pmm-income); }
+
+/* A small meter inside a table cell (Cards: limit used). */
+.pmm-col-meter { min-width: 7rem; }
+.pmm-col-meter-wide { min-width: 14rem; }
+.pmm-col-meter .progress { max-width: 7.5rem; --bs-progress-height: 6px; }
+
+/* Progress bars: 9px, rounded, as on the canvas. */
+.progress { --bs-progress-height: 9px; --bs-progress-border-radius: 999px; --bs-progress-bg: #eef1f5; }
+
 /* ---------- Tablets and phones ---------- */
 
 /* The closed drawer is fully hidden: no shadow at the left edge, and its links are not reachable with Tab. */

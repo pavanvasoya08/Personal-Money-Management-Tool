@@ -43,41 +43,41 @@
             @foreach ($goals as $goal)
                 @php $f = $figures[$goal->id]; @endphp
                 <div class="col-md-6 col-xl-4">
-                    <div class="pmm-card pmm-card-body pmm-holding-card">
-                        <div class="pmm-holding-head">
-                            <div class="min-w-0">
-                                @if ($bin)
-                                    <div class="pmm-holding-name">{{ $goal->name }}</div>
-                                @else
-                                    <a class="pmm-holding-name" href="{{ route('workspace.goals.show', $goal->reference) }}">{{ $goal->name }}</a>
-                                @endif
-                                <div class="pmm-cell-sub">{{ $goal->target_date ? 'By '.\App\View\Display::calendarDate($goal->target_date->format('Y-m-d')) : 'No target date' }}@if ($goal->linkedAccount) · {{ $goal->linkedAccount->name }}@endif</div>
-                            </div>
-                            @if ($goal->status === 'achieved')<x-badge tone="success" icon="icon-trophy">Achieved</x-badge>@endif
-                        </div>
-                        <div class="pmm-budget-figures">
-                            <div><span class="pmm-budget-spent">{{ \App\Support\Money::format($f['saved']) }}</span> <span class="text-muted">of {{ \App\Support\Money::format($f['target']) }}</span></div>
-                            <x-progress :value="$f['bar']" :text="$f['progress'].'%'" :label="'Saved '.$f['progress'].'% of '.$goal->name" />
-                            <div class="fs-sm text-muted">
-                                @if ($goal->status === 'achieved')
-                                    Target reached.
-                                @else
-                                    {{ \App\Support\Money::format($f['remaining']).' to go'.($f['per_month'] ? ' · '.\App\Support\Money::format($f['per_month']).' a month for '.$f['months_left'].' '.($f['months_left'] === 1 ? 'month' : 'months') : '') }}
-                                @endif
-                            </div>
-                        </div>
-                        <div class="d-flex align-items-center justify-content-between mt-auto">
-                            <span class="ref">{{ $goal->reference }}</span>
+                    <div class="pmm-card pmm-card-body pmm-goal-card h-100">
+                        <div class="d-flex justify-content-between align-items-start gap-2">
+                            @if ($bin)
+                                <div class="pmm-card-title">{{ $goal->name }}</div>
+                            @else
+                                <a class="pmm-card-title text-reset" href="{{ route('workspace.goals.show', $goal->reference) }}">{{ $goal->name }}</a>
+                            @endif
                             @if ($bin)
                                 @include('workspace._bin-actions', ['module' => 'goals', 'key' => $goal->reference, 'name' => $goal->name,
                                     'restore' => route('workspace.goals.restore', $goal->reference), 'force' => route('workspace.goals.force-delete', $goal->reference)])
-                            @else
+                            @elseif (auth()->user()->can('goals.edit'))
                                 <x-dropdown-actions :label="'Actions for '.$goal->name">
-                                    <x-dropdown-item :href="route('workspace.goals.show', $goal->reference)" icon="icon-eye">View and add money</x-dropdown-item>
-                                    @can('goals.edit')<x-dropdown-item :href="route('workspace.goals.edit', $goal->reference)" icon="icon-pencil">Edit</x-dropdown-item>@endcan
+                                    <x-dropdown-item :href="route('workspace.goals.edit', $goal->reference)" icon="icon-pencil">Edit</x-dropdown-item>
                                 </x-dropdown-actions>
                             @endif
                         </div>
+                        <div class="pmm-goal-amount">{{ \App\Support\Money::format($f['saved']) }}</div>
+                        <div class="pmm-cell-sub">of {{ \App\Support\Money::format($f['target']) }}{{ $goal->target_date ? ' · by '.\App\View\Display::calendarDate($goal->target_date->format('Y-m-d')) : '' }}@if ($goal->linkedAccount) · {{ $goal->linkedAccount->name }}@endif</div>
+                        <div class="d-flex justify-content-between gap-2 mt-3 fs-sm">
+                            <span class="fw-semibold">{{ $goal->status === 'achieved' ? 'Achieved' : $f['progress'].'% saved' }}</span>
+                            @if ($goal->status !== 'achieved' && $f['per_month'])<span class="text-muted">{{ \App\Support\Money::format($f['per_month']) }} a month to stay on track</span>@endif
+                        </div>
+                        <div class="progress mt-1" role="progressbar" aria-label="Saved {{ $f['progress'] }}% of {{ $goal->name }}" aria-valuenow="{{ (int) $f['bar'] }}" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar bg-success" style="width: {{ min(100, max(0, (int) $f['bar'])) }}%"></div>
+                        </div>
+                        @unless ($bin)
+                            <div class="d-flex gap-2 mt-3">
+                                @if ($goal->status === 'achieved')
+                                    <x-badge tone="neutral">Achieved</x-badge>
+                                @else
+                                    @can('goals.edit')<x-button :href="route('workspace.goals.show', $goal->reference).'#add-money'">Add money</x-button>@endcan
+                                    <x-button :href="route('workspace.goals.show', $goal->reference)" variant="default">Open</x-button>
+                                @endif
+                            </div>
+                        @endunless
                     </div>
                 </div>
             @endforeach
