@@ -64,9 +64,9 @@ class HelpCenterTest extends DatabaseTestCase
         $this->get('/help/recording-transactions')->assertNotFound();
         $this->assertSame(21, HelpArticle::query()->count());
 
-        // Contextual help on a module page, only when the guide is readable.
-        $this->get('/my/notes')->assertOk()->assertSee('/help/notes-and-documents', false);
-        $this->get('/my/transactions')->assertOk()->assertDontSee('/help/recording-transactions', false);
+        // No contextual Help link in the page header any more (owner-approved design canvas); guides open from Help & Guides.
+        $this->get('/my/notes')->assertOk()->assertDontSee('/help/notes-and-documents', false);
+        $this->get('/help')->assertOk()->assertSee('/help/notes-and-documents', false);
     }
 
     public function test_only_the_super_admin_manages_articles_and_every_change_is_audited(): void
