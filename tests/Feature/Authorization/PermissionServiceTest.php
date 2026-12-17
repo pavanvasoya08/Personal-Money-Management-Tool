@@ -4,6 +4,7 @@ namespace Tests\Feature\Authorization;
 
 use App\Models\Account;
 use App\Models\Permission;
+use App\Services\Accounts\AdminGrantManager;
 use App\Services\Authorization\PermissionService;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
@@ -42,12 +43,14 @@ class PermissionServiceTest extends DatabaseTestCase
         $regular = $this->makeUser('regular');
 
         $this->assertCount(37, array_filter($this->permissionService()->keysFor($super), fn ($k) => str_starts_with($k, 'admin.')));
-        $this->assertFalse($this->permissionService()->allows($admin, 'admin.users.view'), 'An Admin starts with no grants until the Super Admin grants them.');
-        $this->assertFalse($this->permissionService()->allows($regular, 'admin.users.view'));
-
-        $this->grantAdminKeys($admin, $super, 'admin.users.view', 'admin.users.view_profile', 'admin.users.view_status', 'admin.activity.view', 'admin.login_history.view');
+        // The five view keys come with the Admin role; everything else waits for a grant from the Super Admin.
+        $this->assertTrue($this->permissionService()->allows($admin, 'admin.users.view'));
         $this->assertTrue($this->permissionService()->allows($admin, 'admin.activity.view'));
         $this->assertFalse($this->permissionService()->allows($admin, 'admin.users.create'));
+        $this->assertFalse($this->permissionService()->allows($regular, 'admin.users.view'));
+
+        $this->grantAdminKeys($admin, $super, 'admin.users.create');
+        $this->assertTrue($this->permissionService()->allows($admin, 'admin.users.create'));
     }
 
     public function test_the_five_admin_defaults_are_grantable_and_reserved_keys_are_not(): void
@@ -61,6 +64,51 @@ class PermissionServiceTest extends DatabaseTestCase
         $admin = $this->makeUser('admin');
         $this->expectException(QueryException::class);
         $this->grantAdminKeys($admin, $super, 'admin.admins.permissions');
+    }
+
+    public function test_the_admin_role_holds_only_the_five_view_keys_and_they_cannot_be_revoked_per_admin(): void
+    {
+        $roleKeys = DB::table('role_permissions')->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
+            ->join('roles', 'roles.id', '=', 'role_permissions.role_id')->where('roles.slug', 'admin')->where('permissions.scope', 'admin')
+            ->orderBy('permissions.key')->pluck('permissions.key')->all();
+        $this->assertSame(['admin.activity.view', 'admin.login_history.view', 'admin.users.view', 'admin.users.view_profile', 'admin.users.view_status'], $roleKeys);
+        $this->assertSame(0, DB::table('role_permissions')->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
+            ->join('roles', 'roles.id', '=', 'role_permissions.role_id')->where('roles.slug', 'regular-user')->where('permissions.scope', 'admin')->count());
+
+        $super = $this->makeUser('super_admin');
+        $admin = $this->makeUser('admin');
+        $grants = app(AdminGrantManager::class);
+        $this->assertNotContains('admin.users.view', array_keys($grants->grantable()));
+
+        // Saving the page with nothing on keeps the role keys; sending them is ignored, not stored per Admin.
+        $grants->sync($super, $admin, ['admin.users.view']);
+        $grants->sync($super, $admin, []);
+        $this->assertSame(0, DB::table('admin_permission_grants')->where('user_id', $admin->id)->count());
+        $this->permissionService()->flush();
+        $this->assertTrue($this->permissionService()->allows($admin, 'admin.users.view'));
+
+        $this->actingAs($super)->get('/admin/admins/'.$admin->reference.'/permissions')->assertOk()->assertSee('Every Admin has this through the Admin role');
+    }
+
+    public function test_the_migration_moves_existing_per_admin_copies_to_the_admin_role(): void
+    {
+        $super = $this->makeUser('super_admin');
+        $admin = $this->makeUser('admin');
+        $roleId = DB::table('roles')->where('slug', 'admin')->value('id');
+        $viewIds = DB::table('permissions')->where('admin_default', 1)->pluck('id');
+        // The state before 17 Dec 2026: no admin keys on the role, the five defaults copied per Admin, plus one real grant.
+        DB::table('role_permissions')->where('role_id', $roleId)->whereIn('permission_id', $viewIds)->delete();
+        $this->grantAdminKeys($admin, $super, 'admin.users.view', 'admin.users.view_profile', 'admin.users.view_status', 'admin.activity.view', 'admin.login_history.view', 'admin.users.unlock');
+
+        (require database_path('migrations/2026_12_17_000001_move_admin_view_keys_to_the_admin_role.php'))->up();
+        $this->permissionService()->flush();
+
+        $this->assertSame(5, DB::table('role_permissions')->where('role_id', $roleId)->whereIn('permission_id', $viewIds)->count());
+        $left = DB::table('admin_permission_grants')->join('permissions', 'permissions.id', '=', 'admin_permission_grants.permission_id')->where('user_id', $admin->id)->pluck('key')->all();
+        $this->assertSame(['admin.users.unlock'], $left);
+        $this->assertTrue($this->permissionService()->allows($admin, 'admin.users.view'));
+        $this->assertTrue($this->permissionService()->allows($admin, 'admin.users.unlock'));
+        $this->assertDatabaseHas('audit_logs', ['event' => 'admin.permissions_moved_to_role', 'subject_user_id' => $admin->id]);
     }
 
     public function test_grants_can_only_go_to_admin_accounts(): void

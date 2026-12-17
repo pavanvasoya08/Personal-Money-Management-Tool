@@ -57,7 +57,7 @@
                 @if ($regular)
                     <td data-label="Role">{{ $account->role?->displayName() }}</td>
                 @else
-                    <td data-label="Permissions"><a href="{{ route('admin.admins.permissions', $account->reference) }}">{{ $grantCounts[$account->getKey()] ?? 0 }} granted</a></td>
+                    <td data-label="Permissions"><a href="{{ route('admin.admins.permissions', $account->reference) }}">Role + {{ $grantCounts[$account->getKey()] ?? 0 }} granted</a></td>
                 @endif
                 @if ($canStatus)
                     <td data-label="Status"><x-account.status :user="$account" /></td>

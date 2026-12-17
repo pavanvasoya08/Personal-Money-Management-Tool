@@ -25,8 +25,8 @@ use LogicException;
  * - create(): the Super Admin creating an Admin or a Regular User. super_admin is never accepted.
  *
  * Every account gets an unusable random password (nobody ever sets or sees it), approved default settings,
- * an audit entry and a welcome email with a single-use set-password link. A new Admin receives the five
- * default administrative grants (N-8), written once in the same transaction and audited with source default.
+ * an audit entry and a welcome email with a single-use set-password link. A new Admin holds the five
+ * administrative view keys (N-8) through the Admin role; nothing is granted per Admin at creation.
  */
 final class AccountProvisioner
 {
@@ -82,14 +82,8 @@ final class AccountProvisioner
 
             $this->audit->log('user.created', $actor, $user, 'users', ['user_type' => $type->value, 'role' => $role->slug]);
             $this->activity->log($user, 'account.created', 'account', $actor->isSuperAdmin() ? 'Account created by the Super Admin' : 'Account created by an Admin', $actor, adminVisible: true, safeReference: $user->reference);
-
-            if ($type === UserType::Admin) {
-                $now = now('UTC');
-                foreach (DB::table('permissions')->where('scope', 'admin')->where('admin_default', 1)->where('admin_grantable', 1)->orderBy('key')->get(['id', 'key']) as $permission) {
-                    DB::table('admin_permission_grants')->insert(['user_id' => $user->getKey(), 'permission_id' => $permission->id, 'granted_by' => $actor->getKey(), 'granted_at' => $now]);
-                    $this->audit->log('admin.permission_granted', $actor, $user, 'admins', ['permission_key' => $permission->key, 'source' => 'default']);
-                }
-            }
+            // A new Admin holds the five view keys through the Admin role (owner decision, 17 Dec 2026), so no
+            // per-Admin default grants are written; everything else is granted by the Super Admin.
 
             return $user;
         });

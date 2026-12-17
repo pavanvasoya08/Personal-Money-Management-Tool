@@ -50,7 +50,8 @@ class AccountsController extends Controller
             ->when($isRegular && $request->filled('role'), fn ($q) => $q->where('role_id', $request->query('role')))
             ->orderBy($sorts[$sort], $dir);
 
-        $grantCounts = $isRegular ? collect() : DB::table('admin_permission_grants')->select('user_id', DB::raw('COUNT(*) as n'))->groupBy('user_id')->pluck('n', 'user_id');
+        $grantCounts = $isRegular ? collect() : DB::table('admin_permission_grants')->join('permissions', 'permissions.id', '=', 'admin_permission_grants.permission_id')
+            ->where('permissions.admin_default', 0)->select('user_id', DB::raw('COUNT(*) as n'))->groupBy('user_id')->pluck('n', 'user_id');
 
         return view('admin.accounts.index', [
             'type' => $type,
@@ -117,6 +118,7 @@ class AccountsController extends Controller
             'canStatus' => Gate::allows('viewStatus', $user),
             'activeSessions' => Gate::allows('viewStatus', $user) ? DB::table('sessions')->where('user_id', $user->getKey())->count() : null,
             'grants' => $type === 'admin' ? app(AdminGrantManager::class)->granted($user) : [],
+            'roleGrants' => $type === 'admin' ? app(AdminGrantManager::class)->fromRole() : [],
             'logins' => $logins,
             'activity' => $activity,
             'roles' => Role::query()->where('user_type', 'regular')->orderBy('name')->get(['id', 'name', 'slug'])->mapWithKeys(fn (Role $r) => [$r->id => $r->displayName()]),

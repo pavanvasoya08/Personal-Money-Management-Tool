@@ -134,8 +134,11 @@ class AdministrationAuthorizationTest extends DatabaseTestCase
         $this->actingAs($this->regular)->get('/my/dashboard')->assertOk();
         $this->actingAs($this->admin)->get('/my/dashboard')->assertOk();
         $this->actingAs($this->super)->get('/my/dashboard')->assertOk();
+        // A new Admin has only what the Admin role gives (the five view keys): the audit log stays closed.
         $bare = $this->makeUser('admin');
-        $this->actingAs($bare)->get('/admin/users')->assertForbidden();
+        $this->actingAs($bare)->get('/admin/users')->assertOk();
+        $this->actingAs($bare)->get('/admin/audit')->assertForbidden();
+        $this->actingAs($bare)->get('/admin/users/create')->assertForbidden();
     }
 
     public function test_the_admin_activity_and_login_screens_never_show_ip_device_or_description(): void

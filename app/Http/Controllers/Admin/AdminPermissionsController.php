@@ -39,7 +39,7 @@ class AdminPermissionsController extends Controller
             $groups[self::GROUPS[$permission->module] ?? Str::headline($permission->module)][] = $permission;
         }
 
-        return view('admin.accounts.permissions', ['admin' => $admin, 'groups' => $groups, 'granted' => $grants->granted($admin)]);
+        return view('admin.accounts.permissions', ['admin' => $admin, 'groups' => $groups, 'granted' => $grants->granted($admin), 'fromRole' => $grants->fromRole()]);
     }
 
     public function update(Request $request, string $account, AdminGrantManager $grants): RedirectResponse

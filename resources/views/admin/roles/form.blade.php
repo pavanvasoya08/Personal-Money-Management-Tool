@@ -33,7 +33,7 @@
                 </div>
             </x-section>
             @if ($role?->slug === 'admin')
-                <x-alert tone="info">These are the Admins' own-workspace modules. What an Admin can do in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
+                <x-alert tone="info">These are the Admins' own-workspace modules. In Administration every Admin can also view the Users list, User profiles and account status, the activity log and login history through this role; everything else in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
             @endif
             <x-section title="Workspace permissions" body-class="p-0">
                 @if ($canEdit)

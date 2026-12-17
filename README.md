@@ -8,6 +8,13 @@ Private, multi-account personal finance web application (Laravel 13, PHP 8.5, Ma
 - `development` — integration branch for approved phase work.
 - `phase-N` — work for each authorised phase, merged into `development` after approval.
 
+
+## Admin role view permissions (17 Dec 2026)
+
+Every Admin now has these five administrative view permissions through the **Admin role** instead of a per-Admin copy: View Regular Users list, View Regular User profile, View Regular User account status, View permitted activity logs, View permitted login history. They show as on and locked ("Every Admin has this through the Admin role") on an Admin's Manage permissions page. Everything else in Administration is still granted per Admin by the Super Admin; Reserved permissions stay with the Super Admin only.
+
+After pulling, run `php artisan migrate`: it adds the five keys to the Admin role and removes each Admin's per-Admin copies (one audit entry per Admin, event `admin.permissions_moved_to_role`). An Admin from whom the Super Admin had removed one of these five gets it back through the role.
+
 ## Design canvas applied — awaiting local runtime verification
 
 On 17 Dec 2026 the owner approved the design canvas ("Money Manager UI directions": desktop look A, phone look C, every page) and asked for it on the whole app, with what the canvas does not show removed. Owner's choices: the whole app; remove the old style and the extra parts (old CSS, the dashboard's lifetime sections, extra cards); keep every page and feature, including Note categories and Help categories. This is on branch `product-review`.

@@ -92,10 +92,15 @@
 
             @if ($user->isAdmin())
                 <x-section title="Administrative permissions" class="mt-3">
+                    <div class="fs-sm text-muted mb-1">Through the Admin role</div>
+                    @foreach ($roleGrants as $key)
+                        <span class="pmm-badge badge-neutral mono me-1 mb-1">{{ $key }}</span>
+                    @endforeach
+                    <div class="fs-sm text-muted mb-1 mt-2">Granted to this Admin</div>
                     @forelse ($grants as $key)
                         <span class="pmm-badge badge-primary mono me-1 mb-1">{{ $key }}</span>
                     @empty
-                        <p class="text-muted mb-0">No administrative permissions.</p>
+                        <p class="text-muted mb-0">Nothing else yet.</p>
                     @endforelse
                 </x-section>
             @endif
