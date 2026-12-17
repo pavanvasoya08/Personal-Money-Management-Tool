@@ -48,6 +48,42 @@
                 @if ($occurrenceRule)
                     <x-alert tone="secondary">Confirmed from the recurring transaction <a class="ref" href="{{ route('workspace.recurring.show', $occurrenceRule->reference) }}">{{ $occurrenceRule->reference }}</a> ({{ $occurrenceRule->name }}), due {{ \App\View\Display::calendarDate((string) $occurrenceRule->due_date) }}.</x-alert>
                 @endif
+                @if ($t->status->value === 'completed')
+                    {{-- UX-014: what this entry did to balances, in words (display only; BalanceService does the work). --}}
+                    @php
+                        $amt = \App\Support\Money::format((string) $t->amount);
+                        $effects = [];
+                        // Same sides as BalanceService: income, refunds and expenses keep their account or card in the
+                        // source columns; only a transfer has a destination. Loan / EMI entries are explained above.
+                        $credit = fn ($card) => $card && $card->card_type === 'credit';
+                        $add = function ($account, $card) use (&$effects, $amt, $credit): void {
+                            if ($account) { $effects[] = 'Added '.$amt.' to '.$account->name; }
+                            elseif ($credit($card)) { $effects[] = 'Lowered the outstanding on '.$card->name.' by '.$amt; }
+                            elseif ($card) { $effects[] = 'Added '.$amt.' to the balance of '.$card->name; }
+                        };
+                        $take = function ($account, $card) use (&$effects, $amt, $credit): void {
+                            if ($account) { $effects[] = 'Took '.$amt.' out of '.$account->name; }
+                            elseif ($credit($card)) { $effects[] = 'Raised the outstanding on '.$card->name.' by '.$amt; }
+                            elseif ($card) { $effects[] = 'Took '.$amt.' from the balance of '.$card->name; }
+                        };
+                        match ($type) {
+                            'income', 'refund' => $add($t->sourceAccount, $t->sourceCard),
+                            'expense' => $take($t->sourceAccount, $t->sourceCard),
+                            'transfer' => [$take($t->sourceAccount, $t->sourceCard), $add($t->destinationAccount, $t->destinationCard)],
+                            default => null,
+                        };
+                        $inTotals = match ($type) {
+                            'income' => 'It counts as income for '.\App\View\Display::monthYear($t->occurred_at).'.',
+                            'expense' => 'It counts as an expense for '.\App\View\Display::monthYear($t->occurred_at).'.',
+                            'refund' => 'It lowers your expenses for '.\App\View\Display::monthYear($t->occurred_at).', the month it arrived.',
+                            'transfer' => 'A transfer moves your own money: it is never income or expense.',
+                            default => null,
+                        };
+                    @endphp
+                    @if ($effects)
+                        <p class="pmm-effect mb-3"><i class="icon-info me-1" aria-hidden="true"></i>{{ implode('; ', $effects) }}. {{ $inTotals }}</p>
+                    @endif
+                @endif
                 @if ($t->status->value !== 'completed')
                     <x-alert tone="warning">This entry is {{ strtolower($t->status->label()) }}: it does not change any balance or total{{ $t->status->value === 'pending' ? ' until it is completed' : '' }}.</x-alert>
                 @endif
@@ -75,6 +111,7 @@
                     @if ($type !== 'transfer')
                         <dt class="col-sm-4">Payment method</dt><dd class="col-sm-8">{{ $t->paymentMethod?->name ?? '—' }}</dd>
                     @endif
+                    <dt class="col-sm-4">Tags</dt><dd class="col-sm-8">@forelse ($tags as $tag)<a href="{{ route('workspace.transactions.index', ['tag' => $tag]) }}" class="me-1"><x-badge tone="neutral" icon="icon-tag">{{ $tag }}</x-badge></a>@empty — @endforelse</dd>
                     <dt class="col-sm-4">Notes</dt><dd class="col-sm-8" style="white-space: pre-line">{{ $t->notes ?: '—' }}</dd>
                 </dl>
             </x-section>
@@ -160,6 +197,7 @@
                     <p class="fs-sm text-muted mb-0">History is kept for 8 years and cannot be edited.</p>
                 @endif
             </x-section>
+            @include('workspace._related', ['type' => 'transaction', 'record' => $transaction])
         </div>
         <div class="col-lg-4">
             <x-section title="Record">
@@ -181,7 +219,6 @@
                         </dd>
                     @endif
                 </dl>
-                <p class="fs-sm text-muted mt-3 mb-0">Attachments arrive in a later phase.</p>
             </x-section>
         </div>
     </div>
@@ -191,5 +228,4 @@
             <x-confirm-modal id="delete-txn" :title="'Delete '.$t->reference.'?'" :action="route('workspace.transactions.destroy', $t->reference)" method="DELETE" tone="danger" confirm-label="Move to Recycle Bin">It stops counting in balances and totals. You can restore it from the Recycle Bin view of Transactions.</x-confirm-modal>
         </x-slot:drawers>
     @endcan
-    @include('workspace._related', ['type' => 'transaction', 'record' => $transaction])
 </x-layouts.app>

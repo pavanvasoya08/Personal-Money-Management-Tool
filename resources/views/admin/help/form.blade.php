@@ -28,8 +28,8 @@
             <div class="col-lg-8">
                 <x-section title="Article">
                     <x-form.input name="title" label="Title" :value="$article?->title" :required="true" maxlength="200" />
-                    <x-form.input name="summary" label="Summary" :value="$article?->summary" maxlength="300" help="One sentence shown in lists and search." />
-                    <x-form.field name="body" id="help-body" label="Text" :required="true" :error-key="'body'" help="Steps, examples, tips, common mistakes and FAQs. Use the image button to add a screenshot.">
+                    <x-form.input name="summary" label="Summary" :value="$article?->summary" maxlength="300" />
+                    <x-form.field name="body" id="help-body" label="Text" :required="true" :error-key="'body'">
                         <textarea id="help-body" name="body" rows="16" @class(['form-control', 'is-invalid' => $errors->has('body')]) data-rich-editor aria-label="Article text"
                             @can('admin.help.media') data-image-upload="{{ route('admin.help.media.store') }}" @endcan data-article="{{ $article?->id }}">{{ old('body', $article?->body_html) }}</textarea>
                     </x-form.field>
@@ -38,10 +38,9 @@
             <div class="col-lg-4">
                 <x-section title="Settings">
                     <x-form.select name="help_category_id" label="Category" :options="$categories" :value="$article?->help_category_id" :required="true" />
-                    <x-form.input name="slug" label="Address" :value="$article?->slug" maxlength="200" help="Shown as /help/address. Leave empty to make one from the title." />
-                    <x-form.select name="required_permission_key" label="Who can read it" :options="$viewKeys" :value="$article?->required_permission_key" placeholder="Everyone signed in"
-                        help="Readers without this permission never see the article, in lists, search, related guides or by its address." />
-                    <x-form.field name="related" id="help-related" label="Related guides" :error-key="'related'" help="Up to 10. Readers see only those they may read.">
+                    <x-form.input name="slug" label="Address" :value="$article?->slug" maxlength="200" />
+                    <x-form.select name="required_permission_key" label="Who can read it" :options="$viewKeys" :value="$article?->required_permission_key" placeholder="Everyone signed in" />
+                    <x-form.field name="related" id="help-related" label="Related guides" :error-key="'related'">
                         <select id="help-related" name="related[]" class="form-select" multiple size="6">
                             @foreach ($others as $id => $name)<option value="{{ $id }}" @selected(in_array((string) $id, $selected, true))>{{ $name }}</option>@endforeach
                         </select>

@@ -176,6 +176,64 @@ HTML),
 <h2>FAQ</h2>
 <p><strong>Can an administrator see my activity?</strong> Administrators see only account and security events (for example a sign-in or an export) with the time, never your financial records, amounts or descriptions.</p>
 HTML),
+            // Product review (owner-approved, HELP-001): eight more guides.
+            'first-steps' => $guide('getting-started', 'First steps', 'Set up your money in four short steps.', null, ['accounts-and-cards', 'recording-transactions'], <<<'HTML'
+<p>You can start using the app in a few minutes. Only the first two steps are needed; the rest can wait.</p>
+<h2>Steps</h2>
+<ol><li><strong>Add an account.</strong> Open <strong>Accounts</strong>, choose <strong>Add account</strong>, and enter its balance on a start date (for example today's balance in your bank app). Transactions are recorded from that date.</li><li><strong>Record your first income or expense.</strong> Use <strong>+ Add</strong> at the top of any page.</li><li><strong>Add a credit card</strong>, if you use one, under <strong>Cards</strong>.</li><li><strong>Set a budget or a goal</strong> under <strong>Planning</strong>, when you are ready.</li></ol>
+<p>The dashboard shows a <strong>Start here</strong> card until the first two steps are done.</p>
+<h2>Tips</h2>
+<ul><li>Money moved between your own accounts is a <strong>transfer</strong>, never income or expense.</li><li>Not sure about a word? See the <strong>Glossary</strong>.</li><li>Have a CSV statement from your bank? Use <strong>Import CSV</strong> on Transactions: you check and tick every row before anything is saved.</li></ul>
+HTML),
+            'credit-cards' => $guide('money-in-and-out', 'Credit cards: spends and paying the bill', 'Record card purchases, refunds and bill payments correctly.', 'cards.view', ['accounts-and-cards', 'recording-transactions'], <<<'HTML'
+<h2>Purchases</h2>
+<p>Record a card purchase as an <strong>expense</strong> paid from the card. The card's <strong>outstanding</strong> (what you owe on it) goes up, and the purchase counts as an expense in that month.</p>
+<h2>Paying the bill</h2>
+<ol><li>Open the card and choose <strong>Pay bill</strong>.</li><li>The card is already chosen as <em>To</em>. Pick the bank account you paid from and enter the amount.</li><li>Save. The bank balance and the card outstanding both go down.</li></ol>
+<p>Paying the bill is a <strong>transfer</strong>: the purchases were already counted as expenses, so the payment is not counted again.</p>
+<h2>Refunds</h2>
+<p>Open the original expense and choose <strong>Record a refund</strong>. The refund lowers the outstanding and your expenses for the month the refund arrived.</p>
+<h2>Good to know</h2>
+<ul><li><strong>Available credit</strong> = credit limit − outstanding.</li><li>Set the <strong>payment due day</strong> to get a bill reminder and see the next due date on the card.</li></ul>
+HTML),
+            'reconciliation' => $guide('money-in-and-out', 'Reconciliation', 'Check your records against a bank or card statement.', 'reconciliation.view', ['accounts-and-cards'], <<<'HTML'
+<p>Reconciling means comparing your entries with a statement from your bank or card company, so you know your records are complete.</p>
+<h2>Steps</h2>
+<ol><li>Open the account or card and choose <strong>Reconcile</strong>.</li><li>Enter the statement date and the closing balance printed on the statement.</li><li>Tick each entry that appears on the statement. The difference shows what is still missing.</li><li>When the difference is ₹0.00, complete it.</li></ol>
+<h2>If it does not match</h2>
+<ul><li>Look for an entry you forgot, recorded twice, or with the wrong amount or date.</li><li>Pending entries are not counted until they are completed.</li></ul>
+HTML),
+            'net-worth' => $guide('planning', 'Net worth (tracked accounts)', 'What you own minus what you owe, from what you track here.', 'net_worth.view', ['accounts-and-cards'], <<<'HTML'
+<p><strong>Net worth (tracked accounts)</strong> = assets − liabilities, using only the accounts, cards, loans and EMI plans you record in this app. Property, investments and anything else you do not track here are not included.</p>
+<h2>What counts</h2>
+<ul><li><strong>Assets</strong>: bank and cash balances, prepaid card balances, and money you lent that is still to come back (receivables).</li><li><strong>Liabilities</strong>: credit card outstanding, money you borrowed that is still to repay (payables), and the principal left on EMI plans.</li></ul>
+<h2>Example</h2>
+<p>Bank ₹30,000.00 + cash ₹1,500.00 − card outstanding ₹2,500.00 = net worth ₹29,000.00.</p>
+<p>An account you mark as not included in net worth is left out.</p>
+HTML),
+            'financial-calendar' => $guide('planning', 'Financial calendar', 'Your transactions and the dates coming up, month by month.', 'calendar.view', [], <<<'HTML'
+<p>The calendar shows each day's completed transactions and the dates to watch: EMI installments, subscription renewals, recurring entries, loan dates, goal target dates and card due days.</p>
+<h2>Labels</h2>
+<ul><li><strong>Overdue</strong>: the date has passed and it is not recorded yet.</li><li><strong>Due</strong>: today.</li><li><strong>Expected</strong>: coming up; the amount is an estimate until you record it.</li><li><strong>Done</strong> or <strong>Skipped</strong>: already handled.</li></ul>
+<p>On a phone, the calendar shows as a list of days.</p>
+HTML),
+            'search-and-app' => $guide('getting-started', 'Search and installing the app', 'Find any record fast, and add the app to your phone or computer.', 'search.view', [], <<<'HTML'
+<h2>Search</h2>
+<ul><li>Type in the search box at the top: a description, a name, or a reference such as <strong>TXN-000012</strong>.</li><li>Results are grouped by type, and only your own records are searched.</li><li>Records in the Recycle Bin are not searched; use the Recycle Bin's own search.</li></ul>
+<h2>Install the app</h2>
+<ul><li><strong>Computer (Chrome or Edge)</strong>: choose <strong>Install</strong> in the address bar.</li><li><strong>Android (Chrome)</strong>: menu ⋮ → <strong>Add to Home screen</strong> or <strong>Install app</strong>.</li><li><strong>iPhone (Safari)</strong>: Share → <strong>Add to Home Screen</strong>.</li></ul>
+<p>The app needs a connection to show your records. Nothing private is stored on the device, and nothing is saved while you are offline.</p>
+HTML),
+            'security-and-sign-in' => $guide('account-and-data', 'Password, sign-in codes and security', 'Keep your account safe.', null, ['activity-and-history'], <<<'HTML'
+<h2>Good habits</h2>
+<ul><li>Use a long password that you do not use anywhere else.</li><li>Turn on <strong>two-step verification</strong>: after your password, a code is sent to your email. Never share a code with anyone.</li><li>Sign out on a shared computer. After you sign out, the browser keeps no copy of your pages.</li></ul>
+<h2>Where to look</h2>
+<ul><li><strong>My account → Password and security</strong>: change your password, turn two-step verification on or off, and see your signed-in devices.</li><li><strong>My activity log</strong> and <strong>sign-in history</strong>: check for anything you did not do.</li></ul>
+<p>If you see a sign-in you do not recognise, change your password at once.</p>
+HTML),
+            'glossary' => $guide('getting-started', 'Glossary of terms', 'Plain-English meanings of the money words used in the app.', null, ['first-steps'], <<<'HTML'
+<ul><li><strong>Opening balance</strong>: What an account held on the day you started tracking it.</li><li><strong>Current balance</strong>: Opening balance plus completed money in, minus completed money out.</li><li><strong>Outstanding</strong>: What you owe on a credit card right now.</li><li><strong>Available credit</strong>: Credit limit minus outstanding: how much more you can spend on the card.</li><li><strong>Credit used</strong>: Outstanding as a share of the credit limit.</li><li><strong>Pending</strong>: An entry that has not happened yet. It changes no balance or total until you mark it completed.</li><li><strong>Transfer</strong>: Money moved between your own accounts or cards. Never income or expense.</li><li><strong>Refund</strong>: Money returned for an expense. It lowers expenses in the month it arrives.</li><li><strong>Receivable</strong>: Money others owe you (money you lent).</li><li><strong>Payable</strong>: Money you owe others (money you borrowed).</li><li><strong>Principal</strong>: The amount lent or borrowed, without interest.</li><li><strong>Interest</strong>: The extra paid for borrowing. Only interest and fees count as expense on a loan or EMI.</li><li><strong>Write-off</strong>: You stopped expecting money you lent to come back.</li><li><strong>Reconciliation</strong>: Checking your entries against a bank or card statement.</li><li><strong>Financial year</strong>: A 12-month year for your reports, usually April to March in India. Set it in Preferences.</li><li><strong>Net worth (tracked accounts)</strong>: What you own minus what you owe, using only what you track here.</li><li><strong>Live data</strong>: Figures worked out now from your current records.</li><li><strong>Frozen snapshot</strong>: A month's figures saved as they were, so later edits do not change them.</li><li><strong>Budget used</strong>: Spending so far as a share of the budget limit.</li><li><strong>Correction history</strong>: The record of what was changed on an entry, by whom and when.</li></ul>
+HTML),
         ];
     }
 }

@@ -145,8 +145,10 @@ class DashboardReportingTest extends DatabaseTestCase
         $this->assertSame(['FY 2026-27'], array_column(app(LifetimeFigures::class)->trend($user, 'fy')['buckets'], 'label'));
         $this->assertSame(['2026'], array_column(app(LifetimeFigures::class)->trend($user, 'year')['buckets'], 'label'));
 
-        $this->actingAs($user)->get('/my/dashboard?trend=year')->assertOk()
-            ->assertSee('₹40,000.00')->assertSee('₹37,900.00')->assertSee('Not recorded')->assertSee('By calendar year');
+        // The dashboard follows the owner-approved design canvas: the lifetime sections are no longer shown there
+        // (the figures stay in the shared service, used by the Annual review).
+        $this->actingAs($user)->get('/my/dashboard')->assertOk()
+            ->assertDontSee('Lifetime income')->assertDontSee('Expenses by payment method')->assertDontSee('By calendar year');
     }
 
     public function test_the_lifetime_obligation_totals(): void

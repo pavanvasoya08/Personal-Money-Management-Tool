@@ -4,6 +4,7 @@ namespace Tests\Feature\Admin;
 
 use App\Models\User;
 use App\Notifications\Security\SetPasswordLink;
+use App\Services\Authorization\PermissionService;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Password;
@@ -79,10 +80,14 @@ class AccountProvisioningTest extends DatabaseTestCase
         $admin = User::query()->where('email', 'admin@example.test')->firstOrFail();
         $this->assertTrue($admin->isAdmin());
         $this->assertSame('admin', $admin->role->slug);
-        $granted = DB::table('admin_permission_grants')->join('permissions', 'permissions.id', '=', 'admin_permission_grants.permission_id')
-            ->where('user_id', $admin->id)->orderBy('key')->pluck('key')->all();
-        $this->assertSame(['admin.activity.view', 'admin.login_history.view', 'admin.users.view', 'admin.users.view_profile', 'admin.users.view_status'], $granted);
-        $this->assertSame(5, DB::table('audit_logs')->where('event', 'admin.permission_granted')->where('subject_user_id', $admin->id)->count());
+        // The five view keys come with the Admin role (owner decision, 17 Dec 2026): nothing is granted per Admin.
+        $this->assertSame(0, DB::table('admin_permission_grants')->where('user_id', $admin->id)->count());
+        $this->assertSame(0, DB::table('audit_logs')->where('event', 'admin.permission_granted')->where('subject_user_id', $admin->id)->count());
+        $permissions = app(PermissionService::class);
+        foreach (['admin.activity.view', 'admin.login_history.view', 'admin.users.view', 'admin.users.view_profile', 'admin.users.view_status'] as $key) {
+            $this->assertTrue($permissions->allows($admin, $key), $key);
+        }
+        $this->assertFalse($permissions->allows($admin, 'admin.users.create'));
     }
 
     public function test_a_super_admin_cannot_be_created_through_the_application(): void

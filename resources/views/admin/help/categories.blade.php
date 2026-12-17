@@ -1,6 +1,6 @@
 {{-- Help categories (Super Admin): rename, reorder, hide. Never deleted; a hidden category hides its articles from readers. --}}
 <x-layouts.app title="Help categories" workspace="admin">
-    <x-page-header title="Help categories" :breadcrumbs="[['label' => 'Help articles', 'href' => route('admin.help.index')], ['label' => 'Categories']]" subtitle="Lower numbers come first. Hiding a category hides its articles from readers." />
+    <x-page-header title="Help categories" :breadcrumbs="[['label' => 'Help articles', 'href' => route('admin.help.index')], ['label' => 'Categories']]" />
     <div class="row g-3">
         <div class="col-lg-8">
             <x-table label="Help categories" :empty="$categories->isEmpty()">

@@ -15,6 +15,7 @@
             @include('workspace.reports._export', ['module' => 'annual_review', 'report' => 'annual_review', 'params' => $params])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <x-section class="mb-3">
         <div class="d-flex flex-wrap align-items-center gap-3">
@@ -32,11 +33,11 @@
     </x-section>
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" icon="icon-trending-up" tone="income">{{ Money::format($r['totals']['income']) }}</x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-trending-down" tone="expense">{{ Money::format($r['totals']['expense']) }}<x-slot:foot>Net of refunds</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" :tone="Money::isNegative($r['totals']['net']) ? 'expense' : 'info'"><x-money :amount="$r['totals']['net']" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Income" tone="income">{{ Money::format($r['totals']['income']) }}</x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Expenses" tone="expense">{{ Money::format($r['totals']['expense']) }}</x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Savings" :tone="Money::isNegative($r['totals']['net']) ? 'expense' : 'info'"><x-money :amount="$r['totals']['net']" /></x-stat-card></div>
         <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Change in net worth" icon="icon-scale" :tone="Money::isNegative($nw['change']) ? 'expense' : 'primary'"><x-money :amount="$nw['change']" :signed="true" />
+            <x-stat-card label="Change in net worth" :tone="Money::isNegative($nw['change']) ? 'expense' : 'primary'"><x-money :amount="$nw['change']" :signed="true" />
                 <x-slot:foot>{{ Money::format($nw['start']) }} → {{ Money::format($nw['end']) }}</x-slot:foot></x-stat-card>
         </div>
     </div>
@@ -57,7 +58,7 @@
             </x-section>
         </div>
         <div class="col-xl-4">
-            <x-section title="Net worth (tracked accounts)" subtitle="Worked out from your records as they stood on each date.">
+            <x-section title="Net worth (tracked accounts)">
                 <ul class="list-unstyled mb-0 pmm-figure-list">
                     <li><span>Start <span class="pmm-cell-sub">End of {{ Display::calendarDate($nw['start_date']) }}</span></span><x-money :amount="$nw['start']" /></li>
                     <li><span>{{ $r['running'] ? 'Today' : 'End' }} <span class="pmm-cell-sub">End of {{ Display::calendarDate($nw['end_date']) }}</span></span><x-money :amount="$nw['end']" /></li>
@@ -67,7 +68,7 @@
             </x-section>
             <x-section title="Debt and interest" class="mt-3">
                 <ul class="list-unstyled mb-0 pmm-figure-list">
-                    <li><span>Debt paid down <span class="pmm-cell-sub">Principal of loan and EMI payments</span></span><span class="fw-semibold">{{ Money::format($r['debt']['principal']) }}</span></li>
+                    <li><span>Debt paid down </span><span class="fw-semibold">{{ Money::format($r['debt']['principal']) }}</span></li>
                     <li><span>Interest paid</span><span class="fw-semibold">{{ Money::format($r['debt']['interest']) }}</span></li>
                     <li><span>Loan fees paid</span><span class="fw-semibold">{{ Money::format($r['debt']['fees']) }}</span></li>
                     <li><span>Interest received</span><span class="fw-semibold">{{ Money::format($r['debt']['interest_received']) }}</span></li>
@@ -96,7 +97,7 @@
             </x-section>
         </div>
         <div class="col-lg-7">
-            <x-section title="Budgets" subtitle="Each budget period inside the year. Budgets are never added together.">
+            <x-section title="Budgets" subtitle="Budgets are never added together.">
                 @forelse ($r['budgets'] as $b)
                     <details class="pmm-review-budget" @if ($loop->first) open @endif>
                         <summary><span class="fw-semibold">{{ $b['name'] }}</span> <span class="fs-sm text-muted">· {{ count($b['periods']) }} {{ \Illuminate\Support\Str::plural('period', count($b['periods'])) }}, {{ $b['over'] }} over the limit</span></summary>

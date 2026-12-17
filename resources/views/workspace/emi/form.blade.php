@@ -10,10 +10,9 @@
     $purchases = array_values((array) old('purchases', [['category_id' => null, 'amount' => null, 'description' => null]]));
 @endphp
 <x-layouts.app :title="$title">
-    <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'EMI', 'href' => route('workspace.emi.index')], $editing ? ['label' => $emi->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])"
-        :subtitle="$editing ? 'The loan terms and schedule stay as set. Use prepayment or foreclosure on the plan page to change them.' : 'The installments are worked out with the reducing-balance method Indian lenders use.'" />
+    <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'EMI', 'href' => route('workspace.emi.index')], $editing ? ['label' => $emi->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])" />
 
-    <form method="POST" action="{{ $editing ? route('workspace.emi.update', $emi->reference) : route('workspace.emi.store') }}" novalidate data-obligation-form data-emi-form data-calculate-url="{{ $editing ? '' : route('workspace.emi.calculate') }}">
+    <form method="POST" action="{{ $editing ? route('workspace.emi.update', $emi->reference) : route('workspace.emi.store') }}" novalidate data-warn-unsaved data-obligation-form data-emi-form data-calculate-url="{{ $editing ? '' : route('workspace.emi.calculate') }}">
         @csrf
         @if ($editing) @method('PUT') @endif
         @include('workspace._duplicate-warning', ['cancel' => $cancel])
@@ -38,11 +37,11 @@
                         </div>
                         <div class="row g-3">
                             <x-form.currency name="principal" label="Loan amount" :required="true" col="col-md-4" data-emi-input />
-                            <x-form.input name="interest_rate_annual" label="Rate (% a year)" :required="true" inputmode="decimal" col="col-md-4" help="0 for a no-cost EMI." data-emi-input />
+                            <x-form.input name="interest_rate_annual" label="Rate (% a year)" :required="true" inputmode="decimal" col="col-md-4" data-emi-input />
                             <x-form.input type="number" name="tenure_months" label="Months" :required="true" min="1" max="600" col="col-md-4" data-emi-input />
                         </div>
                         <div class="row g-3">
-                            <x-form.currency name="emi_amount" label="EMI" col="col-md-6" help="Leave empty to use the calculated EMI, or enter the lender's figure." />
+                            <x-form.currency name="emi_amount" label="EMI" col="col-md-6" />
                             <x-form.input type="date" name="first_due_date" label="First installment due" :required="true" col="col-md-6" />
                         </div>
                         <p class="fs-sm text-muted mb-0" data-emi-preview aria-live="polite"></p>

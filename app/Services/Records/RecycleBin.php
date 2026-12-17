@@ -18,6 +18,7 @@ use App\Models\Reconciliation;
 use App\Models\RecurringRule;
 use App\Models\Reminder;
 use App\Models\Subscription;
+use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\WhatIfScenario;
@@ -32,6 +33,7 @@ use App\Services\Finance\ReconciliationManager;
 use App\Services\Finance\TransactionManager;
 use App\Services\Notes\NoteCategoryManager;
 use App\Services\Notes\NoteManager;
+use App\Services\Notes\TagManager;
 use App\Services\Obligations\EmiManager;
 use App\Services\Obligations\LoanManager;
 use App\Services\Obligations\RecurringManager;
@@ -90,6 +92,7 @@ final class RecycleBin
         'contact' => [Contact::class, 'Payee or payer', 'contacts', 'name', ContactManager::class],
         'category' => [Category::class, 'Category', 'categories', 'name', CategoryManager::class],
         'note_category' => [NoteCategory::class, 'Note category', 'notes', 'name', NoteCategoryManager::class],
+        'tag' => [Tag::class, 'Tag', 'categories', 'name', TagManager::class],
     ];
 
     /** Parents whose entries go to the bin with them (same deletion_batch_id). */
@@ -130,7 +133,7 @@ final class RecycleBin
             if ($t === 'transaction') {
                 $q->where(fn ($w) => $w->whereNull('r.deletion_batch_id')->orWhereNotIn('r.deletion_batch_id', $entryBatches));
             }
-            $hasReference = ! in_array($t, ['category', 'note_category', 'scenario', 'reconciliation'], true);
+            $hasReference = ! in_array($t, ['category', 'note_category', 'tag', 'scenario', 'reconciliation'], true);
             $q->select([DB::raw("'".$t."' AS type"), 'r.id', DB::raw($hasReference ? 'r.reference' : 'NULL AS reference'), DB::raw($name.' AS name'), 'r.deleted_at']);
             if ($types === []) {
                 $q->whereRaw('1 = 0');

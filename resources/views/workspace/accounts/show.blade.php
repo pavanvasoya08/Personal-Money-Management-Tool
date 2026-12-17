@@ -16,26 +16,27 @@
     @endif
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Current balance" icon="icon-wallet" tone="primary"><x-money :amount="(string) $account->current_balance" /><x-slot:foot>Completed transactions only</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" icon="icon-arrow-down-left" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>Transfers are not counted</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Opening balance" icon="icon-flag" tone="info"><x-money :amount="(string) $account->opening_balance" /><x-slot:foot>On {{ \App\View\Display::calendarDate($account->opening_balance_date) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Current balance" tone="primary"><x-money :amount="(string) $account->current_balance" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Income · '.$month['label']" tone="income"><x-money :amount="$totals['income']" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card :label="'Expenses · '.$month['label']" tone="expense"><x-money :amount="$totals['expense']" /><x-slot:foot>Transfers are not counted</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Opening balance" tone="info"><x-money :amount="(string) $account->opening_balance" /><x-slot:foot>On {{ \App\View\Display::calendarDate($account->opening_balance_date) }}</x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3">
         <div class="col-xl-8">
-            <x-table label="Recent transactions" title="Recent transactions" :empty="$recent->isEmpty()" :compact="true">
+            <x-table label="Recent transactions" class="pmm-txn-list" title="Recent transactions" :empty="$recent->isEmpty()" :compact="true">
                 @can('transactions.view')
                     <x-slot:actions><x-button :href="route('workspace.transactions.index', ['holding' => 'account:'.$account->id])" variant="plain" size="sm">View all</x-button></x-slot:actions>
                 @endcan
                 <x-slot:head>
-                    <th scope="col">Date</th><th scope="col">Description</th><th scope="col">Category</th><th scope="col">Account or card</th><th scope="col">Type</th><th scope="col">Status</th><th scope="col" class="text-end">Amount</th>
+                    <th scope="col">Date</th><th scope="col">Transaction</th><th scope="col">Type</th><th scope="col" class="text-end">Amount</th>
                 </x-slot:head>
                 @foreach ($recent as $transaction)
-                    @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false])
+                    @include('workspace.transactions._row', ['transaction' => $transaction, 'actions' => false, 'hideHolding' => true])
                 @endforeach
                 <x-slot:emptyState><x-state kind="empty" icon="icon-arrow-left-right" title="No transactions yet">Entries paid from or received into this account appear here.</x-state></x-slot:emptyState>
             </x-table>
+            @include('workspace._related', ['type' => 'account', 'record' => $account])
         </div>
         <div class="col-xl-4">
             <x-section title="Details">
@@ -55,5 +56,4 @@
             </x-section>
         </div>
     </div>
-    @include('workspace._related', ['type' => 'account', 'record' => $account])
 </x-layouts.app>

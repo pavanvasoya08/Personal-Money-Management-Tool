@@ -215,6 +215,8 @@ INSERT IGNORE INTO `role_permissions` (`role_id`, `permission_id`, `created_at`,
 SELECT r.`id`, p.`id`, UTC_TIMESTAMP(), UTC_TIMESTAMP()
 FROM `roles` r
 JOIN `permissions` p ON (r.`slug` = 'super-admin') OR (r.`slug` IN ('admin', 'regular-user') AND p.`scope` = 'own')
+  -- Owner decision, 17 Dec 2026: the admin role also holds the five administrative view keys (admin_default).
+  OR (r.`slug` = 'admin' AND p.`scope` = 'admin' AND p.`admin_default` = 1 AND p.`admin_grantable` = 1)
 WHERE r.`slug` IN ('super-admin', 'admin', 'regular-user');
 
 INSERT INTO `payment_methods` (`id`, `code`, `name`, `is_active`, `sort_order`, `created_at`, `updated_at`) VALUES

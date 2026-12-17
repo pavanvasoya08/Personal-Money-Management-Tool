@@ -6,7 +6,7 @@
  *  - when a page cannot be reached, the static offline page is shown. Nothing is queued or synced offline.
  * Bump VERSION when this file or the offline page changes; old caches are removed on activation.
  */
-const VERSION = 'pmm-static-v1';
+const VERSION = 'pmm-static-v2';
 const PRECACHE = ['/offline.html', '/icons/icon-192.png', '/icons/icon-512.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', (event) => {

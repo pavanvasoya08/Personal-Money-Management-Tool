@@ -23,6 +23,7 @@ use App\Models\Reconciliation;
 use App\Models\RecurringRule;
 use App\Models\Reminder;
 use App\Models\Subscription;
+use App\Models\Tag;
 use App\Models\Transaction;
 use App\Models\User;
 use App\Models\WhatIfScenario;
@@ -42,6 +43,7 @@ use App\Policies\ReconciliationPolicy;
 use App\Policies\RecurringRulePolicy;
 use App\Policies\ReminderPolicy;
 use App\Policies\SubscriptionPolicy;
+use App\Policies\TagPolicy;
 use App\Policies\TransactionPolicy;
 use App\Policies\UserAccountPolicy;
 use App\Policies\WhatIfScenarioPolicy;
@@ -154,6 +156,7 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(RecurringRule::class, RecurringRulePolicy::class);
         Gate::policy(Note::class, NotePolicy::class);
         Gate::policy(NoteCategory::class, NoteCategoryPolicy::class);
+        Gate::policy(Tag::class, TagPolicy::class);
         Gate::policy(Attachment::class, AttachmentPolicy::class);
         Gate::policy(Reminder::class, ReminderPolicy::class);
 

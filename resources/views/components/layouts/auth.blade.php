@@ -1,6 +1,6 @@
 {{--
-    Authentication layout foundation (one common sign-in page; no public registration). The sign-in,
-    one-time-code and password screens themselves are built in the authentication phase.
+    Sign-in layout, as on the owner-approved design canvas: a blue panel on the left (brand and one line about the
+    app) and the form on the right; on phones only the form, with the brand above it. No public registration.
 --}}
 @props(['title' => null, 'aside' => true])
 <!DOCTYPE html>
@@ -18,21 +18,23 @@
 </head>
 <body>
     <a href="#pmm-auth-main" class="visually-hidden-focusable">Skip to content</a>
-    <div class="pmm-auth">
+    <div @class(['pmm-auth', 'no-aside' => ! $aside])>
+        @if ($aside)
+            <aside class="pmm-auth-aside" aria-hidden="true">
+                <div class="pmm-auth-brand"><span class="pmm-brand-mark">₹</span>{{ config('pmm.name') }}</div>
+                <div>
+                    <p class="pmm-auth-headline">All your money,<br>in one calm place.</p>
+                    <p class="pmm-auth-lead">Accounts, cards, bills and goals — kept private to you.</p>
+                </div>
+                <div class="pmm-auth-foot">© {{ now()->year }} {{ config('pmm.name') }}</div>
+            </aside>
+        @endif
         <main class="pmm-auth-panel" id="pmm-auth-main" tabindex="-1">
             <div class="pmm-auth-form">
-                <div class="d-flex align-items-center gap-2 fw-bold fs-5">
-                    <span class="pmm-brand-mark" aria-hidden="true"><i class="icon-wallet"></i></span>{{ config('pmm.name') }}
-                </div>
+                <div @class(['pmm-auth-brand', 'is-form', 'd-lg-none' => $aside])><span class="pmm-brand-mark" aria-hidden="true">₹</span>{{ config('pmm.name') }}</div>
                 {{ $slot }}
             </div>
         </main>
-        @if ($aside)
-            <aside class="pmm-auth-aside" aria-hidden="true">
-                <h2 class="fw-bold" style="max-width:420px">Your money, private by design.</h2>
-                <p class="mb-0" style="max-width:420px;opacity:.9">Every account has its own private workspace. Administrators manage accounts and security — never your financial records.</p>
-            </aside>
-        @endif
     </div>
     <x-toast-stack />
 </body>

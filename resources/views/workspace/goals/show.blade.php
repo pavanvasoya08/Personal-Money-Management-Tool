@@ -21,11 +21,10 @@
     @endif
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Target" icon="icon-target" tone="primary"><x-money :amount="$f['target']" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Saved" icon="icon-piggy-bank" tone="income"><x-money :amount="$f['saved']" /><x-slot:foot><x-progress :value="$f['bar']" :text="$f['progress'].'%'" label="Share of the target saved" /></x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Still to save" icon="icon-flag" tone="primary"><x-money :amount="$f['remaining']" /></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3">
-            <x-stat-card label="Needed each month" icon="icon-calendar" tone="warning">
+        <div class="col-sm-6 col-xl-4"><x-stat-card label="Target" tone="primary"><x-money :amount="$f['target']" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-4"><x-stat-card label="Saved" tone="income"><x-money :amount="$f['saved']" /><x-slot:foot><x-progress :value="$f['bar']" :text="$f['progress'].'%'" label="Share of the target saved" /></x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-4">
+            <x-stat-card label="Needed each month" tone="warning">
                 @if ($f['per_month'])<x-money :amount="$f['per_month']" />@else<span class="text-muted">—</span>@endif
                 <x-slot:foot>{{ $f['per_month'] ? 'For '.$f['months_left'].' '.($f['months_left'] === 1 ? 'month' : 'months').' left' : ($g->target_date ? ($f['remaining'] === '0.00' ? 'Nothing more needed' : 'The target date has passed') : 'Set a target date to see this') }}</x-slot:foot>
             </x-stat-card>
@@ -35,7 +34,7 @@
     <div class="row g-3">
         @if ($canEdit)
             <div class="col-lg-5">
-                <x-section title="Add or take out money">
+                <x-section title="Add or take out money" id="add-money">
                     <form method="POST" action="{{ route('workspace.goals.entries.store', $g->reference) }}" novalidate data-goal-entry>
                         @csrf
                         <div class="mb-3">

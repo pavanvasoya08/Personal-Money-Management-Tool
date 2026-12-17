@@ -1,9 +1,9 @@
 {{--
     Select. :options is value => label, or group label => [value => label] for option groups (or pass <option>
-    elements in the slot). Add data-searchable for long
-    lists (searchable select behaviour arrives with the modules that need it).
+    elements in the slot). Lists of 9 or more options get a search box;
+    data-searchable adds it from 5 options (select.js).
 --}}
-@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => 'Select…', 'required' => false, 'help' => null, 'id' => null, 'col' => 'mb-3', 'size' => null])
+@props(['name', 'label' => null, 'options' => [], 'value' => null, 'placeholder' => 'Select…', 'required' => false, 'help' => null, 'id' => null, 'col' => 'mb-3', 'wide' => false, 'size' => null])
 @php
     $id ??= \App\View\FormField::id($name);
     $errorKey = \App\View\FormField::errorKey($name);
@@ -11,7 +11,7 @@
     $selected = old($errorKey, $value);
     $describedBy = trim(($invalid ? $id.'-error ' : '').($help ? $id.'-help' : '')) ?: null;
 @endphp
-<x-form.field :name="$name" :id="$id" :label="$label" :required="$required" :help="$help" :error-key="$errorKey" :col="$col">
+<x-form.field :name="$name" :id="$id" :label="$label" :required="$required" :help="$help" :error-key="$errorKey" :col="$col" :wide="$wide">
     <select {{ $attributes->merge(['id' => $id, 'name' => $name, 'aria-describedby' => $describedBy, 'aria-invalid' => $invalid ? 'true' : null])->class(['form-select', 'form-select-'.$size => $size, 'is-invalid' => $invalid]) }} @required($required)>
         @if ($placeholder !== null)
             <option value="">{{ $placeholder }}</option>

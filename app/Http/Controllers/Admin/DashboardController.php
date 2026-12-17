@@ -3,20 +3,20 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Services\Authorization\PermissionService;
-use App\Services\Logging\LogQueries;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\View\View;
 
 /**
- * Administration dashboard: account and security figures only, each shown only to holders of the matching
- * key (N-1). No financial figure of any user, aggregated or not, ever appears here (A1-01).
+ * Administration dashboard, laid out as on the owner-approved design canvas: four account and security figures,
+ * the latest activity and what needs attention (locked accounts, accounts waiting for password setup). Each part
+ * is shown only to holders of the matching key (N-1). No financial figure of any user, aggregated or not, ever
+ * appears here (A1-01).
  */
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request, PermissionService $permissions, LogQueries $logs): View
+    public function __invoke(Request $request): View
     {
         $actor = $request->user();
         $super = $actor->isSuperAdmin();
@@ -25,24 +25,22 @@ class DashboardController extends Controller
         $regular = fn () => DB::table('users')->where('user_type', 'regular');
         $stats = [];
         if (Gate::allows('admin.users.view')) {
-            $stats['regular'] = ['total' => $regular()->count(), 'active' => $regular()->where('status', 'active')->count(), 'inactive' => $regular()->where('status', 'inactive')->count()];
+            $stats['regular'] = ['total' => $regular()->count(), 'month' => $regular()->where('created_at', '>=', now($actor->settings?->timezone ?? config('pmm.default_user_timezone'))->startOfMonth()->utc())->count()];
         }
+        $attention = null;
         if (Gate::allows('admin.users.view_status')) {
-            $stats['locked'] = $regular()->where('locked_until', '>', now('UTC'))->count();
-            $stats['pending'] = $regular()->whereNull('email_verified_at')->count();
-        }
-        if ($super) {
-            $admins = DB::table('users')->where('user_type', 'admin');
-            $stats['admins'] = ['total' => (clone $admins)->count(), 'active' => (clone $admins)->where('status', 'active')->count()];
-            $stats['accounts'] = DB::table('users')->count();
+            $locked = $regular()->where('locked_until', '>', now('UTC'));
+            $stats['locked'] = (clone $locked)->count();
+            $attention = [
+                'locked' => $locked->orderByDesc('locked_until')->limit(5)->get(['reference', 'full_name', 'locked_until']),
+                'pending' => $regular()->whereNull('email_verified_at')->count(),
+            ];
         }
 
-        $logins = null;
         if (Gate::allows('admin.login_history.view')) {
             $base = fn () => DB::table('admin_login_view as v')->leftJoin('users as u', 'u.reference', '=', 'v.user_reference')->when(! $super, fn ($q) => $q->where('u.user_type', 'regular'));
             $stats['signins_today'] = $base()->where('v.event', 'login_success')->where('v.created_at', '>=', $today)->count();
             $stats['failed_today'] = $base()->whereIn('v.event', ['login_failed', 'password_failed', 'two_factor_failed'])->where('v.created_at', '>=', $today)->count();
-            $logins = $base()->select('v.event', 'v.user_reference', 'v.user_full_name', 'v.created_at')->orderByDesc('v.created_at')->limit(6)->get();
         }
 
         $activity = Gate::allows('admin.activity.view')
@@ -50,18 +48,11 @@ class DashboardController extends Controller
                 ->select('v.event', 'v.user_reference', 'v.user_full_name', 'v.created_at', 'v.safe_reference')->orderByDesc('v.created_at')->limit(6)->get()
             : null;
 
-        // Phase 14: the user activity and security summary (event counts only; admin views, A1-14).
-        $summary = $logs->summary($actor, 7, Gate::allows('admin.activity.view'), Gate::allows('admin.login_history.view'));
-
         return view('admin.dashboard', [
-            'summary' => $summary,
-            'actor' => $actor,
             'super' => $super,
             'stats' => $stats,
-            'logins' => $logins,
             'activity' => $activity,
-            'myGrants' => $super ? [] : array_values(array_filter($permissions->keysFor($actor), fn ($k) => str_starts_with($k, 'admin.'))),
-            'timezone' => $actor->settings?->timezone ?? config('pmm.default_user_timezone'),
+            'attention' => $attention,
         ]);
     }
 }

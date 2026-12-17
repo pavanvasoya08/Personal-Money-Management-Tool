@@ -15,7 +15,7 @@
         </li>
         @foreach ($account['links'] ?? [] as $link)
             @if ($loop->first)<li><hr class="dropdown-divider"></li>@endif
-            <li><a class="dropdown-item" href="{{ $link['href'] }}"><i class="{{ $link['icon'] }}" aria-hidden="true"></i>{{ $link['label'] }}</a></li>
+            <li><a class="dropdown-item" href="{{ $link['href'] }}">{{ $link['label'] }}</a></li>
         @endforeach
         @if (! empty($account['logout_url']))
             <li><hr class="dropdown-divider"></li>

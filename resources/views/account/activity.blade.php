@@ -4,9 +4,9 @@
     user acted from (owner only, A1-14). Export with my_activity.export (logged).
 --}}
 <x-layouts.app title="My activity">
-    <x-page-header title="My account" subtitle="Your details and how the app works for you." />
+    <x-page-header title="My account" />
     <x-account.tabs />
-    <x-table label="My activity log" title="My activity log" subtitle="Only you can see this. Kept for 5 years." :empty="$rows->isEmpty()">
+    <x-table label="My activity log" title="My activity log" :empty="$rows->isEmpty()">
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search activity or reference…" :keep="['per_page']">
                 @if ($areas !== [])
@@ -22,7 +22,7 @@
                 </select>
                 <x-table.date-range />
             </x-table.toolbar>
-            @include('workspace.reports._export', ['module' => 'my_activity', 'report' => 'my_activity', 'params' => array_filter(\Illuminate\Support\Arr::only($filters, ['area', 'result', 'from', 'to']))])
+            <div class="pmm-table-subbar">@include('workspace.reports._export', ['module' => 'my_activity', 'report' => 'my_activity', 'params' => array_filter(\Illuminate\Support\Arr::only($filters, ['area', 'result', 'from', 'to']))])</div>
         </x-slot:toolbar>
         <x-slot:head>
             <th scope="col">Activity</th><th scope="col">Area</th><th scope="col">When</th><th scope="col">From</th><th scope="col">Result</th>

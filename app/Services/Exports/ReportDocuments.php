@@ -8,6 +8,7 @@ use App\Models\WhatIfScenario;
 use App\Services\Finance\TransactionFilters;
 use App\Services\Logging\AuditLogger;
 use App\Services\Logging\LogQueries;
+use App\Services\Notes\TagSync;
 use App\Services\Obligations\Clock;
 use App\Services\Reporting\AnnualReview;
 use App\Services\Reporting\Breakdown;
@@ -303,20 +304,30 @@ final class ReportDocuments
         TransactionFilters::apply($user, $query, $filters)->orderByDesc('occurred_at')->orderByDesc('id');
         $rows = [];
         $totals = [];
+        $ids = [];
         foreach ($query->lazy(500) as $t) {
             $line = SmartReport::statementLine($t, $tz);
+            $ids[] = (string) $t->getKey();
             $rows[] = [$line['date'], $line['reference'], $line['description'], $line['type'], $line['category'], $line['holding'], $line['contact'], $line['method'], $line['status'], (string) $t->amount];
             if ($t->status->value === 'completed') {
                 $label = $t->type->label();
                 $totals[$label] = Money::add($totals[$label] ?? '0.00', (string) $t->amount);
             }
         }
+        // MIS-001: tags as one column, looked up in chunks.
+        $tagNames = [];
+        foreach (array_chunk($ids, 500) as $chunk) {
+            $tagNames += TagSync::namesFor((string) $user->getKey(), 'transaction', $chunk);
+        }
+        foreach ($rows as $i => $row) {
+            $rows[$i][] = implode(', ', $tagNames[$ids[$i]] ?? []);
+        }
         $applied = collect($filters)->filter()->keys()->map(fn ($k) => str_replace('_', ' ', $k))->implode(', ');
         ksort($totals);
 
         return (new ExportDocument('Transactions', count($rows).' '.(count($rows) === 1 ? 'transaction' : 'transactions').($applied !== '' ? ' · filtered by '.$applied : ' · all')))
             ->section('Transactions', [['Date', 'text'], ['Reference', 'text'], ['Description', 'text'], ['Type', 'text'], ['Category', 'text'], ['Account or card', 'text'],
-                ['Payee or payer', 'text'], ['Payment method', 'text'], ['Status', 'text'], ['Amount', 'money']], $rows,
+                ['Payee or payer', 'text'], ['Payment method', 'text'], ['Status', 'text'], ['Amount', 'money'], ['Tags', 'text']], $rows,
                 'Dates are in your timezone ('.$tz.'). The same filters as the Transactions list; records in the Recycle Bin are not included.')
             ->section('Totals of completed transactions', [['Type', 'text'], ['Amount', 'money']], array_map(fn ($k, $v) => [$k, $v], array_keys($totals), $totals),
                 'Sums by type only. Transfers move money between your own accounts and cards; they are not income or expense.');

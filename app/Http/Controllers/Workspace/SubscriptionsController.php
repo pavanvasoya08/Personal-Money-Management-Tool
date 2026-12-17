@@ -7,14 +7,12 @@ use App\Http\Controllers\Workspace\Concerns\HandlesFinanceRecords;
 use App\Http\Controllers\Workspace\Concerns\ObligationOptions;
 use App\Models\Subscription;
 use App\Models\SubscriptionCharge;
-use App\Services\Finance\PeriodTotals;
 use App\Services\Obligations\Clock;
 use App\Services\Obligations\SubscriptionLedger;
 use App\Services\Obligations\SubscriptionManager;
 use App\Support\Money;
 use App\Support\MoneyInput;
 use App\Support\Recurrence;
-use App\Support\UserTime;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -26,42 +24,35 @@ class SubscriptionsController extends Controller
 {
     use HandlesFinanceRecords, ObligationOptions;
 
-    public function index(Request $request, PeriodTotals $periods): View
+    public function index(Request $request): View
     {
         $user = $request->user();
         $bin = $this->inBin($request);
         $status = array_key_exists((string) $request->query('status'), SubscriptionManager::STATUSES) ? (string) $request->query('status') : null;
         $list = ($bin ? Subscription::onlyTrashed() : Subscription::query())->ownedBy($user)
-            ->with(['category' => fn ($q) => $q->withTrashed(), 'contact' => fn ($q) => $q->withTrashed()])
+            ->with(['category' => fn ($q) => $q->withTrashed(), 'contact' => fn ($q) => $q->withTrashed(), 'paymentAccount' => fn ($q) => $q->withTrashed(), 'paymentCard' => fn ($q) => $q->withTrashed()])
             ->when($request->filled('q'), fn ($q) => $q->where(fn ($w) => $w->where('name', 'like', $this->like((string) $request->query('q')))->orWhere('reference', 'like', $this->like((string) $request->query('q')))))
             ->when($status, fn ($q, $s) => $q->where('status', $s))
             ->orderByRaw("FIELD(status, 'active', 'paused', 'cancelled')")->orderBy('next_renewal_date')->orderBy('name')
             ->paginate($this->perPage($request))->withQueryString();
 
         $today = Clock::today((string) $user->getKey());
-        $month = $periods->currentMonth($user);
         $all = Subscription::query()->ownedBy($user)->get(['id', 'status', 'amount', 'billing_cycle', 'cycle_days', 'next_renewal_date', 'name', 'reference']);
         $monthly = '0.00';
         foreach ($all->where('status', 'active') as $s) {
             $monthly = Money::add($monthly, SubscriptionLedger::monthlyCost((string) $s->amount, $s->billing_cycle, $s->cycle_days));
         }
-        $open = DB::table('subscription_charges')->where('user_id', $user->getKey())->whereNull('deleted_at')->whereIn('status', SubscriptionLedger::OPEN)
-            ->selectRaw("COUNT(*) AS n, SUM(status = 'overdue' OR (status = 'partially_paid' AND period_start < ?)) AS overdue", [$today])->first();
 
         return view('workspace.subscriptions.index', [
             'subscriptions' => $list, 'bin' => $bin, 'status' => $status,
+            // The figures above the list (design canvas): monthly and yearly cost of active subscriptions
+            // (estimates) and the next renewal.
             'summary' => [
-                'active' => $all->where('status', 'active')->count(), 'paused' => $all->where('status', 'paused')->count(), 'cancelled' => $all->where('status', 'cancelled')->count(),
+                'active' => $all->where('status', 'active')->count(),
                 'monthly' => $monthly, 'yearly' => Money::fromPaise(Money::paise($monthly) * 12),
-                'paid_month' => $this->paidBetween((string) $user->getKey(), $month['from'], $month['to']), 'month_label' => $month['label'],
-                'open' => (int) $open->n, 'overdue' => (int) $open->overdue,
+                'next' => $all->where('status', 'active')->sortBy('next_renewal_date')->first(),
             ],
-            'upcoming' => $all->where('status', 'active')->filter(fn ($s) => $s->next_renewal_date->format('Y-m-d') <= Clock::addDays($today, 30))->sortBy('next_renewal_date')->values(),
             'today' => $today,
-            'recent' => DB::table('obligation_payments as op')->join('transactions as t', 't.id', '=', 'op.transaction_id')
-                ->join('subscription_charges as c', 'c.id', '=', 'op.subscription_charge_id')->join('subscriptions as s', 's.id', '=', 'c.subscription_id')
-                ->where('op.user_id', $user->getKey())->whereNull('op.deleted_at')->whereNull('t.deleted_at')->where('t.status', 'completed')
-                ->orderByDesc('t.occurred_at')->limit(5)->get(['t.reference', 't.occurred_at', 'op.amount_applied', 's.name', 's.reference as subscription']),
         ]);
     }
 
@@ -178,18 +169,6 @@ class SubscriptionsController extends Controller
 
         return $this->attempt(fn () => $subscriptions->forceDelete($request->user(), $subscription),
             fn () => $this->done('workspace.subscriptions.index', ['view' => 'deleted'], 'Deleted permanently', 'Its payments stay in Transactions.'));
-    }
-
-    /** Actual subscription payments (completed, not deleted) in a period of local dates. */
-    private function paidBetween(string $userId, string $from, string $to): string
-    {
-        $tz = Clock::timezone($userId);
-        $start = UserTime::localDayStartUtc($from, $tz)->format('Y-m-d H:i:s');
-        $end = UserTime::localDayStartUtc(Clock::addDays($to, 1), $tz)->format('Y-m-d H:i:s');
-
-        return Money::normalize((string) DB::table('obligation_payments as op')->join('transactions as t', 't.id', '=', 'op.transaction_id')
-            ->where('op.user_id', $userId)->whereNotNull('op.subscription_charge_id')->whereNull('op.deleted_at')->whereNull('t.deleted_at')
-            ->where('t.status', 'completed')->where('t.occurred_at', '>=', $start)->where('t.occurred_at', '<', $end)->sum('op.amount_applied'));
     }
 
     /** @return array<string, mixed> */

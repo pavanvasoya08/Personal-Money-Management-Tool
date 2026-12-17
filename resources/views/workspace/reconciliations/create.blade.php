@@ -1,15 +1,13 @@
 {{-- Start a reconciliation: which account or card, and the statement's date and closing balance. --}}
 <x-layouts.app title="Reconcile a statement">
-    <x-page-header title="Reconcile a statement" :breadcrumbs="[['label' => 'Reconciliation', 'href' => route('workspace.reconciliations.index')], ['label' => 'New']]"
-        subtitle="Enter what the statement shows. Next you tick each entry that appears on it." />
+    <x-page-header title="Reconcile a statement" :breadcrumbs="[['label' => 'Reconciliation', 'href' => route('workspace.reconciliations.index')], ['label' => 'New']]" />
 
     <form method="POST" action="{{ route('workspace.reconciliations.store') }}" novalidate>
         @csrf
         <div class="row g-3">
             <div class="col-lg-8">
                 <x-section title="Statement">
-                    <x-form.select name="holding" label="Account or card" :required="true" placeholder="Choose an account or card" :value="old('holding', $holding)"
-                        help="A debit card spends from its bank account, so reconcile that account.">
+                    <x-form.select name="holding" label="Account or card" :required="true" placeholder="Choose an account or card" :value="old('holding', $holding)">
                         @foreach ($holdingOptions as $group => $options)
                             @if ($options)
                                 <optgroup label="{{ $group }}">
@@ -21,7 +19,7 @@
                         @endforeach
                     </x-form.select>
                     <div class="row g-3">
-                        <x-form.input type="date" name="statement_date" label="Statement date" :required="true" col="col-md-6" help="The last day the statement covers." />
+                        <x-form.input type="date" name="statement_date" label="Statement date" :required="true" col="col-md-6" />
                         <x-form.currency name="statement_closing_balance" label="Closing balance on the statement" :required="true" col="col-md-6"
                             help="For a credit card, the amount owed. Use a minus sign for a negative balance." />
                     </div>

@@ -12,7 +12,7 @@
     $link = fn (string $date) => route('workspace.calendar', ['month' => $cal['month'], 'day' => $date]);
 @endphp
 <x-layouts.app title="Financial calendar">
-    <x-page-header title="Financial calendar" subtitle="Your transactions and the dates to watch: installments, renewals, recurring entries, loans, goals and card due days.">
+    <x-page-header title="Financial calendar">
         <x-slot:actions>
             <div class="d-flex align-items-center gap-2">
                 <x-icon-button :href="route('workspace.calendar', ['month' => $cal['previous']])" icon="icon-chevron-left" label="Previous month" />
@@ -27,15 +27,14 @@
 
     @if ($cal['totals'])
         <div class="row g-3 mb-3">
-            <div class="col-6 col-xl-3"><x-stat-card label="Income in {{ $cal['label'] }}" icon="icon-trending-up" tone="income">{{ Money::format($cal['totals']['income']) }}</x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Expenses" icon="icon-trending-down" tone="expense">{{ Money::format($cal['totals']['expense']) }}<x-slot:foot>Net of refunds</x-slot:foot></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Savings" icon="icon-piggy-bank" tone="info"><x-money :amount="$cal['totals']['net']" /></x-stat-card></div>
-            <div class="col-6 col-xl-3"><x-stat-card label="Pending entries" icon="icon-hourglass" tone="warning">{{ $cal['totals']['pending'] }}<x-slot:foot>Not counted until completed</x-slot:foot></x-stat-card></div>
+            <div class="col-6 col-xl-4"><x-stat-card label="Income in {{ $cal['label'] }}" tone="income">{{ Money::format($cal['totals']['income']) }}</x-stat-card></div>
+            <div class="col-6 col-xl-4"><x-stat-card label="Expenses" tone="expense">{{ Money::format($cal['totals']['expense']) }}</x-stat-card></div>
+            <div class="col-6 col-xl-4"><x-stat-card label="Savings" tone="info"><x-money :amount="$cal['totals']['net']" /></x-stat-card></div>
         </div>
     @endif
 
     <div class="row g-3">
-        <div class="col-xl-8">
+        <div class="col-12">
             <x-section body-class="pmm-card-body p-0 p-md-3">
                 {{-- Month grid (tablet and up) --}}
                 <div class="pmm-cal d-none d-md-block" role="grid" aria-label="{{ $cal['label'] }}">
@@ -101,7 +100,7 @@
             </div>
         </div>
 
-        <div class="col-xl-4">
+        <div class="col-12">
             <x-section :title="Display::calendarDate($day)" :subtitle="$day === $cal['today'] ? 'Today' : (new DateTimeImmutable($day))->format('l')">
                 @if ($selected['totals'])
                     <div class="d-flex flex-wrap gap-3 mb-3 fs-sm">

@@ -20,7 +20,7 @@
                     <input type="hidden" name="kind" value="{{ $category->kind }}">
                 @else
                     <x-form.select name="kind" label="Type" :options="\App\Services\Finance\CategoryManager::KINDS" :value="$selectedKind" :placeholder="null" :required="true" col="col-md-6" />
-                    <x-form.select name="parent_id" label="Parent category" :value="old('parent_id', $parentId)" placeholder="None — a main category" col="col-md-6" help="Subcategories go one level deep and share the parent's type.">
+                    <x-form.select name="parent_id" label="Parent category" :value="old('parent_id', $parentId)" placeholder="None — a main category" col="col-md-6">
                         @foreach (\App\Services\Finance\CategoryManager::KINDS as $value => $label)
                             @if (! empty($parents[$value]))
                                 <optgroup label="{{ $label }}">
@@ -31,8 +31,8 @@
                     </x-form.select>
                 @endif
                 <x-form.select name="color_token" label="Colour" :options="\App\Services\Finance\CategoryManager::COLORS" :value="$category?->color_token" placeholder="Default" col="col-md-3" />
-                <x-form.input name="icon" label="Icon" :value="$category?->icon" placeholder="icon-shopping-cart" maxlength="43" col="col-md-3" help="A Lucide icon name from lucide.dev/icons with icon- in front, for example icon-shopping-cart." />
-                <x-form.input type="number" name="sort_order" label="Order" :value="$category?->sort_order ?? 0" min="0" max="9999" col="col-md-3" help="Lower numbers are listed first." />
+                <x-form.input name="icon" label="Icon" :value="$category?->icon" placeholder="icon-shopping-cart" maxlength="43" col="col-md-3" />
+                <x-form.input type="number" name="sort_order" label="Order" :value="$category?->sort_order ?? 0" min="0" max="9999" col="col-md-3" />
             </div>
         </x-section>
         <x-form.actions>

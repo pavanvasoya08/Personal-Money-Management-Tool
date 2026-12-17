@@ -10,11 +10,12 @@
     $tone = fn (string $change, bool $lowerIsBetter) => Money::compare($change, '0') === 0 ? 'text-muted' : ((Money::isNegative($change) xor $lowerIsBetter) ? 'text-expense' : 'text-income');
 @endphp
 <x-layouts.app title="Month-to-month comparison">
-    <x-page-header title="Month-to-month comparison" subtitle="How one month compares with another: income, expenses, savings, categories and activity.">
+    <x-page-header title="Month-to-month comparison">
         <x-slot:actions>
             @include('workspace.reports._export', ['module' => 'month_comparison', 'report' => 'month_comparison', 'params' => $params])
         </x-slot:actions>
     </x-page-header>
+    @include('workspace.reports._hub')
 
     <x-section class="mb-3">
         <form method="GET" action="{{ route('workspace.month-comparison') }}" class="d-flex flex-wrap align-items-end gap-2">
@@ -32,7 +33,7 @@
     <div class="row g-3 mb-3">
         @foreach ($c['totals'] as $key => $row)
             <div class="col-md-4">
-                <x-stat-card :label="$row['name'].' · '.$m->label" :icon="['income' => 'icon-trending-up', 'expense' => 'icon-trending-down', 'savings' => 'icon-piggy-bank'][$key]" :tone="['income' => 'income', 'expense' => 'expense', 'savings' => 'info'][$key]">
+                <x-stat-card :label="$row['name'].' · '.$m->label" :tone="['income' => 'income', 'expense' => 'expense', 'savings' => 'info'][$key]">
                     <x-money :amount="$row['current']" />
                     <x-slot:foot>
                         <span class="{{ $tone($row['change'], $key === 'expense') }} fw-semibold">{{ Money::format($row['change'], true) }} ({{ $row['percent'] === null ? 'new' : ($row['percent'] > 0 ? '+' : '').$row['percent'].'%' }})</span>
@@ -44,7 +45,7 @@
     </div>
 
     @foreach (['expense' => ['Expenses by category', true], 'income' => ['Income by category', false]] as $kind => [$title, $lowerIsBetter])
-        <x-section :title="$title" :subtitle="$kind === 'expense' ? 'Net of refunds. Every category used in either month is listed.' : 'Every category used in either month is listed.'" class="mb-3">
+        <x-section :title="$title" :subtitle="$kind === 'expense' ? 'Net of refunds.' : null" class="mb-3">
             @if ($c[$kind] === [])
                 <p class="text-muted mb-0">Nothing in either month.</p>
             @else
@@ -68,7 +69,7 @@
         </x-section>
     @endforeach
 
-    <x-section title="Financial activity" subtitle="Number of entries recorded in each month.">
+    <x-section title="Financial activity">
         <div class="table-responsive">
             <table class="table table-sm mb-0">
                 <thead><tr><th scope="col">Entries</th><th scope="col" class="text-end">{{ $m->label }}</th><th scope="col" class="text-end">{{ $w->label }}</th><th scope="col" class="text-end">Change</th></tr></thead>

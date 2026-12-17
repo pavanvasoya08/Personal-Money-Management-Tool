@@ -1,0 +1,66 @@
+# TECH-004 (owner-approved product review): run the checks on every pull request and push to development.
+# The MariaDB service is a throwaway CI container; its password below is for that container only, never a real
+# credential. tests/bootstrap.php creates and drops its own pmm_autotest_* database inside it. No secrets used,
+# nothing deployed.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [development]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    services:
+      mariadb:
+        image: mariadb:10.11
+        env:
+          MARIADB_ROOT_PASSWORD: ci-only
+        ports: ['3306:3306']
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          extensions: pdo_mysql, mbstring, intl, gd, zip, bcmath
+          coverage: none
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: |
+          composer install --no-interaction --prefer-dist --no-progress
+          npm ci
+
+      - name: Prepare the environment
+        run: |
+          cp .env.example .env
+          sed -i 's/^DB_USERNAME=.*/DB_USERNAME=root/; s/^DB_PASSWORD=.*/DB_PASSWORD=ci-only/' .env
+          php artisan key:generate --no-interaction
+
+      - name: Code style and lint
+        run: |
+          vendor/bin/pint --test
+          npm run lint
+
+      - name: Build assets
+        run: npm run build
+
+      - name: Tests
+        run: php artisan test
+
+      - name: Dependency audit
+        run: |
+          composer audit
+          npm audit --audit-level=high

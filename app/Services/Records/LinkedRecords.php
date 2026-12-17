@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Storage;
  *
  * - links from notes to it, and the files attached to it (the files leave the disk once the deletion commits)
  * - the reminders made for it or for its installments, charges or occurrences, with their dashboard notifications
- * - for a note: its tags; for a reminder: its dashboard notifications; for an attachment: its file
+ * - for a note or a transaction: its tags; for a reminder: its dashboard notifications; for an attachment: its file
  *
  * Soft deletion changes none of this: a record in the Recycle Bin keeps its notes and files.
  */
@@ -40,8 +40,8 @@ final class LinkedRecords
         }
         $this->deleteFilesAfterCommit($files);
 
-        if ($type === 'note') {
-            DB::table('taggables')->where('user_id', $userId)->where('taggable_type', 'note')->where('taggable_id', $id)->delete();
+        if ($type === 'note' || $type === 'transaction') {
+            DB::table('taggables')->where('user_id', $userId)->where('taggable_type', $type)->where('taggable_id', $id)->delete();
         }
         if ($type === 'reminders') {
             $this->forgetReminders($userId, [$id]);

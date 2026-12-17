@@ -3,8 +3,8 @@
 namespace App\Services\Finance;
 
 use App\Models\User;
+use App\Services\Obligations\Clock;
 use App\Support\UserTime;
-use Illuminate\Support\Facades\DB;
 
 /** Small shared helpers for the Phase 6 master-record managers. */
 trait Masters
@@ -26,7 +26,7 @@ trait Masters
     {
         $id = $user instanceof User ? (string) $user->getKey() : $user;
 
-        return (string) (DB::table('user_settings')->where('user_id', $id)->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $id);
     }
 
     /** UTC start of the owner's local calendar day. */

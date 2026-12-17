@@ -13,7 +13,7 @@
         <x-alert tone="warning">Add the bank first: <a href="{{ route('workspace.banks.create') }}">add a bank</a>, then come back to add the account.</x-alert>
     @endif
 
-    <form method="POST" action="{{ $editing ? route('workspace.accounts.update', $account->reference) : route('workspace.accounts.store') }}" novalidate>
+    <form method="POST" action="{{ $editing ? route('workspace.accounts.update', $account->reference) : route('workspace.accounts.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @else <input type="hidden" name="account_type" value="{{ $type }}"> @endif
         <x-section title="Account details" class="mb-3">
@@ -22,11 +22,11 @@
                 @if ($bank)
                     <x-form.select name="bank_institution_id" label="Bank" :options="$banks" :value="$account?->bank_institution_id" :required="true" col="col-md-6" />
                     <x-form.select name="bank_account_subtype" label="Account type" :options="\App\Services\Finance\AccountManager::SUBTYPES" :value="$account?->bank_account_subtype ?? 'savings'" :placeholder="null" :required="true" col="col-md-6" />
-                    <x-form.input name="account_number_last4" label="Last 4 digits of the account number" :value="$account?->account_number_last4" inputmode="numeric" maxlength="4" autocomplete="off" col="col-md-6" help="Optional, to recognise the account. Never enter the full number." />
+                    <x-form.input name="account_number_last4" label="Last 4 digits of the account number" :value="$account?->account_number_last4" inputmode="numeric" maxlength="4" autocomplete="off" col="col-md-6" help="Never enter the full number." />
                 @endif
             </div>
         </x-section>
-        <x-section title="Opening balance" subtitle="The balance on the start date. Transactions before this date cannot be recorded for this account." class="mb-3">
+        <x-section title="Opening balance" subtitle="Transactions before this date cannot be recorded for this account." class="mb-3">
             <div class="row g-3">
                 <x-form.currency name="opening_balance" label="Opening balance" :value="$account ? (string) $account->opening_balance : '0.00'" :required="true" col="col-md-6" help="Use a minus sign for an overdrawn account." />
                 <x-form.input type="date" name="opening_balance_date" label="On date" :value="$account?->opening_balance_date?->format('Y-m-d') ?? \App\View\Display::today()" :required="true" col="col-md-6" />
@@ -34,8 +34,7 @@
         </x-section>
         <x-section title="Options" class="mb-3">
             @if ($editing)
-                <x-form.select name="status" label="Status" :options="\App\Services\Finance\AccountManager::STATUSES" :value="$account->status" :placeholder="null" col="col-md-6"
-                    help="A closed account keeps its history and balance but cannot be used for new entries." />
+                <x-form.select name="status" label="Status" :options="\App\Services\Finance\AccountManager::STATUSES" :value="$account->status" :placeholder="null" col="col-md-6" />
             @endif
             <input type="hidden" name="include_in_net_worth" value="0">
             <x-form.check type="switch" name="include_in_net_worth" label="Include in net worth" :checked="$account ? $account->include_in_net_worth : true" />

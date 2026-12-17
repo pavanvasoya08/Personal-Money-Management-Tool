@@ -4,7 +4,7 @@
 --}}
 @php $types = \App\Services\Obligations\RecurringManager::TYPES; @endphp
 <x-layouts.app title="Recurring transactions">
-    <x-page-header title="Recurring transactions" subtitle="Salary, rent, bills and other repeating entries. On each due date they wait for you; nothing is recorded until you confirm.">
+    <x-page-header title="Recurring transactions" subtitle="Nothing is recorded until you confirm.">
         @can('recurring.create')
             <x-slot:actions>
                 <x-button :href="route('workspace.recurring.create', ['type' => 'income'])" variant="default" icon="icon-arrow-down-left">Recurring income</x-button>
@@ -16,7 +16,7 @@
     @unless ($bin)
         <div class="row g-3 mb-3">
             <div class="col-lg-6">
-                <x-section title="Waiting for you" :subtitle="$pending->isEmpty() ? null : 'Confirm what actually happened, or skip it.'">
+                <x-section title="Waiting for you">
                     @forelse ($pending as $o)
                         <div class="d-flex justify-content-between align-items-center gap-2 py-1 flex-wrap">
                             <div class="min-w-0">

@@ -14,11 +14,11 @@
                 <x-form.input name="title" label="Remind me about" :value="$reminder?->title" :required="true" maxlength="200" placeholder="For example Pay the property tax" />
                 <div class="row g-3">
                     <x-form.input type="date" name="due_date" label="Due date" :value="$reminder?->due_date?->format('Y-m-d') ?? $today" :required="true" col="col-md-6" />
-                    <x-form.currency name="amount_due" label="Amount" :value="$reminder?->amount_due" col="col-md-6" help="Optional. It is shown in the reminder; nothing is paid or recorded." />
+                    <x-form.currency name="amount_due" label="Amount" :value="$reminder?->amount_due" col="col-md-6" help="Nothing is paid or recorded." />
                 </div>
             </x-section>
         @endif
-        <x-section title="Timing" subtitle="Leave empty to use your usual timing ({{ $timing['lead'] }} days before, every {{ $timing['repeat'] }} days while overdue)." class="mb-3">
+        <x-section title="Timing" class="mb-3">
             <div class="row g-3">
                 <x-form.input type="number" name="lead_days" label="Remind me before the due date (days)" :value="$reminder?->lead_days" min="0" max="60" col="col-md-6" />
                 <x-form.input type="number" name="overdue_repeat_days" label="Repeat while overdue every (days)" :value="$reminder?->overdue_repeat_days" min="1" max="60" col="col-md-6" />

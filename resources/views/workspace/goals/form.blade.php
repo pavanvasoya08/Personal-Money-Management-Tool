@@ -7,7 +7,7 @@
 <x-layouts.app :title="$title">
     <x-page-header :title="$title" :breadcrumbs="array_filter([['label' => 'Financial goals', 'href' => route('workspace.goals.index')], $editing ? ['label' => $goal->reference, 'href' => $cancel] : null, ['label' => $editing ? 'Edit' : 'New']])" />
 
-    <form method="POST" action="{{ $editing ? route('workspace.goals.update', $goal->reference) : route('workspace.goals.store') }}" novalidate>
+    <form method="POST" action="{{ $editing ? route('workspace.goals.update', $goal->reference) : route('workspace.goals.store') }}" novalidate data-warn-unsaved>
         @csrf
         @if ($editing) @method('PUT') @endif
         <div class="row g-3">
@@ -16,10 +16,9 @@
                     <x-form.input name="name" label="Name" :value="$goal?->name" :required="true" maxlength="150" placeholder="For example: Emergency fund" />
                     <div class="row g-3">
                         <x-form.currency name="target_amount" label="Target amount" :value="$goal ? (string) $goal->target_amount : null" :required="true" col="col-md-6" />
-                        <x-form.input type="date" name="target_date" label="Target date" :value="$goal?->target_date?->format('Y-m-d')" col="col-md-6" help="Optional. With a date, the goal shows what is needed each month." />
+                        <x-form.input type="date" name="target_date" label="Target date" :value="$goal?->target_date?->format('Y-m-d')" col="col-md-6" />
                     </div>
-                    <x-form.select name="linked_account_id" label="Account where the money is kept" :options="$accounts" :value="$goal?->linked_account_id" placeholder="None"
-                        help="Optional. When you add money you can also record the transfer into this account." />
+                    <x-form.select name="linked_account_id" label="Account where the money is kept" :options="$accounts" :value="$goal?->linked_account_id" placeholder="None" />
                     <x-form.textarea name="notes" label="Notes" :value="$goal?->notes" rows="3" />
                 </x-section>
             </div>

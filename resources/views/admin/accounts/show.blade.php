@@ -91,17 +91,22 @@
             @endif
 
             @if ($user->isAdmin())
-                <x-section title="Administrative permissions" subtitle="Granted by the Super Admin" class="mt-3">
+                <x-section title="Administrative permissions" class="mt-3">
+                    <div class="fs-sm text-muted mb-1">Through the Admin role</div>
+                    @foreach ($roleGrants as $key)
+                        <span class="pmm-badge badge-neutral mono me-1 mb-1">{{ $key }}</span>
+                    @endforeach
+                    <div class="fs-sm text-muted mb-1 mt-2">Granted to this Admin</div>
                     @forelse ($grants as $key)
                         <span class="pmm-badge badge-primary mono me-1 mb-1">{{ $key }}</span>
                     @empty
-                        <p class="text-muted mb-0">No administrative permissions.</p>
+                        <p class="text-muted mb-0">Nothing else yet.</p>
                     @endforelse
                 </x-section>
             @endif
 
             @if ($logins !== null)
-                <x-section title="Sign-in history" subtitle="Event and time only" class="mt-3" body-class="px-3 py-1">
+                <x-section title="Sign-in history" class="mt-3" body-class="px-3 py-1">
                     <ul class="pmm-timeline my-2">
                         @forelse ($logins as $row)
                             @php $ok = in_array($row->event, ['login_success', 'logout', 'password_changed', 'password_reset'], true); @endphp
@@ -116,7 +121,7 @@
             @endif
 
             @if ($activity !== null)
-                <x-section title="Activity" subtitle="Event names and safe references only" class="mt-3" body-class="px-3 py-1">
+                <x-section title="Activity" class="mt-3" body-class="px-3 py-1">
                     <ul class="pmm-timeline my-2">
                         @forelse ($activity as $row)
                             <li><span class="pmm-timeline-dot tone-primary" aria-hidden="true"><i class="icon-activity"></i></span>
@@ -146,7 +151,7 @@
                 <form method="POST" action="{{ route('admin.accounts.reset-two-factor', $user->reference) }}" id="twofactor-form" novalidate>
                     @csrf
                     <p class="text-muted">{{ $user->full_name }} will be signed out of every device, emailed, and asked to set up the email code again at their next sign-in. This is recorded in the audit log.</p>
-                    <x-form.input name="password" type="password" label="Your password" :required="true" autocomplete="current-password" id="twofactor-password" help="Re-enter your own password to confirm (D-06)." />
+                    <x-form.input name="password" type="password" label="Your password" :required="true" autocomplete="current-password" id="twofactor-password" />
                 </form>
                 <x-slot:footer>
                     <x-button variant="default" data-bs-dismiss="modal">Cancel</x-button>

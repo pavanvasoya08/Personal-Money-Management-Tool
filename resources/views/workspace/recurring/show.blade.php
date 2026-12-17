@@ -27,10 +27,10 @@
     </x-page-header>
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Usual amount" icon="icon-repeat" tone="primary"><x-money :amount="(string) $r->amount" :type="$r->txn_type" /><x-slot:foot>Expected; confirmed amounts can differ</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Next date" icon="icon-calendar" tone="info">{{ $r->next_due_date ? \App\View\Display::calendarDate($r->next_due_date->format('Y-m-d')) : '—' }}<x-slot:foot><x-status-badge :status="$r->status" /></x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="$r->txn_type === 'transfer' ? 'From → to' : 'Account or card'" icon="icon-wallet" tone="primary">{{ $labels['from'] }}{{ $labels['to'] ? ' → '.$labels['to'] : '' }}</x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Category" icon="icon-tag" tone="primary">{{ $labels['category'] ?? '—' }}<x-slot:foot>{{ $labels['contact'] ?? '' }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Usual amount" tone="primary"><x-money :amount="(string) $r->amount" :type="$r->txn_type" /><x-slot:foot>Expected; confirmed amounts can differ</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Next date" tone="info">{{ $r->next_due_date ? \App\View\Display::calendarDate($r->next_due_date->format('Y-m-d')) : '—' }}<x-slot:foot><x-status-badge :status="$r->status" /></x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card :label="$r->txn_type === 'transfer' ? 'From → to' : 'Account or card'" tone="primary">{{ $labels['from'] }}{{ $labels['to'] ? ' → '.$labels['to'] : '' }}</x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Category" tone="primary">{{ $labels['category'] ?? '—' }}<x-slot:foot>{{ $labels['contact'] ?? '' }}</x-slot:foot></x-stat-card></div>
     </div>
 
     <div class="row g-3">

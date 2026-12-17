@@ -9,6 +9,7 @@ use App\Models\Contact;
 use App\Models\PaymentMethod;
 use App\Models\Transaction;
 use App\Models\User;
+use App\Services\Notes\TagSync;
 use App\Services\Obligations\ObligationLinks;
 use App\Services\Obligations\ObligationSync;
 use App\Services\Planning\BudgetAlerts;
@@ -57,6 +58,7 @@ final class TransactionManager
         private readonly BalanceService $balances,
         private readonly CorrectionHistory $corrections,
         private readonly DuplicateDetector $duplicates,
+        private readonly TagSync $tags,
     ) {}
 
     /**
@@ -84,6 +86,10 @@ final class TransactionManager
             $transaction->created_by = $owner->getKey();
             $transaction->save();
             $this->writeSplits($owner, $transaction, $splits);
+            // MIS-001: custom tags (labels only; they never affect balances or totals).
+            if (array_key_exists('tags', $data)) {
+                $this->tags->sync($owner, 'transaction', (string) $transaction->getKey(), TagSync::parse($data['tags']));
+            }
 
             $this->balances->recalculate(...$this->holdings($attributes));
             $this->history->record($owner, 'transactions.created', 'transactions', ucfirst($attributes['type']).' recorded', $transaction);
@@ -167,6 +173,18 @@ final class TransactionManager
             $locked->save();
             $this->writeSplits($actor, $locked, $splits);
             $after = $this->corrections->snapshot($locked->getKey());
+            if (array_key_exists('tags', $data)) {
+                $id = (string) $locked->getKey();
+                $userId = (string) $actor->getKey();
+                $oldTags = array_map('mb_strtolower', TagSync::namesFor($userId, 'transaction', [$id])[$id] ?? []);
+                $this->tags->sync($actor, 'transaction', $id, TagSync::parse($data['tags']));
+                $newTags = array_map('mb_strtolower', TagSync::namesFor($userId, 'transaction', [$id])[$id] ?? []);
+                sort($oldTags);
+                sort($newTags);
+                if ($oldTags !== $newTags) {
+                    $changed[] = 'tags';
+                }
+            }
 
             $this->balances->recalculate([...$oldAccounts, ...$newAccounts], [...$oldCards, ...$newCards]);
             if (array_intersect(['category', 'splits'], $this->corrections->updated($actor, $locked, $before, $after)) !== []) {

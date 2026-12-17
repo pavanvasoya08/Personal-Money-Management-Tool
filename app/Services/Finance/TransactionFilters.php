@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\DB;
  */
 final class TransactionFilters
 {
-    public const KEYS = ['q', 'type', 'status', 'holding', 'category', 'contact', 'method', 'from', 'to', 'min', 'max'];
+    public const KEYS = ['q', 'type', 'status', 'holding', 'category', 'tag', 'contact', 'method', 'from', 'to', 'min', 'max'];
 
     /** @param  array<string, mixed>  $input @return array<string, ?string> */
     public static function normalise(array $input): array
@@ -33,6 +33,8 @@ final class TransactionFilters
             'status' => array_key_exists((string) ($input['status'] ?? ''), TransactionTypeRules::STATUSES) ? $input['status'] : null,
             'holding' => is_string($input['holding'] ?? null) && preg_match('/^(account|card):[0-9A-Za-z]{26}$/', $input['holding']) === 1 ? $input['holding'] : null,
             'category' => $id('category'),
+            // MIS-001: a tag by its name (case ignored), as tags are shown and typed by name.
+            'tag' => is_string($input['tag'] ?? null) && trim($input['tag']) !== '' ? mb_substr(trim(preg_replace('/\s+/u', ' ', $input['tag']) ?? ''), 0, 60) : null,
             'contact' => $id('contact'),
             'method' => $id('method'),
             'from' => $date('from'),
@@ -64,6 +66,9 @@ final class TransactionFilters
                 $q->where(fn ($w) => $w->whereIn('category_id', $ids)
                     ->orWhereIn('id', DB::table('transaction_splits')->where('user_id', $user->getKey())->whereIn('category_id', $ids)->select('transaction_id')));
             })
+            ->when($filters['tag'] ?? null, fn ($q, $tag) => $q->whereIn('id', DB::table('taggables as tg')->join('tags', 'tags.id', '=', 'tg.tag_id')
+                ->where('tg.user_id', $user->getKey())->where('tags.user_id', $user->getKey())->where('tg.taggable_type', 'transaction')
+                ->whereNull('tags.deleted_at')->whereRaw('LOWER(tags.name) = ?', [mb_strtolower($tag)])->select('tg.taggable_id')))
             ->when($filters['contact'] ?? null, fn ($q, $contact) => $q->where('contact_id', $contact))
             ->when($filters['method'] ?? null, fn ($q, $method) => $q->where('payment_method_id', $method))
             ->when($filters['from'] ?? null, fn ($q, $from) => $q->where('occurred_at', '>=', UserTime::localDayStartUtc($from, $tz)->format('Y-m-d H:i:s')))

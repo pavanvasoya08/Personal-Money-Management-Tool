@@ -1,6 +1,6 @@
 {{-- All-users login history (A1-14, I-5): event, user and timestamp only. Never an IP, device or attempted email. --}}
 <x-layouts.app title="Login history" workspace="admin">
-    <x-table label="Login history" :page="true" title="Login history" subtitle="Sign-ins, sign-outs, failed attempts and lockouts for the accounts you can see. Kept for 2 years." :empty="$rows->isEmpty()">
+    <x-table label="Login history" :page="true" title="Login history" :empty="$rows->isEmpty()">
         <x-slot:toolbar>
             <x-table.toolbar placeholder="Search by account name, reference or event…">
                 <select name="event" class="form-select w-auto" aria-label="Event" data-auto-submit>

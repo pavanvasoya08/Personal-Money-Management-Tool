@@ -4,14 +4,17 @@ namespace App\Services\Authorization;
 
 use App\Enums\PermissionScope;
 use App\Models\User;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
 
 /**
  * Module-level permissions from the approved catalogue (Roles & Permissions Matrix Final v1.0).
  *
  * - own-scope keys come from the user's role and act only on the holder's own workspace;
- * - admin-scope keys: the Super Admin holds them through the super-admin role; an Admin holds only the
- *   keys the Super Admin granted (admin_permission_grants, N-1); a Regular User holds none;
+ * - admin-scope keys: the Super Admin holds them through the super-admin role; an Admin holds the five
+ *   view keys that come with every Admin role (owner decision, 17 Dec 2026: the N-8 defaults, held through
+ *   role_permissions of the system Admin role or a custom role for Admins) plus the keys the Super Admin granted to that Admin
+ *   (admin_permission_grants, N-1); a Regular User holds none;
  * - self-service modules are always on for every active account (custom roles cannot remove them).
  *
  * No key grants access to another user's records: record-level ownership is checked separately by the
@@ -94,11 +97,31 @@ class PermissionService
                 ->where('admin_permission_grants.user_id', $user->getKey())
                 ->where('permissions.scope', PermissionScope::Admin->value)
                 ->where('permissions.admin_grantable', true)
-                ->pluck('permissions.key'),
+                ->pluck('permissions.key')
+                ->merge($this->adminRoleKeys($user)),
             default => collect(),
         };
 
         return array_fill_keys([...$own->all(), ...$alwaysOn->all(), ...$admin->all()], true);
+    }
+
+    /**
+     * The administrative keys that come with an Admin role (the system Admin role or a custom role for Admins):
+     * only the role-level view keys (admin_default) held in role_permissions. A User role never holds admin keys.
+     *
+     * @return Collection<int, string>
+     */
+    private function adminRoleKeys(User $user): Collection
+    {
+        return DB::table('role_permissions')
+            ->join('permissions', 'permissions.id', '=', 'role_permissions.permission_id')
+            ->join('roles', 'roles.id', '=', 'role_permissions.role_id')
+            ->where('roles.user_type', 'admin')
+            ->where('role_permissions.role_id', $user->role_id)
+            ->where('permissions.scope', PermissionScope::Admin->value)
+            ->where('permissions.admin_default', true)
+            ->where('permissions.admin_grantable', true)
+            ->pluck('permissions.key');
     }
 
     /** @return array<string, string> */

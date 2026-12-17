@@ -1,155 +1,160 @@
 /*
- * Reference look (the owner's admin screenshots, "Ecme" style): roomy white sidebar with large nav items,
- * light-grey page, white 16px-radius cards with a thin border and no shadow, grey filled 48px inputs,
- * 12px-radius buttons, list pages whose title and actions sit inside the table card, tall table rows.
- * Loaded after components.css; colours still come only from tokens.css.
+ * The owner-approved design canvas ("Money Manager UI directions"): desktop look A (calm, light page, white
+ * 20px-radius cards with a thin border and no shadow, blue accent) and phone look C (banking-app style with a
+ * tab bar). Loaded after components.css; colours come only from tokens.css. This file replaces the earlier
+ * reference look and its overrides: one set of sizes for the whole app.
  */
 
 /* ---------- Sidebar ---------- */
-.pmm-sidebar { border-right-color: var(--pmm-border); }
-.pmm-brand { height: 72px; padding: 0 1.5rem; font-size: 1.375rem; color: var(--pmm-text); letter-spacing: -.01em; }
-.pmm-brand-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 1.15rem; }
-.pmm-workspace-switch { margin: .25rem 1rem .75rem; }
-.pmm-nav { padding: .25rem 1rem 1.5rem; }
-.pmm-nav-section { font-size: .875rem; font-weight: var(--pmm-fw-medium); letter-spacing: .02em; color: var(--pmm-text-muted); padding: 1.25rem .75rem .625rem; }
-.pmm-nav-link {
-  min-height: 48px; padding: .625rem .75rem; margin: 2px 0; gap: .875rem;
-  border-radius: var(--pmm-radius); font-size: .9375rem; font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary);
-}
-.pmm-nav-link i { font-size: 1.25rem; width: 22px; color: inherit; }
+.pmm-sidebar { border-right-color: var(--pmm-border); padding: 1.125rem .75rem; }
+.pmm-brand { height: auto; padding: .25rem .5rem .875rem; gap: .625rem; font-size: 1.0625rem; letter-spacing: -.01em; }
+a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
+.pmm-brand-mark { width: 34px; height: 34px; border-radius: 10px; font-size: 1rem; font-weight: var(--pmm-fw-bold); }
+.pmm-workspace-switch { margin: 0 .25rem .375rem; }
+.pmm-workspace-switch .btn { min-height: 38px; border-radius: 12px; font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text); }
+.pmm-nav { padding: 0 0 1rem; }
+.pmm-nav-section { font-size: 11px; font-weight: var(--pmm-fw-semibold); letter-spacing: .08em; text-transform: uppercase; color: var(--pmm-text-muted); padding: .875rem .75rem .375rem; }
+.pmm-nav-link { min-height: 36px; padding: .5rem .75rem; margin: 1px 0; border-radius: 10px; font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-secondary); }
 .pmm-nav-link:hover { background: var(--pmm-hover-bg); color: var(--pmm-text); }
-.pmm-nav-link.active, .pmm-nav-link.active i { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
-.pmm-nav-link.active i { background: transparent; }
+.pmm-nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); font-weight: var(--pmm-fw-semibold); }
+.pmm-nav-link { gap: .625rem; }
+.pmm-nav-link > i { font-size: 1.0625rem; width: 20px; text-align: center; color: #64748b; flex-shrink: 0; }
+.pmm-nav-link:hover > i { color: var(--pmm-text); }
+.pmm-nav-link.active > i { color: var(--pmm-active-text); }
 
-/* ---------- Header ---------- */
-.pmm-header { padding: 0 var(--pmm-page-pad-x); gap: .25rem; }
-.pmm-header .btn-plain.btn-icon { width: 44px; min-height: 44px; border-radius: 50%; }
-.pmm-header .btn-plain.btn-icon i { font-size: 1.375rem; }
-.pmm-header .pmm-avatar { width: 40px; height: 40px; font-size: .875rem; }
+/* ---------- Top bar ---------- */
+.pmm-header { border-bottom: 0; gap: .625rem; padding: 0 var(--pmm-page-pad-x); }
+.pmm-header .pmm-search-trigger { max-width: 340px; }
+.pmm-header .pmm-search-trigger .form-control { min-height: 42px; background: var(--pmm-surface); border-color: #e2e6ed; font-size: var(--pmm-fs-xs); }
+.pmm-header .btn-plain.btn-icon { width: 40px; min-height: 40px; border-radius: 50%; }
+.pmm-header .btn-plain.btn-icon i { font-size: 1.125rem; }
+.pmm-header .pmm-avatar { width: 36px; height: 36px; font-size: 12px; font-weight: var(--pmm-fw-bold); }
 
 /* ---------- Page ---------- */
-.pmm-content { padding-top: var(--pmm-page-pad-y); padding-bottom: var(--pmm-page-pad-y); }
-.pmm-page-header { margin-bottom: 1.5rem; align-items: center; }
-.pmm-page-title { font-size: var(--pmm-fs-xl); font-weight: var(--pmm-fw-bold); letter-spacing: -.01em; }
-.pmm-page-subtitle { font-size: var(--pmm-fs-base); margin-top: .375rem; }
-.breadcrumb { font-size: var(--pmm-fs-sm); }
-.pmm-footer { padding: 1.5rem var(--pmm-page-pad-x); font-size: var(--pmm-fs-base); }
+.pmm-content { padding-top: .375rem; padding-bottom: 2rem; }
+.pmm-page-header { align-items: flex-end; margin-bottom: 1.125rem; gap: .75rem; }
+.pmm-page-title { font-size: var(--pmm-fs-xl); font-weight: var(--pmm-fw-bold); letter-spacing: -.015em; }
+.pmm-page-subtitle { font-size: var(--pmm-fs-sm); margin-top: .25rem; }
+.breadcrumb { font-size: var(--pmm-fs-xs); margin-bottom: .125rem; }
 
 /* ---------- Cards ---------- */
 .pmm-card { border-radius: var(--pmm-radius-lg); box-shadow: none; }
-.pmm-card-header { padding: 1.25rem 1.25rem; border-bottom: 0; }
-.pmm-card-title { font-size: 1.25rem; font-weight: var(--pmm-fw-bold); letter-spacing: -.01em; }
-.pmm-card-subtitle { font-size: var(--pmm-fs-sm); margin-top: .25rem; }
-.pmm-card-body { padding: 1.25rem; }
-.pmm-card-footer { padding: 1rem 1.25rem; }
-.pmm-kpi { padding: 1.25rem; gap: .5rem; }
-.pmm-kpi-label { font-size: var(--pmm-fs-base); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-secondary); }
-.pmm-kpi-value { font-size: 1.625rem; }
-.pmm-kpi-icon { width: 48px; height: 48px; border-radius: 50%; font-size: 1.35rem; }
+.pmm-card-header { padding: 1.125rem 1.25rem .5rem; border-bottom: 0; align-items: baseline; }
+.pmm-card-title { font-size: var(--pmm-fs-md); font-weight: var(--pmm-fw-semibold); }
+.pmm-card-subtitle { font-size: var(--pmm-fs-xs); margin-top: .125rem; }
+.pmm-card-body { padding: .5rem 1.25rem 1.125rem; }
+.pmm-card-header + .pmm-card-body { padding-top: 0; }
+.pmm-card-footer { padding: .875rem 1.25rem; }
+.pmm-kpi { padding: 1.125rem 1.25rem; gap: .375rem; }
+.pmm-kpi-label { font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-muted); }
+.pmm-kpi-value { font-size: var(--pmm-fs-metric); letter-spacing: -.015em; }
+.pmm-kpi-foot { font-size: 12px; }
+.pmm-kpi.is-income .pmm-kpi-value, .pmm-kpi.is-income .pmm-kpi-value .pmm-amount { color: var(--pmm-income); }
+.pmm-kpi.is-expense .pmm-kpi-value, .pmm-kpi.is-expense .pmm-kpi-value .pmm-amount { color: var(--pmm-expense); }
+.pmm-kpi.is-warning .pmm-kpi-value, .pmm-kpi.is-warning .pmm-kpi-value .pmm-amount { color: var(--pmm-warning-text); }
+.pmm-kpi-icon { width: 36px; height: 36px; border-radius: 10px; font-size: 1rem; }
 
 /* ---------- Buttons ---------- */
-.btn { --bs-btn-font-size: var(--pmm-fs-base); --bs-btn-padding-x: 1.125rem; --bs-btn-border-radius: var(--pmm-radius); gap: .5rem; }
-.btn-sm { --bs-btn-font-size: var(--pmm-fs-sm); --bs-btn-padding-x: .875rem; --bs-btn-border-radius: 10px; }
-.btn-default, .btn-outline-secondary { --bs-btn-border-color: var(--pmm-border); --bs-btn-hover-border-color: var(--pmm-border-strong); --bs-btn-color: var(--pmm-text); }
-.btn i { font-size: 1.125rem; }
-.btn-sm i { font-size: 1rem; }
+.btn { --bs-btn-font-size: var(--pmm-fs-sm); --bs-btn-padding-x: 1rem; --bs-btn-border-radius: 12px; min-height: 2.625rem; gap: .375rem; }
+.btn-sm { --bs-btn-font-size: var(--pmm-fs-xs); --bs-btn-padding-x: .75rem; --bs-btn-border-radius: 10px; min-height: var(--pmm-control-h-sm); }
+.btn-default, .btn-outline-secondary { --bs-btn-border-color: #e2e6ed; --bs-btn-hover-border-color: var(--pmm-border-strong); --bs-btn-color: var(--pmm-text); }
+.btn i { font-size: 1rem; }
+.btn-sm i { font-size: .9375rem; }
 
 /* ---------- Forms ---------- */
-.form-label { font-size: var(--pmm-fs-base); font-weight: var(--pmm-fw-medium); color: var(--pmm-text-secondary); margin-bottom: .5rem; }
-.form-control, .form-select { padding-left: 1rem; padding-right: 1rem; font-weight: var(--pmm-fw-medium); }
+.form-label { font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); margin-bottom: .375rem; }
+.form-control, .form-select, .pmm-select-trigger { font-size: var(--pmm-fs-sm); padding-left: .875rem; padding-right: .875rem; border-radius: 12px; }
 .form-select { padding-right: 2.5rem; }
 .form-control-sm, .form-select-sm { border-radius: 10px; }
-.input-group-text { padding-left: 1rem; }
-.form-text, .invalid-feedback { font-size: var(--pmm-fs-sm); }
-.form-check-label { font-size: var(--pmm-fs-base); }
-.pmm-form-actions { padding: 1rem var(--pmm-page-pad-x); }
-
-/* ---------- Data table (title and actions inside the card) ---------- */
-.pmm-card > .pmm-card-header + .pmm-table-toolbar { padding-top: 0; }
-.pmm-table-toolbar { padding: 1.25rem; gap: .75rem; }
-.pmm-table-toolbar .pmm-search i { left: auto; right: 1rem; font-size: 1.125rem; }
-.pmm-table-toolbar .pmm-search .form-control { padding-left: 1rem; padding-right: 2.75rem; }
-.pmm-table-wrap { padding: 0 1.25rem; }
-.pmm-table { font-size: var(--pmm-fs-base); }
-.pmm-table thead th {
-  font-size: .75rem; font-weight: var(--pmm-fw-semibold); letter-spacing: .04em; color: var(--pmm-text-secondary);
-  background: var(--pmm-surface); padding: 1rem; border-bottom: 1px solid var(--pmm-border);
-}
-.pmm-table thead th:first-child, .pmm-table tbody td:first-child { padding-left: .5rem; }
-.pmm-table thead th:last-child, .pmm-table tbody td:last-child { padding-right: .5rem; }
-.pmm-table tbody td { padding: 1.125rem 1rem; color: var(--pmm-text-muted); }
-.pmm-table tbody tr:last-child td { border-bottom: 1px solid var(--pmm-border); }
-.pmm-table tbody tr:hover td { background: transparent; }
-.pmm-table.compact tbody td { padding-top: .75rem; padding-bottom: .75rem; }
-.pmm-cell-title { color: var(--pmm-text); font-weight: var(--pmm-fw-semibold); }
-.pmm-cell-sub { font-size: var(--pmm-fs-sm); }
-.pmm-table-footer { border-top: 0; padding: 1.25rem; }
-.pagination { --bs-pagination-active-bg: transparent; --bs-pagination-active-color: var(--pmm-primary); --bs-pagination-font-size: var(--pmm-fs-base); }
-.pagination .page-item.active .page-link { font-weight: var(--pmm-fw-semibold); }
-.pmm-avatar { width: 40px; height: 40px; font-size: .8125rem; }
-@media (max-width: 575.98px) {
-  .pmm-table-wrap { padding: 0; }
-  .pmm-table-stack tbody tr:last-child td { border-bottom: 0; }
-}
-
-/* ---------- Badges ---------- */
-.pmm-badge { border-radius: var(--pmm-radius-sm); padding: .2rem .55rem; font-size: .75rem; }
-
-/* ---------- Dropdowns, modals, tabs ---------- */
-.dropdown-menu { --bs-dropdown-font-size: var(--pmm-fs-base); --bs-dropdown-bg: var(--pmm-surface); background-color: var(--pmm-surface); padding: .5rem; }
-.dropdown-item { padding: .55rem .75rem; border-radius: var(--pmm-radius-sm); font-weight: var(--pmm-fw-medium); }
-.modal { --bs-modal-border-radius: 20px; }
-.nav-tabs .nav-link { font-size: var(--pmm-fs-base); padding: .75rem .125rem; }
-.alert { --bs-alert-border-radius: var(--pmm-radius); font-size: var(--pmm-fs-base); }
-
-/* List screens: title, subtitle and actions inside the table card. */
-.pmm-list-card > .pmm-card-header { padding: 1.5rem 1.25rem .25rem; }
-.pmm-list-title { font-size: var(--pmm-fs-xl); font-weight: var(--pmm-fw-bold); letter-spacing: -.01em; margin: 0; line-height: var(--pmm-lh-tight); }
-a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
-.pmm-list-card > .pmm-card-header + .pmm-table-toolbar { padding-top: 1rem; }
+.input-group-text { padding-left: .875rem; }
+.form-text, .invalid-feedback { font-size: var(--pmm-fs-xs); }
+.form-check-label { font-size: var(--pmm-fs-sm); }
+.pmm-form-actions { padding: .875rem var(--pmm-page-pad-x); }
 
 /*
- * Tabs (My account, Accounts/Banks, category type…): underline tabs like the reference — no box around them,
- * one thin line under the whole row, the active tab in blue with a 2px blue underline sitting on that line.
- * No scrollbar arrows show (the row still scrolls sideways on small screens).
+ * Form cards: fields two to a row, as on the design canvas. Any block that holds fields directly (a card body,
+ * or a group shown for one transaction type) becomes a two-column grid; everything else in it (switches,
+ * notes, rows that already set their own columns, alerts) takes the whole row, and so do wide fields.
  */
+:where(.pmm-card-body, .pmm-card-body div:not(.row):not(.input-group)):has(> .pmm-field) { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 1rem; align-content: start; }
+:where(.pmm-card-body, .pmm-card-body div:not(.row):not(.input-group)):has(> .pmm-field) > * { grid-column: 1 / -1; }
+:where(.pmm-card-body, .pmm-card-body div:not(.row):not(.input-group)):has(> .pmm-field) > .pmm-field:not(.pmm-field-wide) { grid-column: auto; }
+:where(.pmm-card-body, .pmm-card-body div:not(.row):not(.input-group)):has(> .pmm-field) > [hidden] { display: none; }
+/* A field with no field beside it (alone between other blocks) takes the whole row instead of leaving a gap. */
+:where(.pmm-card-body, .pmm-card-body div:not(.row):not(.input-group)):has(> .pmm-field) > .pmm-field:not(.pmm-field + .pmm-field):is(:last-child, :has(+ :not(.pmm-field))) { grid-column: 1 / -1; }
+/* A narrow side card (one third of the page) keeps one field to a row. */
+.col-lg-4 :where(.pmm-card-body, .pmm-card-body div:not(.row)):has(> .pmm-field) > .pmm-field { grid-column: 1 / -1; }
+@media (max-width: 767.98px) {
+  :where(.pmm-card-body, .pmm-card-body div:not(.row):not(.input-group)):has(> .pmm-field) > .pmm-field { grid-column: 1 / -1; }
+}
+
+/* ---------- Data table ---------- */
+.pmm-table-toolbar { padding: 1.125rem 1.25rem .875rem; gap: .5rem; }
+.pmm-card > .pmm-card-header + .pmm-table-toolbar { padding-top: .25rem; }
+.pmm-table-toolbar .pmm-search i { left: auto; right: .875rem; font-size: 1rem; }
+.pmm-table-toolbar .pmm-search .form-control { padding-left: .875rem; padding-right: 2.5rem; }
+.pmm-table-toolbar .form-control, .pmm-table-toolbar .form-select, .pmm-table-toolbar .pmm-select-trigger { min-height: 40px; }
+.pmm-table-wrap { padding: 0 1.25rem; }
+.pmm-table { font-size: var(--pmm-fs-sm); }
+.pmm-table thead th {
+  font-size: 12px; font-weight: var(--pmm-fw-semibold); letter-spacing: .02em; text-transform: none; color: var(--pmm-text-muted);
+  background: var(--pmm-surface); padding: .625rem; border-bottom: 1px solid var(--pmm-border);
+}
+.pmm-table tbody td, .pmm-table tbody th { padding: .75rem .625rem; border-bottom-color: #f0f2f6; color: var(--pmm-text-secondary); }
+.pmm-table thead th:first-child, .pmm-table tbody td:first-child, .pmm-table tbody th:first-child { padding-left: .375rem; }
+.pmm-table thead th:last-child, .pmm-table tbody td:last-child { padding-right: .375rem; }
+.pmm-table tbody tr:last-child td { border-bottom: 0; }
+.pmm-table tbody tr:hover td { background: transparent; }
+.pmm-table.compact tbody td { padding-top: .5rem; padding-bottom: .5rem; }
+.pmm-table tbody td .pmm-cell-title { color: var(--pmm-text); }
+.pmm-cell-title { font-weight: var(--pmm-fw-semibold); }
+.pmm-cell-sub { font-size: 12px; }
+.pmm-table-footer { border-top: 0; padding: .75rem 1.25rem 1.125rem; font-size: var(--pmm-fs-xs); }
+/* Under a grid of cards (Budgets, Goals, Cards) the paging line sits on the page, not in a card of its own. */
+.pmm-grid-footer { padding: 1rem .25rem 0; }
+.pagination { --bs-pagination-active-bg: var(--pmm-active-bg); --bs-pagination-active-color: var(--pmm-active-text); }
+.pagination .page-item.active .page-link { font-weight: var(--pmm-fw-semibold); }
+
+/* ---------- Badges ---------- */
+.pmm-badge, .badge { border-radius: 999px; padding: .125rem .5625rem; font-size: 12px; font-weight: var(--pmm-fw-semibold); }
+
+/* ---------- Tabs: pills, as on the canvas (the active one light blue) ---------- */
 .nav-tabs {
-  display: flex; flex-wrap: nowrap; gap: 1.75rem; padding: 0 .25rem; background: transparent;
-  border: 0; border-bottom: 1px solid var(--pmm-border); border-radius: 0;
-  overflow-x: auto; overflow-y: hidden; scrollbar-width: none; margin-bottom: 1.5rem !important;
+  display: flex; flex-wrap: nowrap; gap: .25rem; padding: 0; margin-bottom: 1.125rem !important; border: 0;
+  overflow-x: auto; overflow-y: hidden; scrollbar-width: none;
 }
 .nav-tabs::-webkit-scrollbar { display: none; }
 .nav-tabs .nav-item { flex-shrink: 0; }
 .nav-tabs .nav-link {
-  display: inline-flex; align-items: center; gap: .5rem; margin: 0; border: 0 !important; border-radius: 0;
-  padding: .875rem .25rem; color: var(--pmm-text); font-size: .9375rem; font-weight: var(--pmm-fw-semibold);
-  background: transparent; box-shadow: inset 0 -2px 0 transparent; transition: color .15s, box-shadow .15s;
+  display: inline-flex; align-items: center; gap: .375rem; margin: 0; border: 0 !important; border-radius: 10px;
+  padding: .5rem .75rem; color: var(--pmm-text-secondary); font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-medium); background: transparent; white-space: nowrap;
 }
-.nav-tabs .nav-link i { font-size: 1.125rem; margin: 0 !important; }
-.nav-tabs .nav-link:hover { background: transparent; color: var(--pmm-active-text); }
-.nav-tabs .nav-link.active, .nav-tabs .nav-link.active:hover {
-  background: transparent; color: var(--pmm-active-text); box-shadow: inset 0 -2px 0 var(--pmm-active-text);
-}
-.nav-pills.pmm-bin-switch .nav-link { border-radius: var(--pmm-radius); font-weight: var(--pmm-fw-semibold); color: var(--pmm-text-secondary); padding: .5rem 1rem; }
-.nav-pills.pmm-bin-switch .nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
+.nav-tabs .nav-link i { font-size: 1rem; margin: 0 !important; }
+.nav-tabs .nav-link:hover { background: var(--pmm-hover-bg); color: var(--pmm-text); }
+.nav-tabs .nav-link.active, .nav-tabs .nav-link.active:hover { background: var(--pmm-active-bg); color: var(--pmm-active-text); font-weight: var(--pmm-fw-semibold); }
+.nav-pills.pmm-bin-switch .nav-link { border-radius: 10px; font-weight: var(--pmm-fw-medium); color: var(--pmm-text-secondary); padding: .5rem .75rem; font-size: var(--pmm-fs-sm); }
+.nav-pills.pmm-bin-switch .nav-link.active { background: var(--pmm-active-bg); color: var(--pmm-active-text); font-weight: var(--pmm-fw-semibold); }
 
-/*
- * View switch inside the list card (All … / Recycle Bin), on the same row as the search and filters. Below
- * 768px it takes a row of its own above them.
- */
+/* The segmented switch (Expense / Income / Transfer…): white pill on a grey track. */
+.pmm-segmented { border-radius: 12px; padding: 4px; gap: 4px; background: var(--pmm-surface-muted); }
+.pmm-segmented .btn { min-height: 32px; border-radius: 9px; --bs-btn-font-size: var(--pmm-fs-xs); --bs-btn-color: var(--pmm-text-secondary); }
+
+/* View switch inside the list card (All … / Recycle Bin), on the same row as the search and filters. */
 .pmm-table-top { display: flex; flex-wrap: wrap; align-items: center; }
-.pmm-table-top > .pmm-table-tabs { flex: 0 0 auto; padding: 1.25rem 0 1.25rem 1.25rem; overflow-x: auto; }
+.pmm-table-top > .pmm-table-tabs { flex: 0 0 auto; padding: 1.125rem 0 .875rem 1.25rem; overflow-x: auto; }
 .pmm-table-top > .pmm-table-toolbar { flex: 1 1 420px; min-width: 0; }
 .pmm-table-top .pmm-bin-switch { flex-wrap: nowrap; gap: .25rem; margin: 0; }
-.pmm-table-top .pmm-bin-switch .nav-link { font-size: .9375rem; white-space: nowrap; display: inline-flex; align-items: center; }
-@media (max-width: 767.98px) {
-  .pmm-table-top > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
-}
+.pmm-table-top .pmm-bin-switch .nav-link { white-space: nowrap; display: inline-flex; align-items: center; }
+
+/* ---------- Dropdowns, modals, alerts ---------- */
+.dropdown-menu { --bs-dropdown-font-size: var(--pmm-fs-sm); --bs-dropdown-bg: var(--pmm-surface); background-color: var(--pmm-surface); border-radius: 14px; padding: .375rem; }
+.dropdown-item { padding: .5rem .75rem; border-radius: 9px; font-weight: var(--pmm-fw-medium); }
+.modal { --bs-modal-border-radius: 20px; }
+.alert { --bs-alert-border-radius: 14px; font-size: var(--pmm-fs-sm); }
 
 /*
- * Form pages: the action bar (Cancel / Save) always sits at the bottom of the content area, just above the
- * footer — on a short form it no longer floats in the middle of the page with empty space below it. On a long
- * form it stays sticky at the bottom of the screen as before.
+ * Form pages: the action bar (Cancel / Save) sits at the bottom of the content area; on a long form it stays
+ * sticky at the bottom of the screen.
  */
 .pmm-content:has(> form > .pmm-form-actions) { display: flex; flex-direction: column; }
 .pmm-content:has(> form > .pmm-form-actions) > * { flex-shrink: 0; }
@@ -158,9 +163,8 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-content > form:has(> .pmm-form-actions) > :has(+ .pmm-form-actions) { margin-bottom: 1.25rem; }
 
 /*
- * Styled select (resources/js/modules/select.js), as in the reference "Select": the closed field looks like
- * every other input; the open list is a white rounded panel with semibold options. The native select stays
- * in the form, visually hidden.
+ * Styled select (resources/js/modules/select.js): the closed field looks like every other input; the open list
+ * is a white rounded panel. The native select stays in the form, visually hidden.
  */
 .pmm-select { position: relative; display: block; min-width: 0; }
 .pmm-select.pmm-select-auto { display: inline-block; width: auto; }
@@ -173,40 +177,40 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .pmm-select.is-open .pmm-select-trigger { border-color: var(--pmm-primary); background-color: var(--pmm-surface); box-shadow: var(--pmm-focus-ring); }
 .pmm-select-panel {
   position: fixed; z-index: var(--pmm-z-toast); display: flex; flex-direction: column; overflow: hidden;
-  background: var(--pmm-surface); border: 1px solid var(--pmm-border); border-radius: var(--pmm-radius);
+  background: var(--pmm-surface); border: 1px solid var(--pmm-border); border-radius: 14px;
   box-shadow: var(--pmm-shadow-lg); padding: .375rem; outline: 0;
 }
 .pmm-select-search { flex: 0 0 auto; margin: .125rem .125rem .375rem; height: 2.5rem; }
 .pmm-select-list { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
 .pmm-select-option {
-  padding: .625rem .875rem; border-radius: var(--pmm-radius-sm); font-size: var(--pmm-fs-base); font-weight: var(--pmm-fw-semibold);
+  padding: .5625rem .75rem; border-radius: 9px; font-size: var(--pmm-fs-sm); font-weight: var(--pmm-fw-medium);
   color: var(--pmm-text-secondary); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; user-select: none;
 }
 .pmm-select-option.is-active { background: var(--pmm-hover-bg); color: var(--pmm-text); }
-.pmm-select-option[aria-selected="true"] { background: var(--pmm-active-bg); color: var(--pmm-active-text); }
+.pmm-select-option[aria-selected="true"] { background: var(--pmm-active-bg); color: var(--pmm-active-text); font-weight: var(--pmm-fw-semibold); }
 .pmm-select-option[aria-disabled="true"] { opacity: .45; cursor: not-allowed; }
-.pmm-select-group { padding: .625rem .875rem .25rem; font-size: .75rem; font-weight: var(--pmm-fw-semibold); text-transform: uppercase; letter-spacing: .04em; color: var(--pmm-text-muted); }
+.pmm-select-group { padding: .625rem .75rem .25rem; font-size: 11px; font-weight: var(--pmm-fw-semibold); text-transform: uppercase; letter-spacing: .06em; color: var(--pmm-text-muted); }
 .pmm-select-empty { padding: .75rem .875rem; color: var(--pmm-text-muted); font-size: var(--pmm-fs-sm); }
 
 /* Avatar with a profile photo (header, account menu, user lists). */
 .pmm-avatar-img { display: block; object-fit: cover; padding: 0; background: var(--pmm-surface-muted); }
+.pmm-avatar { background: #cbd5e1; color: var(--pmm-text); }
 
 /*
- * Checkbox, radio and switch: one fixed size everywhere (checkbox and radio 20 × 20px,
- * switch 44 × 24px), whatever the font size around them (tables, toolbars, forms, the permission matrix).
+ * Checkbox, radio and switch: one fixed size everywhere (checkbox and radio 18 × 18px, switch 40 × 22px, as on
+ * the canvas), whatever the font size around them.
  */
-:root { --pmm-check-size: 20px; --pmm-switch-w: 44px; --pmm-switch-h: 24px; }
-.form-check { display: flex; align-items: center; gap: .625rem; min-height: var(--pmm-check-size); padding-left: 0; }
+:root { --pmm-check-size: 18px; --pmm-switch-w: 40px; --pmm-switch-h: 22px; }
+.form-check { display: flex; flex-wrap: wrap; align-items: center; gap: .625rem; row-gap: .125rem; min-height: var(--pmm-check-size); padding-left: 0; }
 .form-check .form-check-input { float: none; margin: 0; flex-shrink: 0; }
 .form-check .form-check-label { line-height: 1.3; }
 .form-check-inline { display: inline-flex; margin-right: 1.25rem; }
 .form-check > .form-text, .form-check > .invalid-feedback { flex-basis: 100%; margin-top: 0; padding-left: calc(var(--pmm-check-size) + .625rem); }
 .form-switch > .form-text, .form-switch > .invalid-feedback { padding-left: calc(var(--pmm-switch-w) + .625rem); }
-.form-check { flex-wrap: wrap; row-gap: .125rem; }
 
 .form-check-input {
   width: var(--pmm-check-size); height: var(--pmm-check-size); margin-top: 0; cursor: pointer;
-  border: 1.5px solid var(--pmm-border-strong); background-color: var(--pmm-surface);
+  border: 1.5px solid #cbd5e1; background-color: var(--pmm-surface);
 }
 .form-check-input[type="checkbox"] { border-radius: 5px; }
 .form-check-input[type="radio"] { border-radius: 50%; }
@@ -217,32 +221,69 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
 .form-switch .form-check-input,
 .form-switch .form-check-input:focus,
 .form-switch .form-check-input:checked {
-  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3e%3cdefs%3e%3cfilter id='s' x='-50%25' y='-50%25' width='200%25' height='200%25'%3e%3cfeDropShadow dx='0' dy='.6' stdDeviation='.6' flood-color='%23101828' flood-opacity='.25'/%3e%3c/filter%3e%3c/defs%3e%3ccircle r='8.4' fill='%23fff' filter='url(%23s)'/%3e%3c/svg%3e");
+  --bs-form-switch-bg: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-10 -10 20 20'%3e%3ccircle r='8.6' fill='%23fff'/%3e%3c/svg%3e");
 }
 .form-switch .form-check-input {
   width: var(--pmm-switch-w); height: var(--pmm-switch-h); border-radius: 999px; border: 0;
-  background-color: var(--pmm-border-strong); background-image: var(--bs-form-switch-bg); background-repeat: no-repeat;
-  background-size: calc(var(--pmm-switch-h) - 2px) calc(var(--pmm-switch-h) - 2px);
-  background-position: 1px center;
+  background-color: #cbd5e1; background-image: var(--bs-form-switch-bg); background-repeat: no-repeat;
+  background-size: calc(var(--pmm-switch-h) - 4px) calc(var(--pmm-switch-h) - 4px);
+  background-position: 2px center;
   transition: background-position .18s ease-in-out, background-color .18s ease-in-out;
 }
-.form-switch .form-check-input:checked { background-color: var(--pmm-primary); background-position: calc(100% - 1px) center; }
+.form-switch .form-check-input:checked { background-color: var(--pmm-primary); background-position: calc(100% - 2px) center; }
 .form-switch .form-check-input:disabled { opacity: .45; }
-
-/* Tables and matrices use the same size (no smaller one-offs). */
+/* Tables and matrices use the same sizes (a switch in a table keeps its switch size). */
 .pmm-perm-table .form-check-input, .pmm-table .form-check-input { width: var(--pmm-check-size); height: var(--pmm-check-size); }
+.pmm-table .form-switch .form-check-input, .pmm-perm-table .form-switch .form-check-input { width: var(--pmm-switch-w); height: var(--pmm-switch-h); }
 
-/*
- * ---------- Responsive (phones and tablets) ----------
- * One place for the small-screen rules of the whole panel (workspace, administration, My account).
- */
+/* ---------- Canvas details (compared page by page with the design canvas) ---------- */
+
+/* Text buttons carry no icon, as on the canvas; only the +, − and ⇄ signs stay. Icon-only buttons keep theirs. */
+.btn:not(.btn-icon):has(> span:not(.visually-hidden)) > i:not(.icon-plus):not(.icon-minus):not(.icon-arrow-left-right) { display: none; }
+
+/* Tabs are plain text pills. */
+.nav-tabs .nav-link > i { display: none; }
+
+/* Badges are plain tinted pills: no dot and no icon. */
+.pmm-badge-dot::before { content: none; }
+.pmm-badge > i { display: none; }
+
+/* Card header links (Calendar, Budgets, View all…) are blue text links. */
+.pmm-card-header .btn-plain, .pmm-card-header .btn-plain.btn-sm {
+  --bs-btn-color: var(--pmm-primary); --bs-btn-hover-color: var(--pmm-primary-hover); --bs-btn-hover-bg: transparent; --bs-btn-active-bg: transparent;
+  min-height: 0; padding: 0; font-size: var(--pmm-fs-xs); font-weight: var(--pmm-fw-medium); background: transparent; border: 0;
+}
+
+/* Sort arrows show only on hover or when the column is sorted. */
+.pmm-sort i { opacity: 0; transition: opacity .15s ease; }
+.pmm-sort:hover i, .pmm-sort:focus-visible i, th[aria-sort="ascending"] .pmm-sort i, th[aria-sort="descending"] .pmm-sort i { opacity: 1; }
+
+/* Filters apply as soon as they change, so a toolbar with only a search and such filters needs no Apply button. */
+.pmm-table-toolbar:not(:has(input:not([type="search"]):not([type="hidden"]), select:not([data-auto-submit]))) > button[type="submit"] { display: none; }
+
+/* One page of records: no paging line under the list. */
+.pmm-table-footer:not(:has(.pagination)) { display: none; }
+
+/* Goal cards (Financial goals). */
+.pmm-goal-card { display: flex; flex-direction: column; }
+.pmm-goal-card .pmm-card-title { font-size: 1rem; font-weight: var(--pmm-fw-semibold); }
+.pmm-goal-amount { margin-top: .75rem; font-size: 2.25rem; font-weight: var(--pmm-fw-bold); letter-spacing: -.02em; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.progress-bar.bg-success { background: var(--pmm-income); }
+
+/* A small meter inside a table cell (Cards: limit used). */
+.pmm-col-meter { min-width: 7rem; }
+.pmm-col-meter-wide { min-width: 14rem; }
+.pmm-col-meter .progress { max-width: 7.5rem; --bs-progress-height: 6px; }
+
+/* Progress bars: 9px, rounded, as on the canvas. */
+.progress { --bs-progress-height: 9px; --bs-progress-border-radius: 999px; --bs-progress-bg: #eef1f5; }
+
+/* ---------- Tablets and phones ---------- */
 
 /* The closed drawer is fully hidden: no shadow at the left edge, and its links are not reachable with Tab. */
 @media (max-width: 991.98px) {
   .pmm-sidebar { box-shadow: none; visibility: hidden; transition: transform var(--pmm-transition) var(--pmm-ease), visibility 0s linear var(--pmm-transition); }
   .sidebar-open .pmm-sidebar { box-shadow: var(--pmm-shadow-lg); visibility: visible; transition: transform var(--pmm-transition) var(--pmm-ease); }
-
-  /* The view switch (All … / Recycle Bin) takes its own row above the search and filters. */
   .pmm-table-top > .pmm-table-tabs { flex-basis: 100%; padding: 1rem 1.25rem 0; }
   .pmm-table-top > .pmm-table-toolbar { flex-basis: 100%; }
 }
@@ -253,12 +294,16 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
   .pmm-table tbody td .pmm-cell-title, .pmm-table tbody td .pmm-cell-sub { display: block; max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
 }
 
-/* Phones */
+/* Phones (look C): 16px page edges, 20px titles, two stat cards to a row, list rows instead of tables. */
 @media (max-width: 575.98px) {
-  .pmm-page-title, .pmm-list-title { font-size: 1.375rem; }
-  .pmm-page-header { margin-bottom: 1.25rem; }
+  :root { --pmm-page-pad-x: 1rem; --pmm-control-h: 2.75rem; }
+  .pmm-header { gap: .375rem; }
+  .pmm-content { padding-top: .25rem; }
+  .pmm-page-header { margin-bottom: .875rem; align-items: center; }
+  .pmm-page-title { font-size: 1.25rem; }
+  .pmm-page-header .breadcrumb { display: none; }
 
-  /* Page buttons share the full width instead of wrapping into ragged rows. */
+  /* Page buttons share the width under the title instead of wrapping into ragged rows. */
   .pmm-page-actions { width: 100%; }
   .pmm-page-actions > .btn, .pmm-page-actions > form, .pmm-page-actions > .dropdown { flex: 1 1 auto; }
   .pmm-page-actions > form > .btn, .pmm-page-actions > .dropdown > .btn { width: 100%; }
@@ -266,70 +311,96 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
   .pmm-list-card > .pmm-card-header > .d-flex { width: 100%; }
   .pmm-list-card > .pmm-card-header > .d-flex > .btn { flex: 1 1 auto; }
 
-  /* Summary cards: one per row on phones (the views use col-sm-6), with a slightly smaller figure. */
-  .pmm-kpi { padding: 1rem 1.125rem; gap: .375rem; }
-  .pmm-kpi-icon { width: 40px; height: 40px; font-size: 1.125rem; }
-  .pmm-kpi-value { font-size: 1.375rem; }
+  /* Stat cards: two to a row, compact. */
+  .row > [class*="col-"]:has(> .pmm-kpi) { flex: 0 0 auto; width: 50%; }
+  .row:has(> [class*="col-"] > .pmm-kpi) { --bs-gutter-x: .625rem; --bs-gutter-y: .625rem; }
+  .pmm-kpi { padding: .75rem .875rem; gap: .125rem; border-radius: 16px; }
+  .pmm-kpi-label { font-size: 12px; }
+  .pmm-kpi-value { font-size: 1.0625rem; }
+  .pmm-kpi-foot { font-size: 11px; }
 
-  /* Stacked table rows: label on the left, value on the right; long values wrap inside the card. */
+  .pmm-card { border-radius: 18px; }
+  .pmm-card-header, .pmm-card-body { padding-left: .875rem; padding-right: .875rem; }
+  .pmm-table-toolbar { padding: .75rem .875rem; }
+  .pmm-table-top > .pmm-table-tabs { padding: .75rem .875rem 0; }
+  .pmm-table-wrap { padding: 0; }
+  .pmm-table-footer { padding: .75rem .875rem; }
+
+  /* Stacked list rows: a name on the left, the figure on the right, the rest small below. */
   .pmm-table-stack, .pmm-table-stack tbody { display: block; width: 100%; }
-  .pmm-table-stack tbody tr { display: block; padding: .625rem 0; border-bottom: 1px solid var(--pmm-border); }
+  .pmm-table-stack tbody tr { display: block; padding: .375rem 0; border-bottom: 1px solid #f0f2f6; }
   .pmm-table-stack tbody tr:last-child { border-bottom: 0; }
   .pmm-table-stack tbody td {
-    display: grid; grid-template-columns: minmax(92px, 36%) minmax(0, 1fr); gap: 0 1rem; align-items: start;
-    width: auto; min-width: 0; padding: .35rem 1rem !important; border: 0; text-align: right; white-space: normal; overflow-wrap: anywhere;
+    display: grid; grid-template-columns: minmax(84px, 34%) minmax(0, 1fr); gap: 0 .75rem; align-items: start;
+    width: auto; min-width: 0; padding: .2rem .875rem !important; border: 0; text-align: right; white-space: normal; overflow-wrap: anywhere; font-size: var(--pmm-fs-sm);
   }
-  .pmm-table-stack tbody td::before { grid-column: 1; grid-row: 1 / span 4; padding-top: .2rem; line-height: 1.3; }
+  .pmm-table-stack tbody td::before { grid-column: 1; grid-row: 1 / span 4; padding-top: .15rem; line-height: 1.3; font-size: 11px; letter-spacing: .03em; text-transform: none; font-weight: var(--pmm-fw-medium); }
   .pmm-table-stack tbody td > * { grid-column: 2; justify-self: end; max-width: 100%; min-width: 0; }
   .pmm-table-stack tbody td > .d-flex { justify-content: flex-end; text-align: right; }
   .pmm-table-stack tbody td > .d-flex > .pmm-avatar { display: none; }
-  .pmm-table-stack tbody td.col-actions { display: flex; justify-content: flex-end; width: auto; padding-top: .5rem !important; }
+  .pmm-table-stack tbody td.col-actions { display: flex; justify-content: flex-end; width: auto; padding-top: .375rem !important; }
+
+  /*
+   * List rows, as on the canvas (look C): the first cell (name and its small line) on the left, the figure on
+   * the right — the last right-aligned cell, or the status when a row has no figure — and the row menu. The
+   * other cells stay on the record's own page. Tables with fields in them (import, reconciliation) keep the
+   * labelled layout.
+   */
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; column-gap: .5rem; padding: .5rem 0;
+  }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > td { display: none; }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > td::before { content: none; }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > :is(td, th):first-child {
+    display: block; grid-column: 1; text-align: left; padding: .25rem 0 .25rem .875rem !important; min-width: 0;
+  }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > :is(td, th):first-child > * { justify-self: auto; }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > :is(td, th):first-child .d-flex { justify-content: flex-start; text-align: left; }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > td.text-end:not(:has(~ td.text-end)):not(:first-child),
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan], > td.text-end:not(:first-child))) > td:not(:first-child):has(.pmm-badge):not(:has(~ td .pmm-badge)) {
+    display: block; grid-column: 2; padding: .25rem 0 !important; text-align: right; font-weight: var(--pmm-fw-semibold); white-space: nowrap;
+  }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) > td.col-actions {
+    display: block; grid-column: 3; padding: 0 .375rem 0 0 !important; width: auto;
+  }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) .pmm-cell-title { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .pmm-table-stack:not(:has(input:not([type="hidden"]), select, textarea)):not(.pmm-txn-list *) tbody tr:not(:has(> td[colspan])) .pmm-cell-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
   /* Form action bar: buttons share the width; Save stays easy to reach. */
   .pmm-form-actions .btn { flex: 1 1 auto; }
 
-  .pmm-table-footer { padding: 1rem 1.25rem; }
-  .pmm-card-header, .pmm-card-body { padding-left: 1rem; padding-right: 1rem; }
-  .pmm-table-toolbar { padding: 1rem; }
-  .pmm-table-top > .pmm-table-tabs { padding: 1rem 1rem 0; }
+  .btn { min-height: 2.5rem; }
+  .btn-icon { width: 2.5rem; }
+  .btn-icon.btn-sm { width: var(--pmm-control-h-sm); }
+  .pagination .page-link { min-width: 32px; }
+  .pmm-header .btn-plain.btn-icon { width: 38px; min-height: 38px; }
 }
 
-/*
- * Control sizes on smaller screens. These come last in the stylesheet on purpose, so they win over the desktop
- * sizes above: buttons, inputs, selects, checkboxes, radios and switches get a little smaller, while staying
- * at least 40px tall to tap comfortably.
- */
-@media (max-width: 991.98px) {
-  :root {
-    --pmm-control-h: 2.75rem;      /* 44px (desktop 48px) */
-    --pmm-control-h-sm: 2.25rem;   /* 36px */
-    --pmm-control-h-lg: 3rem;      /* 48px */
-    --pmm-check-size: 18px;        /* desktop 20px */
-    --pmm-switch-w: 40px;          /* desktop 44px */
-    --pmm-switch-h: 22px;          /* desktop 24px */
-  }
-  .pmm-nav-link { min-height: 44px; }
-}
+/* Phones, compared with the canvas phone screens (look C). */
 @media (max-width: 575.98px) {
-  :root { --pmm-control-h: 2.5rem; --pmm-control-h-sm: 2rem; --pmm-control-h-lg: 2.75rem; }   /* 40 / 32 / 44px */
-  .btn { --bs-btn-font-size: var(--pmm-fs-sm); --bs-btn-padding-x: .875rem; --bs-btn-padding-y: .375rem; gap: .375rem; }
-  .btn-sm { --bs-btn-padding-x: .625rem; }
-  .btn i { font-size: 1rem; }
-  .btn-sm i { font-size: .9375rem; }
-  .btn-icon { width: var(--pmm-control-h); }
-  .btn-icon.btn-sm { width: var(--pmm-control-h-sm); }
-  .form-control, .form-select { padding-left: .875rem; padding-right: .875rem; }
-  .form-select { padding-right: 2.25rem; }
-  .form-label { font-size: var(--pmm-fs-sm); margin-bottom: .375rem; }
-  .form-check-label { font-size: var(--pmm-fs-sm); }
-  .pmm-table-toolbar .pmm-search .form-control { padding-right: 2.5rem; }
-  .pmm-segmented .btn { min-height: 30px; --bs-btn-padding-x: .625rem; }
-  .pagination .page-link { min-width: 32px; }
-  .nav-tabs { gap: 1.25rem; }
-  .nav-tabs .nav-link { font-size: var(--pmm-fs-base); padding: .75rem .125rem; }
-  .pmm-table-top .pmm-bin-switch .nav-link { font-size: var(--pmm-fs-base); padding: .375rem .75rem; }
-  /* The header icons stay round 40px targets. */
-  .pmm-header .btn-plain.btn-icon { width: 40px; min-height: 40px; }
-  .pmm-header .btn-plain.btn-icon i { font-size: 1.25rem; }
-  .pmm-header .pmm-avatar { width: 36px; height: 36px; }
+  /* Title and one small action on the same row; the other page buttons stay in the + Add menu and on the page. */
+  .pmm-page-header { flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+  .pmm-page-header > .pmm-page-actions { width: auto; flex: 0 0 auto; flex-wrap: nowrap; }
+  .pmm-page-header > .pmm-page-actions:not(:has(> .pmm-phone-keep)) > :not(:last-child), .pmm-page-header > .pmm-page-actions:has(> .pmm-phone-keep) > :not(.pmm-phone-keep) { display: none; }
+  .pmm-page-header > .pmm-page-actions > .pmm-phone-keep { flex: 0 0 auto; width: auto; min-height: var(--pmm-control-h-sm); padding: 0 .75rem; font-size: var(--pmm-fs-sm); border-radius: 10px; }
+  .pmm-page-header > .pmm-page-actions > .btn:last-child, .pmm-page-header > .pmm-page-actions > :last-child > .btn {
+    flex: 0 0 auto; width: auto; min-height: var(--pmm-control-h-sm); padding: 0 .75rem; font-size: var(--pmm-fs-sm); border-radius: 10px;
+  }
+  .pmm-page-subtitle { font-size: 12px; }
+
+  /* Lists: the view switch and extra filters go; search and the first filter share one row. */
+  .pmm-table-top > .pmm-table-tabs { display: none; }
+  .pmm-table-toolbar { flex-wrap: nowrap; }
+  .pmm-table-toolbar > .pmm-search { flex: 1 1 auto; min-width: 0; }
+  .pmm-table-toolbar > .pmm-select ~ .pmm-select, .pmm-table-toolbar > .btn, .pmm-table-toolbar > a.btn { display: none; }
+  .pmm-table-toolbar > .pmm-select { flex: 0 0 auto; max-width: 45%; }
+  .pmm-table-subbar:not(:has(.pmm-active-filters)) { display: none; }
+  .pmm-table-subbar > :not(.pmm-active-filters) { display: none; }
+
+  /* Transactions: the period picker line is not on the phone screen (the figures show the month). */
+  form[aria-label="Summary period"] { display: none !important; }
+
+  /* Dashboard: account chips. */
+  .pmm-dash-account { padding: .625rem .75rem; flex: 0 0 140px; }
+  .pmm-dash-account .pmm-cell-sub { font-size: 12px; }
 }

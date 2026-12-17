@@ -5,13 +5,13 @@
 @php $outstanding = (string) $card->current_outstanding; @endphp
 @if ($card->card_type === 'credit')
     <div>
-        <div class="pmm-kpi-label">Outstanding</div>
+        <div class="pmm-kpi-label">Outstanding<x-term name="outstanding" /></div>
         <div class="pmm-holding-figure"><x-money :amount="$outstanding" /></div>
     </div>
     @if ($card->credit_limit !== null)
         @php $limit = (string) $card->credit_limit; $used = \App\Support\Money::percentOf($outstanding, $limit); @endphp
         <x-progress :value="$used" :label="'Credit used: '.$used.'%'" kind="budget" :threshold="80" />
-        <div class="fs-sm text-muted">Limit <x-money :amount="$limit" /> · Available
+        <div class="fs-sm text-muted">Limit <x-money :amount="$limit" /> · Available<x-term name="available_credit" />
             <x-money :amount="\App\Support\Money::subtract($limit, $outstanding)" /></div>
     @endif
 @elseif ($card->card_type === 'prepaid')

@@ -25,10 +25,10 @@
     </x-page-header>
 
     <div class="row g-3 mb-3" data-rec-figures data-start="{{ $figures['start'] }}">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Starting balance" icon="icon-flag" tone="primary"><span>{{ \App\Support\Money::format($figures['start']) }}</span><x-slot:foot>Last completed statement, or the opening balance</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Statement balance" icon="icon-file-text" tone="primary"><span data-rec-statement-figure>{{ \App\Support\Money::format($figures['statement']) }}</span><x-slot:foot>As on {{ \App\View\Display::date($r->statement_date->format('Y-m-d')) }}</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Cleared balance" icon="icon-square-check" tone="income"><span data-rec-cleared>{{ \App\Support\Money::format($figures['cleared']) }}</span><x-slot:foot><span data-rec-count>{{ $figures['ticked'] }}</span> ticked</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Difference" icon="icon-scale" :tone="$balanced ? 'income' : 'expense'"><span data-rec-difference @class(['text-danger' => ! $balanced])>{{ \App\Support\Money::format($figures['difference'], true) }}</span><x-slot:foot>Must be ₹0.00 to complete</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Starting balance" tone="primary"><span>{{ \App\Support\Money::format($figures['start']) }}</span></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Statement balance" tone="primary"><span data-rec-statement-figure>{{ \App\Support\Money::format($figures['statement']) }}</span><x-slot:foot>As on {{ \App\View\Display::date($r->statement_date->format('Y-m-d')) }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Cleared balance"><span data-rec-cleared>{{ \App\Support\Money::format($figures['cleared']) }}</span><x-slot:foot><span data-rec-count>{{ $figures['ticked'] }}</span> ticked</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-3"><x-stat-card label="Difference" :tone="$balanced ? 'income' : 'expense'"><span data-rec-difference @class(['text-danger' => ! $balanced])>{{ \App\Support\Money::format($figures['difference'], true) }}</span><x-slot:foot>Must be ₹0.00 to complete</x-slot:foot></x-stat-card></div>
     </div>
 
     @if (! $inProgress)
@@ -41,15 +41,13 @@
             @method('PUT')
             <x-section title="Statement details">
                 <div class="row g-3">
-                    <x-form.input type="date" name="statement_date" label="Statement date" :value="$r->statement_date->format('Y-m-d')" :required="true" col="col-md-6"
-                        help="Changing it changes which entries are listed after you save." />
+                    <x-form.input type="date" name="statement_date" label="Statement date" :value="$r->statement_date->format('Y-m-d')" :required="true" col="col-md-6" />
                     <x-form.currency name="statement_closing_balance" label="Closing balance on the statement" :value="(string) $r->statement_closing_balance" :required="true" col="col-md-6" data-rec-statement />
                 </div>
             </x-section>
     @endif
 
-    <x-section :title="$inProgress ? 'Tick what appears on the statement' : 'Ticked entries'" class="mt-3"
-        :subtitle="$inProgress ? 'Completed entries up to the statement date that are not in an earlier completed reconciliation.' : null">
+    <x-section :title="$inProgress ? 'Tick what appears on the statement' : 'Ticked entries'" class="mt-3">
         <x-form.error name="cleared" />
         @if ($entries->isEmpty())
             <x-state kind="empty" icon="icon-list-checks" title="No entries to tick">

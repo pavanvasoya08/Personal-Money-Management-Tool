@@ -39,14 +39,13 @@
     @endif
 
     <div class="row g-3 mb-3">
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Limit" icon="icon-target" tone="primary"><x-money :amount="$f['limit']" /><x-slot:foot>{{ $b->total_limit !== null ? 'Total limit' : 'Sum of the categories' }}</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Spent" icon="icon-arrow-up-right" tone="expense"><x-money :amount="$f['spent']" /><x-slot:foot>Net of refunds; completed entries only</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card :label="$f['over'] ? 'Over the limit' : 'Remaining'" icon="icon-wallet" :tone="$f['over'] ? 'expense' : 'income'"><x-money :amount="$f['over'] ? \App\Support\Money::negate($f['remaining']) : $f['remaining']" /><x-slot:foot>{{ $f['over'] ? 'Spending passed the limit' : 'Left to spend' }}</x-slot:foot></x-stat-card></div>
-        <div class="col-sm-6 col-xl-3"><x-stat-card label="Used" icon="icon-chart-pie" tone="primary"><span>{{ $f['progress'] }}%</span><x-slot:foot><x-progress kind="budget" :value="$f['bar']" :threshold="$threshold" :text="''" label="Share of the limit used" /></x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-4"><x-stat-card label="Limit" tone="primary"><x-money :amount="$f['limit']" /><x-slot:foot>{{ $b->total_limit !== null ? 'Total limit' : 'Sum of the categories' }}</x-slot:foot></x-stat-card></div>
+        <div class="col-sm-6 col-xl-4"><x-stat-card label="Spent" tone="expense"><x-money :amount="$f['spent']" /></x-stat-card></div>
+        <div class="col-sm-6 col-xl-4"><x-stat-card :label="$f['over'] ? 'Over the limit' : 'Remaining'" :tone="$f['over'] ? 'expense' : 'income'"><x-money :amount="$f['over'] ? \App\Support\Money::negate($f['remaining']) : $f['remaining']" /><x-slot:foot>{{ $f['over'] ? 'Spending passed the limit' : 'Left to spend' }}</x-slot:foot></x-stat-card></div>
     </div>
 
     @if ($f['lines'])
-        <x-section title="Categories" subtitle="A main category includes its subcategories.">
+        <x-section title="Categories">
             <div class="table-responsive">
                 <table class="table pmm-table pmm-table-plain mb-0">
                     <thead><tr><th scope="col">Category</th><th scope="col" class="text-end">Limit</th><th scope="col" class="text-end">Spent</th><th scope="col" class="text-end">Remaining</th><th scope="col" style="min-width:12rem">Used</th></tr></thead>

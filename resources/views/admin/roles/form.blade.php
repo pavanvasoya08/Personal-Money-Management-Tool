@@ -10,7 +10,9 @@
             ? ($role?->slug === 'super-admin' ? 'The Super Admin role always keeps every permission.' : 'System role: only the Super Admin can change it.')
             : ($role?->is_system
                 ? 'System role: changes apply to every account that holds it, from their next page, and are audited.'
-                : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.')">
+                : ($for === 'admin'
+                    ? 'A role for Admins: tick what they can do in their own workspace. Changes apply at their next page and are audited.'
+                    : 'Tick what members of this role can do in their own workspace. Changes apply at their next page and are audited.'))">
         @if ($role && ! $locked && ! $role->is_system)
             @can('admin.roles.delete')
                 <x-slot:actions><x-button variant="outline-danger" icon="icon-trash-2" data-bs-toggle="modal" data-bs-target="#delete-role">Delete role</x-button></x-slot:actions>
@@ -22,20 +24,33 @@
         @csrf
         @if ($role) @method('PUT') @endif
         <fieldset @disabled(! $canEdit)>
-            <x-section title="Role details" class="mb-3">
+            <x-section class="mb-3" aria-label="Role details">
                 <div class="row g-3">
                     @if ($role?->is_system)
-                        <x-form.input name="name" label="Name" :value="$role->name" readonly col="col-md-6" help="System role names cannot change." />
+                        <x-form.input name="name" label="Role name" :value="$role->name" readonly col="col-md-6" />
                     @else
-                        <x-form.input name="name" label="Name" :value="$role?->name" :required="true" col="col-md-6" />
+                        <x-form.input name="name" label="Role name" :value="$role?->name" :required="true" col="col-md-6" />
                     @endif
                     <x-form.input name="description" label="Description" :value="$role?->description" col="col-md-6" />
+                    @if (! $role && $canChooseFor)
+                        {{-- Roles for Admins (17 Dec 2026): the Super Admin decides which Admins also manage their own finances. --}}
+                        <div class="col-md-6">
+                            <span class="form-label d-block">This role is for</span>
+                            <nav class="pmm-segmented" aria-label="This role is for">
+                                <a href="{{ route('admin.roles.create') }}" @class(['btn', 'active' => $for === 'regular']) @if ($for === 'regular') aria-current="page" @endif>Users</a>
+                                <a href="{{ route('admin.roles.create', ['for' => 'admin']) }}" @class(['btn', 'active' => $for === 'admin']) @if ($for === 'admin') aria-current="page" @endif>Admins</a>
+                            </nav>
+                            <input type="hidden" name="for" value="{{ $for }}">
+                        </div>
+                    @elseif (! $role)
+                        <input type="hidden" name="for" value="regular">
+                    @endif
                 </div>
             </x-section>
-            @if ($role?->slug === 'admin')
-                <x-alert tone="info">These are the Admins' own-workspace modules. What an Admin can do in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
+            @if ($for === 'admin')
+                <x-alert tone="info">These are the own-workspace modules of the Admins who hold this role. Untick every module for Admins who only do administration work. In Administration every Admin can also view the Users list, User profiles and account status, the activity log and login history through this role; everything else in Administration is set per Admin under Admin accounts → Manage permissions.</x-alert>
             @endif
-            <x-section title="Workspace permissions" subtitle="Profile, security, sessions, login history, My activity, notifications, preferences and Help are always included." body-class="p-0">
+            <x-section title="Workspace permissions" body-class="p-0">
                 @if ($canEdit)
                     <x-slot:actions>
                         <button type="button" class="btn btn-default btn-sm" data-check-group="role" data-checked="1">Select all</button>
@@ -62,7 +77,7 @@
                                         @endif
                                     </th>
                                 @endforeach
-                                <th scope="col" class="pmm-perm-cell">Other</th>
+                                <th scope="col" class="pmm-perm-cell pmm-perm-other">Other</th>
                             </tr>
                         </thead>
                         <tbody>

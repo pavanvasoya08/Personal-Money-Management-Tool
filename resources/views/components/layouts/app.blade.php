@@ -1,6 +1,6 @@
 {{--
-    Application shell: left sidebar, top header, full-width content area (no fixed-width container),
-    collapsible sidebar on desktop and an off-canvas drawer on mobile and tablet.
+    Application shell, as on the owner-approved design canvas: left sidebar, top bar, full-width content area;
+    below 992px the sidebar opens as a drawer, and below 576px the phone tab bar shows.
 
     Navigation comes from App\View\Navigation (route- and permission-aware): an item appears only when its
     route exists and the signed-in user holds its permission. Pass :navigation only for isolated previews.
@@ -36,7 +36,7 @@
         <x-layout.sidebar :sections="$navigation['sections']" :workspace="$workspace" :home="$navigation['home']" :switcher="$navigation['switcher']" />
         <div class="pmm-sidebar-scrim" data-close-sidebar></div>
         <div class="pmm-main">
-            <x-layout.header :account="$account" :search="$navigation['search']" :help="$navigation['help']">
+            <x-layout.header :account="$account" :search="$navigation['search']" :quick-add="$workspace === 'personal'">
                 {{ $headerActions ?? '' }}
             </x-layout.header>
             <main class="pmm-content" id="pmm-main" tabindex="-1">
@@ -46,8 +46,8 @@
                 @endif
                 {{ $slot }}
             </main>
-            <x-layout.footer />
         </div>
+        <x-layout.bottom-nav :workspace="$workspace === 'admin' ? 'admin' : 'personal'" />
     </div>
     {{ $drawers ?? '' }}
     @stack('modals')

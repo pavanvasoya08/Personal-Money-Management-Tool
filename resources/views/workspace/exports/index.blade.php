@@ -5,7 +5,7 @@
 @use('App\Services\Exports\ReportDocuments')
 @use('App\Services\Exports\Exporter')
 <x-layouts.app title="My exports">
-    <x-page-header title="My exports" subtitle="CSV, Excel and PDF files of your reports. Each file can be downloaded for 24 hours, then it is deleted." />
+    <x-page-header title="My exports" subtitle="Each file can be downloaded for 24 hours, then it is deleted." />
 
     <x-table label="My exports" :empty="$exports->isEmpty()" :compact="true">
         <x-slot:head>

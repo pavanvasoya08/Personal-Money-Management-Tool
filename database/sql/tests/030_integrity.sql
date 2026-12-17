@@ -187,8 +187,10 @@ SELECT GROUP_CONCAT(`key` ORDER BY `key`) INTO @v FROM permissions WHERE scope =
 CALL t_assert('permissions', 'Only the approved Reserved keys are non-grantable', @v IS NULL AND (SELECT COUNT(*) FROM permissions WHERE scope='admin' AND admin_grantable=0) = 14, @v);
 CALL t_expect_error('permissions', 'An own-scope key cannot be an Admin default (CHECK)', 4025, 'UPDATE permissions SET admin_default = 1 WHERE `key` = ''transactions.view''');
 CALL t_expect_error('permissions', 'A Reserved key cannot be made a default without being grantable (CHECK)', 4025, 'UPDATE permissions SET admin_default = 1 WHERE `key` = ''admin.users.reset_2fa''');
-SELECT COUNT(*) INTO @n FROM role_permissions rp JOIN roles r ON r.id = rp.role_id JOIN permissions p ON p.id = rp.permission_id WHERE r.slug IN ('admin', 'regular-user') AND p.scope = 'admin';
-CALL t_assert('permissions', 'The admin and regular-user roles hold no admin-scope permission (N-1, N-2)', @n = 0, NULL);
+SELECT COUNT(*) INTO @n FROM role_permissions rp JOIN roles r ON r.id = rp.role_id JOIN permissions p ON p.id = rp.permission_id WHERE r.slug = 'regular-user' AND p.scope = 'admin';
+CALL t_assert('permissions', 'The regular-user role holds no admin-scope permission (N-2)', @n = 0, NULL);
+SELECT COUNT(*) INTO @n FROM role_permissions rp JOIN roles r ON r.id = rp.role_id JOIN permissions p ON p.id = rp.permission_id WHERE r.slug = 'admin' AND p.scope = 'admin' AND NOT (p.admin_default = 1 AND p.admin_grantable = 1);
+CALL t_assert('permissions', 'The admin role holds no admin-scope permission but the five view keys (N-1; owner decision 17 Dec 2026)', @n = 0, NULL);
 SELECT COUNT(*) INTO @n FROM permissions WHERE `key` LIKE '%any%' OR `key` LIKE '%all_users%';
 CALL t_assert('permissions', 'No "view any" or "all users" financial key exists', @n = 0, NULL);
 

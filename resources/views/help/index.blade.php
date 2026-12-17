@@ -1,6 +1,6 @@
 {{-- Help & Guides Center: categories, search, guides. Only guides the reader may read are listed (HelpLibrary). --}}
 <x-layouts.app title="Help & Guides">
-    <x-page-header title="Help & Guides" subtitle="Step-by-step guides, tips and answers for the parts of the app you use." />
+    <x-page-header title="Help & Guides" />
     <form method="GET" action="{{ route('help.index') }}" class="pmm-help-search mb-3" role="search">
         <label class="visually-hidden" for="help-q">Search the guides</label>
         <div class="input-group">

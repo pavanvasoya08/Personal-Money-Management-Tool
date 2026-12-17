@@ -50,7 +50,7 @@ class SystemRolesTest extends DatabaseTestCase
         $this->assertTrue(app(PermissionService::class)->allows($user, 'transactions.view'));
     }
 
-    public function test_the_admin_system_role_holds_workspace_permissions_only(): void
+    public function test_the_admin_system_role_page_changes_workspace_permissions_only(): void
     {
         $super = $this->makeUser('super_admin');
         $keys = $this->keysWithout('admin', ['notes.view', 'notes.create', 'notes.edit', 'notes.delete', 'notes.restore', 'notes.perm_delete', 'notes.export']);
@@ -58,7 +58,10 @@ class SystemRolesTest extends DatabaseTestCase
         $this->actingAs($super)->put('/admin/roles/admin', ['name' => 'Admin', 'permissions' => [...$keys, 'admin.users.view']])->assertSessionHasErrors('permissions');
         $this->actingAs($super)->put('/admin/roles/admin', ['name' => 'Admin', 'permissions' => $keys])->assertRedirect();
         $this->assertFalse($this->roleHas('admin', 'notes.view'));
-        $this->assertFalse($this->roleHas('admin', 'admin.users.view'));
+        // The five administrative view keys come with the Admin role (17 Dec 2026) and stay when the role is saved;
+        // no other administrative key can be put on it.
+        $this->assertTrue($this->roleHas('admin', 'admin.users.view'));
+        $this->assertFalse($this->roleHas('admin', 'admin.users.create'));
     }
 
     public function test_the_super_admin_role_stays_fixed_and_system_roles_are_never_deleted(): void

@@ -5,7 +5,7 @@
 @use('App\Services\Reminders\ReminderEngine')
 @php $kinds = ReminderEngine::KINDS; @endphp
 <x-layouts.app title="Reminders">
-    <x-page-header title="Reminders" :subtitle="'Usually '.$timing['lead'].' '.($timing['lead'] === 1 ? 'day' : 'days').' before the due date, on the day, then every '.$timing['repeat'].' '.($timing['repeat'] === 1 ? 'day' : 'days').' while overdue. Change this in Preferences.'">
+    <x-page-header title="Reminders">
         @can('reminders.create')
             <x-slot:actions><x-button :href="route('workspace.reminders.create')" icon="icon-plus">Add reminder</x-button></x-slot:actions>
         @endcan

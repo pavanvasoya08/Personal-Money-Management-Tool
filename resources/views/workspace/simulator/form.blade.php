@@ -27,15 +27,15 @@
                         <x-form.select name="months" label="Project for" :options="WhatIfSimulator::HORIZONS" :value="(string) $v('months', 24)" :placeholder="null" col="col-md-4" />
                     </div>
                 </x-section>
-                <x-section title="Income and spending" subtitle="Applied every month to your 3-month averages." class="mt-3">
+                <x-section title="Income and spending" class="mt-3">
                     <div class="row g-3">
-                        <x-form.input name="income_pct" label="Income change %" :value="$zero($v('income_pct'))" inputmode="decimal" placeholder="0" col="col-md-6" help="For example −15 for a 15% drop." />
-                        <x-form.input name="income_extra" label="Extra income a month (₹)" :value="$zero($v('income_extra'))" inputmode="decimal" placeholder="0" col="col-md-6" help="Use a minus sign for less." />
-                        <x-form.input name="expense_pct" label="Expense change %" :value="$zero($v('expense_pct'))" inputmode="decimal" placeholder="0" col="col-md-6" help="For example 10 for 10% more." />
-                        <x-form.input name="expense_extra" label="Extra spending a month (₹)" :value="$zero($v('expense_extra'))" inputmode="decimal" placeholder="0" col="col-md-6" help="Use a minus sign to spend less." />
+                        <x-form.input name="income_pct" label="Income change %" :value="$zero($v('income_pct'))" inputmode="decimal" placeholder="0" col="col-md-6" />
+                        <x-form.input name="income_extra" label="Extra income a month (₹)" :value="$zero($v('income_extra'))" inputmode="decimal" placeholder="0" col="col-md-6" />
+                        <x-form.input name="expense_pct" label="Expense change %" :value="$zero($v('expense_pct'))" inputmode="decimal" placeholder="0" col="col-md-6" />
+                        <x-form.input name="expense_extra" label="Extra spending a month (₹)" :value="$zero($v('expense_extra'))" inputmode="decimal" placeholder="0" col="col-md-6" />
                     </div>
                 </x-section>
-                <x-section title="Extra EMI prepayment" subtitle="One-off, on one of your active EMI plans." class="mt-3">
+                <x-section title="Extra EMI prepayment" class="mt-3">
                     @if ($emis === [])
                         <p class="text-muted mb-0">You have no active EMI plans.</p>
                     @else
@@ -47,7 +47,7 @@
                         </div>
                     @endif
                 </x-section>
-                <x-section title="Extra goal contribution" subtitle="Added every month, on top of your recent average." class="mt-3">
+                <x-section title="Extra goal contribution" class="mt-3">
                     @if ($goals === [])
                         <p class="text-muted mb-0">You have no active goals.</p>
                     @else

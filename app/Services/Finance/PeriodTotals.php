@@ -3,6 +3,7 @@
 namespace App\Services\Finance;
 
 use App\Models\User;
+use App\Services\Obligations\Clock;
 use App\Support\Money;
 use App\Support\UserTime;
 use DateTimeImmutable;
@@ -75,8 +76,19 @@ final class PeriodTotals
         ];
     }
 
+    /** Completed, non-deleted entries of the user between two local dates (inclusive). */
+    public function completedCount(User $user, string $fromDate, string $toDate): int
+    {
+        $tz = $this->timezone($user);
+        $from = UserTime::localDayStartUtc($fromDate, $tz)->format('Y-m-d H:i:s');
+        $to = UserTime::localDayStartUtc((new DateTimeImmutable($toDate))->modify('+1 day')->format('Y-m-d'), $tz)->format('Y-m-d H:i:s');
+
+        return DB::table('transactions')->where('user_id', $user->getKey())->whereNull('deleted_at')->where('status', 'completed')
+            ->where('occurred_at', '>=', $from)->where('occurred_at', '<', $to)->count();
+    }
+
     private function timezone(User $user): string
     {
-        return (string) (DB::table('user_settings')->where('user_id', $user->getKey())->value('timezone') ?: config('pmm.default_user_timezone'));
+        return Clock::timezone((string) $user->getKey());
     }
 }

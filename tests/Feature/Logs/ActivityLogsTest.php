@@ -18,7 +18,7 @@ use Tests\DatabaseTestCase;
 
 /**
  * Phase 14: My Activity Log, the administrators' activity, login and audit screens with their filters and
- * exports, the user activity and security summary, and the integrity check (MRD Part 24; A1-14).
+ * exports and the integrity check (MRD Part 24; A1-14).
  */
 class ActivityLogsTest extends DatabaseTestCase
 {
@@ -69,7 +69,7 @@ class ActivityLogsTest extends DatabaseTestCase
         $this->get('/admin/activity?event=documents.downloaded&from=2026-06-16')->assertOk()->assertSee('No events match');
         $this->get('/admin/login-history?event=login_success&from=2026-06-15&to=2026-06-15')->assertOk();
         $this->get('/admin/audit?event=admin.activity_viewed')->assertOk();
-        $this->get('/admin')->assertOk()->assertSee('User activity and security, last 7 days');
+        $this->get('/admin')->assertOk()->assertSee('Latest activity')->assertSee('Needs attention');
 
         $this->post('/my/exports', ['report' => 'admin_activity', 'format' => 'csv', 'event' => 'documents.downloaded'])->assertRedirect('/my/exports');
         $export = Export::query()->ownedBy($super)->where('report_type', 'admin_activity')->sole();
