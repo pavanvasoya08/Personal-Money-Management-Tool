@@ -8,7 +8,7 @@
         @can('transactions.create')
             {{-- On phones the header's + Add menu covers Transfer, Income and Expense (UI review). --}}
             <x-slot:actions>
-                <x-button :href="route('workspace.transactions.import.create')" variant="default">Import</x-button>
+                <x-button :href="route('workspace.transactions.import.create')" variant="default" class="pmm-phone-keep">Import</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'transfer'])" class="d-none d-md-inline-flex" variant="default" icon="icon-arrow-left-right">Transfer</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'income'])" class="d-none d-md-inline-flex" variant="default" icon="icon-plus">Income</x-button>
                 <x-button :href="route('workspace.transactions.create', ['type' => 'expense'])" class="d-none d-md-inline-flex" icon="icon-minus">Expense</x-button>

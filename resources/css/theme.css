@@ -371,3 +371,37 @@ a.pmm-brand, a.pmm-brand:hover { color: var(--pmm-text); }
   .pagination .page-link { min-width: 32px; }
   .pmm-header .btn-plain.btn-icon { width: 38px; min-height: 38px; }
 }
+
+/* Phones, compared with the canvas phone screens (look C). */
+@media (max-width: 575.98px) {
+  /* Title and one small action on the same row; the other page buttons stay in the + Add menu and on the page. */
+  .pmm-page-header { flex-direction: row; flex-wrap: nowrap; justify-content: space-between; align-items: center; }
+  .pmm-page-header > .pmm-page-actions { width: auto; flex: 0 0 auto; flex-wrap: nowrap; }
+  .pmm-page-header > .pmm-page-actions:not(:has(> .pmm-phone-keep)) > :not(:last-child), .pmm-page-header > .pmm-page-actions:has(> .pmm-phone-keep) > :not(.pmm-phone-keep) { display: none; }
+  .pmm-page-header > .pmm-page-actions > .pmm-phone-keep { flex: 0 0 auto; width: auto; min-height: var(--pmm-control-h-sm); padding: 0 .75rem; font-size: var(--pmm-fs-sm); border-radius: 10px; }
+  .pmm-page-header > .pmm-page-actions > .btn:last-child, .pmm-page-header > .pmm-page-actions > :last-child > .btn {
+    flex: 0 0 auto; width: auto; min-height: var(--pmm-control-h-sm); padding: 0 .75rem; font-size: var(--pmm-fs-sm); border-radius: 10px;
+  }
+  .pmm-page-subtitle { font-size: 12px; }
+
+  /* Lists: the view switch and extra filters go; search and the first filter share one row. */
+  .pmm-table-top > .pmm-table-tabs { display: none; }
+  .pmm-table-toolbar { flex-wrap: nowrap; }
+  .pmm-table-toolbar > .pmm-search { flex: 1 1 auto; min-width: 0; }
+  .pmm-table-toolbar > .pmm-select ~ .pmm-select, .pmm-table-toolbar > .btn, .pmm-table-toolbar > a.btn { display: none; }
+  .pmm-table-toolbar > .pmm-select { flex: 0 0 auto; max-width: 45%; }
+  .pmm-table-subbar:not(:has(.pmm-active-filters)) { display: none; }
+  .pmm-table-subbar > :not(.pmm-active-filters) { display: none; }
+
+  /* Transactions: the period picker line is not on the phone screen (the figures show the month). */
+  form[aria-label="Summary period"] { display: none !important; }
+
+  /* Dashboard hero: the month figures on one short line. */
+  .pmm-hero-month { flex-direction: row; flex-wrap: wrap; gap: .25rem 1rem; }
+  .pmm-hero-month > * { display: flex; align-items: baseline; gap: .25rem; }
+  .pmm-hero-mlabel { font-size: 12px; }
+  .pmm-hero-mvalue { font-size: .8125rem; font-weight: var(--pmm-fw-semibold); margin: 0; }
+  .pmm-hero-sub { display: none; }
+  .pmm-dash-account { padding: .625rem .75rem; flex: 0 0 140px; }
+  .pmm-dash-account .pmm-cell-sub { font-size: 12px; }
+}
