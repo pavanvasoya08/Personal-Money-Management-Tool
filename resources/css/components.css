@@ -250,7 +250,11 @@ a:hover { color: var(--pmm-primary-hover); }
 .modal { --bs-modal-border-color: transparent; --bs-modal-header-border-color: var(--pmm-border); --bs-modal-footer-border-color: var(--pmm-border); }
 .modal-backdrop { --bs-backdrop-bg: var(--pmm-ink); --bs-backdrop-opacity: .45; }
 .modal-title { font-size: var(--pmm-fs-lg); font-weight: var(--pmm-fw-semibold); }
-.offcanvas { --bs-offcanvas-border-color: var(--pmm-border); }
+/* Drawers, dialogs, popovers and toasts are white panels, so the grey fields inside them stay visible. */
+.offcanvas { --bs-offcanvas-border-color: var(--pmm-border); --bs-offcanvas-bg: var(--pmm-surface); }
+.modal { --bs-modal-bg: var(--pmm-surface); }
+.popover { --bs-popover-bg: var(--pmm-surface); }
+.toast { --bs-toast-bg: var(--pmm-surface); }
 .offcanvas-title { font-size: var(--pmm-fs-lg); font-weight: var(--pmm-fw-semibold); }
 .pmm-risk-icon { width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; font-size: 1.35rem; margin-bottom: .75rem; }
 .toast-container { z-index: var(--pmm-z-toast); }
