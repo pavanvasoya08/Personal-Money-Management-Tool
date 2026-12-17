@@ -704,6 +704,7 @@ details > summary { cursor: pointer; color: var(--pmm-primary); font-weight: var
   .pmm-bottom-nav > a, .pmm-bottom-nav > button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 48px; border: 0; background: transparent; color: var(--pmm-text-muted); font-size: 11px; font-weight: var(--pmm-fw-medium); }
   .pmm-bottom-nav > a i, .pmm-bottom-nav > button i { font-size: 1.25rem; }
   .pmm-bottom-nav > a.is-active { color: var(--pmm-primary); font-weight: var(--pmm-fw-semibold); }
+  .pmm-bottom-nav.pmm-bottom-nav-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pmm-bottom-add { display: flex; justify-content: center; }
   .pmm-bottom-add-btn { width: 52px; height: 52px; border-radius: 50%; border: 0; background: var(--pmm-primary); color: #fff; display: grid; place-items: center; font-size: 1.5rem; margin-top: -18px; }
   .pmm-main { padding-bottom: calc(72px + env(safe-area-inset-bottom)); }

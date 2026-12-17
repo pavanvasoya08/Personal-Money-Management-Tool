@@ -48,7 +48,7 @@
             </main>
             <x-layout.footer />
         </div>
-        @if ($workspace === 'personal')<x-layout.bottom-nav />@endif
+        <x-layout.bottom-nav :workspace="$workspace === 'admin' ? 'admin' : 'personal'" />
     </div>
     {{ $drawers ?? '' }}
     @stack('modals')
